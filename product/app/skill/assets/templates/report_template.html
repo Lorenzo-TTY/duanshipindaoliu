@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}}</title>
+<style>
+  :root {
+    --bg: #f7f5fb; --card: #ffffff; --ink: #1f1b2e; --muted: #6b6478;
+    --line: #e8e3f0; --accent: #7c4dff; --accent2: #ff5c8a; --ok: #16a34a;
+    --warn: #d97706; --bad: #dc2626; --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+    font-family: -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+    line-height: 1.65; font-size: 15px; }
+  .page { max-width: 1080px; margin: 0 auto; padding: 32px 20px 64px; }
+  header.hero { background: linear-gradient(135deg, #2a1a4a 0%, #5b2f8f 55%, #b03a6e 100%);
+    color: #fff; border-radius: 20px; padding: 30px 32px; margin-bottom: 22px; }
+  header.hero .kicker { letter-spacing: .18em; font-size: 12px; text-transform: uppercase; opacity: .85; }
+  header.hero h1 { margin: 8px 0 6px; font-size: 27px; line-height: 1.3; }
+  header.hero .meta { font-size: 13px; opacity: .85; display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 10px; }
+  .badge { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12px;
+    background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.28); margin-right: 6px; }
+  .badge.warn { background: rgba(255,180,60,.22); border-color: rgba(255,200,90,.55); }
+  section.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 22px 26px; margin: 16px 0; box-shadow: 0 1px 2px rgba(31,27,46,.04); }
+  section.card h2 { margin: 0 0 14px; font-size: 19px; display: flex; align-items: center; gap: 8px; }
+  section.card h2 .num { display: inline-flex; width: 26px; height: 26px; align-items: center;
+    justify-content: center; border-radius: 8px; font-size: 13px; color: #fff;
+    background: linear-gradient(135deg, var(--accent), var(--accent2)); }
+  h3 { font-size: 16px; margin: 18px 0 8px; }
+  p, li { color: var(--ink); }
+  .muted { color: var(--muted); font-size: 13px; }
+  .summary-grid { display: grid; grid-template-columns: 220px 1fr; gap: 22px; align-items: center; }
+  @media (max-width: 720px) { .summary-grid { grid-template-columns: 1fr; } }
+  .gauge { text-align: center; }
+  .gauge .score { font-size: 46px; font-weight: 800; letter-spacing: -1px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2)); -webkit-background-clip: text;
+    background-clip: text; color: transparent; line-height: 1.1; }
+  .gauge .grade { font-size: 20px; font-weight: 700; margin-top: 2px; }
+  .gauge .sub { color: var(--muted); font-size: 12px; margin-top: 6px; }
+  .kv { display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: 13.5px; }
+  .kv b { font-weight: 600; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: 12.5px; background: #faf8fe; }
+  tr:last-child td { border-bottom: none; }
+  .bar { height: 8px; border-radius: 999px; background: #efeaf8; overflow: hidden; min-width: 90px; }
+  .bar > i { display: block; height: 100%; border-radius: 999px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2)); }
+  .num-cell { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .pill { display: inline-block; border-radius: 999px; padding: 1px 9px; font-size: 12px; font-weight: 600; }
+  .pill.P0 { background: #fdecec; color: #b91c1c; }
+  .pill.P1 { background: #fef3e2; color: #b45309; }
+  .pill.P2 { background: #eef2ff; color: #4338ca; }
+  .pill.cat { background: #f3edff; color: #6d28d9; }
+  .pill.g-S { background: #e9f9ef; color: #15803d; }
+  .pill.g-A { background: #eef7e8; color: #3f6212; }
+  .pill.g-B { background: #fff7e6; color: #a16207; }
+  .pill.g-C { background: #fdf0e6; color: #c2410c; }
+  .pill.g-待优化 { background: #fdecec; color: #b91c1c; }
+  .advice { border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 10px;
+    padding: 14px 16px; margin: 12px 0; background: #fdfcff; }
+  .advice h4 { margin: 0 0 6px; font-size: 15px; }
+  .advice .rewrite { background: #f6f2ff; border: 1px dashed #c9b6ff; border-radius: 8px;
+    padding: 10px 12px; margin-top: 8px; font-size: 13.5px; }
+  .advice .evidence { color: var(--muted); font-size: 12.5px; margin-top: 8px; }
+  .timeline { display: flex; gap: 3px; margin: 10px 0 4px; border-radius: 8px; overflow: hidden; }
+  .timeline .seg { padding: 6px 8px; font-size: 11.5px; color: #fff; white-space: nowrap; overflow: hidden;
+    text-overflow: ellipsis; }
+  .seg.S1 { background: #7c4dff; } .seg.S2 { background: #4f8cff; }
+  .seg.S3 { background: #ff8a3d; } .seg.S4 { background: #ff5c8a; }
+  .legend { display: flex; gap: 16px; font-size: 12px; color: var(--muted); flex-wrap: wrap; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  @media (max-width: 760px) { .grid2 { grid-template-columns: 1fr; } }
+  .callout { border-radius: 10px; padding: 12px 14px; font-size: 13.5px; }
+  .callout.warn { background: #fff8ec; border: 1px solid #f3d9a4; }
+  .callout.info { background: #f2f6ff; border: 1px solid #cddcff; }
+  .callout.bad { background: #fdf0f0; border: 1px solid #f3c4c4; }
+  ul.tight { margin: 8px 0; padding-left: 20px; }
+  ul.tight li { margin: 3px 0; }
+  footer { margin-top: 22px; color: var(--muted); font-size: 12px; text-align: center; }
+  .small { font-size: 12.5px; }
+  .mono { font-family: ui-monospace, Consolas, "Courier New", monospace; font-size: 12.5px; }
+  .tag { display: inline-block; background: #f2eefc; color: #5b21b6; border-radius: 5px;
+    padding: 0 6px; font-size: 12px; margin-right: 4px; }
+  /* v2 多因子组件 */
+  .class-card { border-radius: 14px; padding: 18px 18px; color: #fff;
+    background: linear-gradient(135deg, #2a1a4a, #5b2f8f 60%, #b03a6e); }
+  .class-card .class-id { font-size: 34px; font-weight: 800; letter-spacing: 1px; }
+  .class-card .class-label { font-size: 18px; font-weight: 700; margin-top: 2px; }
+  .class-card .class-sub { font-size: 13px; opacity: .9; margin-top: 4px; }
+  .g-D { background: #fdecec; color: #b91c1c; }
+  table.indent th, table.indent td { font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="hero">
+    <div class="kicker">DAOLIU-QUANT · 导流短视频量化诊断</div>
+    <h1>{{TITLE}}</h1>
+    <div class="meta">
+      <span>视频 ID：<b>{{VIDEO_ID}}</b></span>
+      <span>品类：<b>{{CATEGORY}}</b></span>
+      <span>模型：<b>{{MODEL_VERSION}}</b></span>
+      <span>生成时间：<b>{{GENERATED_AT}}</b></span>
+      <span class="badge {{STATUS_CLASS}}">{{CALIBRATION_LABEL}}</span>
+    </div>
+  </header>
+
+  {{BODY}}
+
+  <footer>
+    <p>本报告由 daoliu-quant Agent Skill 自动生成（{{MODEL_ID}} v{{MODEL_VERSION}}）。分数、分档、建议均为模型输出，<b>不构成对实际投放效果的承诺</b>。</p>
+    <p>报告口径：主目标 = 短视频引流占比（视频XX%）；穿透率/曝光量/RPM 不是本模型的目标变量。</p>
+  </footer>
+</div>
+</body>
+</html>

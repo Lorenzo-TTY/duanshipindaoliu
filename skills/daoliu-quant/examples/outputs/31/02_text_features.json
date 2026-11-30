@@ -1,0 +1,421 @@
+{
+  "schema_version": "1.0.0",
+  "video_id": "31",
+  "category_id": "beauty_base",
+  "extractor": "text",
+  "extracted_at": "2026-11-06T05:18:12+08:00",
+  "mode": {
+    "text": "full",
+    "visual": "none"
+  },
+  "features": {
+    "has_transcript": {
+      "value": 1,
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "duration_s": {
+      "value": 29.05,
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "word_count": {
+      "value": 155,
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "speech_rate": {
+      "value": 5.34,
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "transcript_quality": {
+      "value": 2,
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "hook_type": {
+      "value": "效果展示",
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "hook_strength": {
+      "value": 2,
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "audience_callout": {
+      "value": 0,
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "pain_point": {
+      "value": 2,
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "product_intro_type": {
+      "value": "功能机制",
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "has_demo_proof": {
+      "value": 0,
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "has_ingredient_tech": {
+      "value": 1,
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "has_specific_number": {
+      "value": 1,
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "has_comparison": {
+      "value": 1,
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "self_use_evidence": {
+      "value": 0,
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "shade_or_fit": {
+      "value": 0,
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "proof_strength": {
+      "value": 2,
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "has_gift_bundle": {
+      "value": 1,
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "has_price_anchor": {
+      "value": 0,
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "has_capacity_value": {
+      "value": 0,
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "has_urgency": {
+      "value": 0,
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "has_trial_guarantee": {
+      "value": 0,
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "has_experience_recommend": {
+      "value": 0,
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "mechanism_strength": {
+      "value": 1,
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "cta_live_instruction": {
+      "value": 1,
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "cta_time_info": {
+      "value": 0,
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "cta_urgency": {
+      "value": 0,
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "cta_exclusive": {
+      "value": 0,
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "cta_strength": {
+      "value": 2,
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "first_cta_time_s": {
+      "value": 28.03,
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "first_product_time_s": {
+      "value": 13,
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "first_price_time_s": {
+      "value": 20.0,
+      "status": "observed",
+      "confidence": 0.8,
+      "source": "script",
+      "evidence": "价格带/价格出现"
+    },
+    "stage_completeness": {
+      "value": 4,
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "hook_share": {
+      "value": 0.307,
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "intro_share": {
+      "value": 0.497,
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "cta_share": {
+      "value": 0.196,
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "info_focus": {
+      "value": 1,
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "colloquial_style": {
+      "value": 1,
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "repetition_emphasis": {
+      "value": 1,
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "benefit_led_weak_product": {
+      "value": 0,
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    }
+  },
+  "stage_timeline": [
+    {
+      "stage": "S1",
+      "start": 1.0,
+      "end": 8.0,
+      "subtype": "效果展示",
+      "text": "它就是30秒之内不能碰，30秒之后直接成膜奶油肌妆效的底妆，美美扒脸，放肆玩乐都不怕。",
+      "estimated": false
+    },
+    {
+      "stage": "S2",
+      "start": 8.0,
+      "end": 13.0,
+      "subtype": "功能机制",
+      "text": "如果你还在用传统粉底液，没走两步就脱妆斑驳，那你一定要试试。",
+      "estimated": false
+    },
+    {
+      "stage": "S3",
+      "start": 13.0,
+      "end": 17.0,
+      "subtype": "转化机制",
+      "text": "花间送气垫，滋润粉体，保湿精华，毛孔隐匿，一步到位。",
+      "estimated": false
+    },
+    {
+      "stage": "S2",
+      "start": 17.0,
+      "end": 20.0,
+      "subtype": "功能机制",
+      "text": "你们讨厌妆前一堆瓶瓶罐罐，再也不必理会。",
+      "estimated": false
+    },
+    {
+      "stage": "S3",
+      "start": 20.0,
+      "end": 60.0,
+      "subtype": "转化机制",
+      "text": "你们害怕底妆厚重闷敷，从此不必发会趁现在买气垫送两个正装替换装，还送3个上妆粉扑拍一到手6件，快来直播间看看吧。",
+      "estimated": false
+    }
+  ],
+  "derived": {
+    "stage_durations": {
+      "S1": 7.0,
+      "S2": 8.0,
+      "S3": 44.0
+    },
+    "proof_item_count": 1,
+    "mechanism_item_count": 4,
+    "sell_point_count": 0,
+    "hook_window": "它就是30秒之内不能碰，30秒之后直接成膜奶油肌妆效的底妆，美美扒脸，放肆玩乐都不怕。"
+  },
+  "raw": {
+    "segments": [
+      {
+        "start": 1.0,
+        "end": 8.0,
+        "text": "它就是30秒之内不能碰，30秒之后直接成膜奶油肌妆效的底妆，美美扒脸，放肆玩乐都不怕。",
+        "estimated": false
+      },
+      {
+        "start": 8.0,
+        "end": 13.0,
+        "text": "如果你还在用传统粉底液，没走两步就脱妆斑驳，那你一定要试试。",
+        "estimated": false
+      },
+      {
+        "start": 13.0,
+        "end": 17.0,
+        "text": "花间送气垫，滋润粉体，保湿精华，毛孔隐匿，一步到位。",
+        "estimated": false
+      },
+      {
+        "start": 17.0,
+        "end": 20.0,
+        "text": "你们讨厌妆前一堆瓶瓶罐罐，再也不必理会。",
+        "estimated": false
+      },
+      {
+        "start": 20.0,
+        "end": 60.0,
+        "text": "你们害怕底妆厚重闷敷，从此不必发会趁现在买气垫送两个正装替换装，还送3个上妆粉扑拍一到手6件，快来直播间看看吧。",
+        "estimated": false
+      }
+    ],
+    "timeline": [
+      {
+        "stage": "S1",
+        "start": 1.0,
+        "end": 8.0,
+        "text": "它就是30秒之内不能碰，30秒之后直接成膜奶油肌妆效的底妆，美美扒脸，放肆玩乐都不怕。"
+      },
+      {
+        "stage": "S2",
+        "start": 8.0,
+        "end": 13.0,
+        "text": "如果你还在用传统粉底液，没走两步就脱妆斑驳，那你一定要试试。"
+      },
+      {
+        "stage": "S3",
+        "start": 13.0,
+        "end": 17.0,
+        "text": "花间送气垫，滋润粉体，保湿精华，毛孔隐匿，一步到位。"
+      },
+      {
+        "stage": "S2",
+        "start": 17.0,
+        "end": 20.0,
+        "text": "你们讨厌妆前一堆瓶瓶罐罐，再也不必理会。"
+      },
+      {
+        "stage": "S3",
+        "start": 20.0,
+        "end": 60.0,
+        "text": "你们害怕底妆厚重闷敷，从此不必发会趁现在买气垫送两个正装替换装，还送3个上妆粉扑拍一到手6件，快来直播间看看吧。"
+      }
+    ]
+  },
+  "quality": {
+    "coverage": 1.0,
+    "missing": [],
+    "warnings": [
+      "coded_features 覆盖了 39 个规则初值（source=agent）"
+    ],
+    "text_coverage": 1.0,
+    "visual_coverage": 0.0
+  }
+}

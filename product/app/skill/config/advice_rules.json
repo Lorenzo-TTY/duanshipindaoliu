@@ -1,0 +1,355 @@
+{
+  "schema_version": "1.0.0",
+  "updated": "2026-11-06",
+  "notes": [
+    "分阶段优化建议规则库。advice.py 读取本文件 + 品类包 advice_library，按 when 条件命中生成建议；规则只描述“触发条件 + 改写模板”，不写死品类话术。",
+    "模板占位符：{product} 产品名（缺省=本品类统称）/ {category_name} 品类中文名 / {audience} 人群（缺省=目标人群待定）/ {price_hint} 价格带 / {live_time} 直播时间（缺省=本次直播）/ {benefit} 核心利益点。",
+    "优先级：P0=影响导流链路成立（必须先改）；P1=显著影响效率；P2=加分项。advice.py 会对同一 category 去重并限制条数（默认 P0 全出，P1 最多 4 条，P2 最多 3 条）。",
+    "reference：references/optimization_playbook.md 是规则背后的方法论与证据；改规则需同步更新该文档与 evals。"
+  ],
+  "selection": {"max_p1": 4, "max_p2": 3, "max_total": 8, "min_items": 2},
+  "rules": [
+    {
+      "id": "HOOK-001", "stage": "S1", "category": "钩子", "dimension_id": "D1_hook", "priority": "P0", "effort": "低",
+      "when": [{"feature": "hook_strength", "op": "<=", "value": 1}],
+      "issue": "开场钩子强度不足：前 3 秒没有给出具体痛点、利益或冲突，观众缺少“继续看/点进直播间”的理由。",
+      "suggestion": "开场第一句改成“具体人群 + 具体痛点/具体利益”的强钩子；把最反差的证据（半边脸/前后对比/价格差）前置到 0-3 秒。",
+      "rewrite_template": "{audience}别再瞎买{category_name}了——是不是一到下午就斑驳卡粉？我拿{product}做了半边脸实测，8 小时后差别太明显。",
+      "timeline_hint": "0-3s（黄金开场）", "expected_gain": "D1 钩子维度 +10~18 分", "evidence_feature": "hook_strength",
+      "playbook_ref": "playbook#hook"
+    },
+    {
+      "id": "HOOK-002", "stage": "S1", "category": "钩子", "dimension_id": "D1_hook", "priority": "P1", "effort": "中",
+      "when": [{"feature": "hook_type", "op": "in", "value": ["其他弱关联", "剧情场景"]}],
+      "issue": "钩子类型与导流任务弱相关：开场靠氛围/剧情，没有把产品利益或直播理由前置。",
+      "suggestion": "保留剧情但把“人群痛点/产品效果/直播福利”塞进第一句；或改为“痛点直击/优惠稀缺前置/效果展示”中更适合本素材的一类。",
+      "rewrite_template": "别再为{category_name}踩坑了，{audience}看这一条就够——{product}今天直播间有{benefit}，我先把上脸效果给你看。",
+      "timeline_hint": "0-3s", "expected_gain": "D1 +6~12 分", "evidence_feature": "hook_type",
+      "playbook_ref": "playbook#hook-types"
+    },
+    {
+      "id": "HOOK-003", "stage": "S1", "category": "钩子", "dimension_id": "D1_hook", "priority": "P1", "effort": "低",
+      "when": [{"feature": "audience_callout", "op": "==", "value": 0}],
+      "issue": "没有点名目标人群，信息流里“泛人群”内容更难让精准用户停下来。",
+      "suggestion": "在开场 5 秒内点名 1 个具体人群（如油皮/黄黑皮/干皮/通勤党），并绑定其场景。",
+      "rewrite_template": "{audience}先别划走：如果你也有“{category_name}半天就斑驳”的问题，这条视频就是拍给你的。",
+      "timeline_hint": "0-5s", "expected_gain": "D1 +4~8 分", "evidence_feature": "audience_callout",
+      "playbook_ref": "playbook#audience"
+    },
+    {
+      "id": "HOOK-004", "stage": "S1", "category": "钩子", "dimension_id": "D1_hook", "priority": "P1", "effort": "低",
+      "when": [{"feature": "pain_point", "op": "==", "value": 0}],
+      "issue": "痛点停留在“产品好用”层面，没有具象到观众的真实场景，代入感弱。",
+      "suggestion": "把痛点写成可拍摄的具体场景（约会前卡粉、鼻翼斑驳、脖子白脸黄），并让画面同步给证据。",
+      "rewrite_template": "早上出门还是好皮肤，下午见客户就鼻翼卡粉、脸颊斑驳？{product}这次我把最难的场景测给你看。",
+      "timeline_hint": "0-8s", "expected_gain": "D1 +4~8 分", "evidence_feature": "pain_point",
+      "playbook_ref": "playbook#pain"
+    },
+    {
+      "id": "PROOF-001", "stage": "S2", "category": "产品介绍", "dimension_id": "D2_proof", "priority": "P0", "effort": "中",
+      "when": [{"feature": "proof_strength", "op": "<=", "value": 1}],
+      "issue": "产品价值证明过弱：只有形容词（好用/服帖/绝了），没有可验证的证据。",
+      "suggestion": "至少补 2 类证据：①上脸/上手演示；②具体参数或成分；③前后/竞品对比。三者叠加最佳。",
+      "rewrite_template": "直接上脸给你看：左脸{product}、右脸旧粉底，8 小时后左脸依旧服帖；它含{benefit}，成膜只要 30 秒。",
+      "timeline_hint": "S2 产品介绍段（约 8-30s）", "expected_gain": "D2 +12~20 分", "evidence_feature": "proof_strength",
+      "playbook_ref": "playbook#proof"
+    },
+    {
+      "id": "PROOF-002", "stage": "S2", "category": "产品介绍", "dimension_id": "D2_proof", "priority": "P0", "effort": "中",
+      "when": [{"feature": "has_demo_proof", "op": "==", "value": 0}],
+      "issue": "没有演示/实测画面：口播说“好用”，观众无法验证。",
+      "suggestion": "增加 3-5 秒“证明时刻”：上妆过程、持妆测试（刮蹭/喷水）、试色对比，任选其一并在口播中点名。",
+      "rewrite_template": "注意看（镜头拉近）：这是刚上妆、这是拿纸巾蹭过之后——{product}的扒脸程度，你自己判断。",
+      "timeline_hint": "S2 中段 3-6s 特写", "expected_gain": "D2 +8~15 分", "evidence_feature": "has_demo_proof",
+      "playbook_ref": "playbook#demo"
+    },
+    {
+      "id": "PROOF-003", "stage": "S2", "category": "产品介绍", "dimension_id": "D2_proof", "priority": "P1", "effort": "低",
+      "when": [{"feature": "has_ingredient_tech", "op": "==", "value": 0}],
+      "issue": "缺少成分/技术名词，价值主张不可信、不可复述。",
+      "suggestion": "把 1 个核心成分或技术讲成“利益翻译”：成分名 + 解决什么问题 + 多久见效。",
+      "rewrite_template": "它加了{benefit}，说人话就是：出油也不容易氧化暗沉，带妆一天脸色不发灰。",
+      "timeline_hint": "S2", "expected_gain": "D2 +4~8 分", "evidence_feature": "has_ingredient_tech",
+      "playbook_ref": "playbook#ingredient"
+    },
+    {
+      "id": "PROOF-004", "stage": "S2", "category": "产品介绍", "dimension_id": "D2_proof", "priority": "P1", "effort": "低",
+      "when": [{"feature": "has_specific_number", "op": "==", "value": 0}],
+      "issue": "没有具体数字，卖点停留在主观描述。",
+      "suggestion": "补 1-2 个可核对数字：成膜时间、持妆小时、容量克重、遮瑕比例。",
+      "rewrite_template": "30 秒成膜，实测带妆 8 小时不斑驳，一支 30g 能用两个多月。",
+      "timeline_hint": "S2", "expected_gain": "D2 +3~7 分", "evidence_feature": "has_specific_number",
+      "playbook_ref": "playbook#number"
+    },
+    {
+      "id": "PROOF-005", "stage": "S2", "category": "产品介绍", "dimension_id": "D2_proof", "priority": "P1", "effort": "中",
+      "when": [{"feature": "has_comparison", "op": "==", "value": 0}],
+      "issue": "没有对比参照，观众无法判断“好在哪里”。",
+      "suggestion": "加一个具体参照系：旧版 vs 新版、左脸 vs 右脸、本品 vs 同类大牌，最好画面同步。",
+      "rewrite_template": "右边是我之前用的粉底，两小时后已经浮了；左边{product}还扒在脸上——同样带妆时间，差别就在这。",
+      "timeline_hint": "S2", "expected_gain": "D2 +5~10 分", "evidence_feature": "has_comparison",
+      "playbook_ref": "playbook#comparison"
+    },
+    {
+      "id": "PROOF-006", "stage": "S2", "category": "产品介绍", "dimension_id": "D2_proof", "priority": "P1", "effort": "低",
+      "when": [{"feature": "shade_or_fit", "op": "==", "value": 0}],
+      "issue": "没有讲肤色/色号/肤质适配，观众无法判断“适不适合我”。",
+      "suggestion": "补一句“谁适合”：具体色号 + 肤色/肤质（黄一白选 X、油皮选 Y），降低进房咨询成本。",
+      "rewrite_template": "{audience}直接对号入座：黄一白选 01，自然白选 02；油皮选持妆版，干皮选滋润版。",
+      "timeline_hint": "S2 后段", "expected_gain": "D2 +4~8 分", "evidence_feature": "shade_or_fit",
+      "playbook_ref": "playbook#shade"
+    },
+    {
+      "id": "PROOF-007", "stage": "S2", "category": "产品介绍", "dimension_id": "D2_proof", "priority": "P0", "effort": "中",
+      "when": [{"feature": "product_intro_type", "op": "==", "value": "福利主导证据不足"}],
+      "issue": "福利讲得太多、产品证据太少：观众只记住“便宜”，记不住“值得”。",
+      "suggestion": "先证明再让利：把福利话术缩短到 1/3，先给 1 个演示 + 1 个具体参数，再报机制。",
+      "rewrite_template": "先看上脸效果（演示 3s）——确认好用，我再告诉你今天直播间送什么：买一送替换装，到手 6 件。",
+      "timeline_hint": "S2→S3 顺序调整", "expected_gain": "D2 +10 分 / 降低“只薅羊毛”人群", "evidence_feature": "product_intro_type",
+      "playbook_ref": "playbook#benefit-led"
+    },
+    {
+      "id": "MECH-001", "stage": "S3", "category": "CTA机制", "dimension_id": "D3_mechanism", "priority": "P0", "effort": "低",
+      "when": [{"feature": "mechanism_strength", "op": "<=", "value": 1}],
+      "issue": "缺少明确的购买理由：只说了“很好用”，没有回答“为什么现在买”。",
+      "suggestion": "补齐至少 2 类机制：赠品/价格/容量折算 + 限时/限量；把最划算的算式直接口播出来。",
+      "rewrite_template": "今天直播间拍一发六：正装 + 替换装 + 粉扑，算下来一件不到 30，活动就这一场。",
+      "timeline_hint": "S3 机制段", "expected_gain": "D3 +12~20 分", "evidence_feature": "mechanism_strength",
+      "playbook_ref": "playbook#mechanism"
+    },
+    {
+      "id": "MECH-002", "stage": "S3", "category": "CTA机制", "dimension_id": "D3_mechanism", "priority": "P1", "effort": "中",
+      "when": [{"feature": "has_gift_bundle", "op": "==", "value": 0}],
+      "issue": "没有赠品/套装机制，和日常购买相比缺少额外理由。",
+      "suggestion": "设计 1 个可感知的加赠（替换装/粉扑/小样/色卡），并说明“只有直播间有”。",
+      "rewrite_template": "进直播间下单再送替换装 + 上妆粉扑，等于买一次用半年。",
+      "timeline_hint": "S3", "expected_gain": "D3 +6~12 分", "evidence_feature": "has_gift_bundle",
+      "playbook_ref": "playbook#gift"
+    },
+    {
+      "id": "MECH-003", "stage": "S3", "category": "CTA机制", "dimension_id": "D3_mechanism", "priority": "P1", "effort": "低",
+      "when": [{"feature": "has_price_anchor", "op": "==", "value": 0}],
+      "issue": "没有价格锚点，观众不知道“现在买到底省多少”。",
+      "suggestion": "给出原价/日常价与直播间价对比，用数字而不是“很便宜”。",
+      "rewrite_template": "平时 {price_hint}，今天直播间到手价再减 30，还多送一个替换装。",
+      "timeline_hint": "S3", "expected_gain": "D3 +5~10 分", "evidence_feature": "has_price_anchor",
+      "playbook_ref": "playbook#price"
+    },
+    {
+      "id": "MECH-004", "stage": "S3", "category": "CTA机制", "dimension_id": "D3_mechanism", "priority": "P1", "effort": "低",
+      "when": [{"feature": "has_urgency", "op": "==", "value": 0}],
+      "issue": "没有紧迫感，观众倾向“先收藏，以后再说”。",
+      "suggestion": "加时间/数量紧迫：仅此一场、库存 X 件、活动到今晚 24 点，且与画面贴片同步。",
+      "rewrite_template": "这个机制只到今晚 24 点，库存就剩最后一批，卖完恢复日常价。",
+      "timeline_hint": "S3 结尾", "expected_gain": "D3 +4~8 分", "evidence_feature": "has_urgency",
+      "playbook_ref": "playbook#urgency"
+    },
+    {
+      "id": "MECH-005", "stage": "S3", "category": "CTA机制", "dimension_id": "D3_mechanism", "priority": "P2", "effort": "低",
+      "when": [{"feature": "has_trial_guarantee", "op": "==", "value": 0}],
+      "issue": "没有降低决策风险的保障（试用/退换），高客单或敏感肌人群会犹豫。",
+      "suggestion": "补试用装/退换保障承诺，并说明“先试色，不满意可退”。",
+      "rewrite_template": "怕选错色号？先拿试用装试色，不满意按规则退，试错成本我们承担。",
+      "timeline_hint": "S3 后段", "expected_gain": "D3 +3~6 分", "evidence_feature": "has_trial_guarantee",
+      "playbook_ref": "playbook#risk"
+    },
+    {
+      "id": "CTA-001", "stage": "S4", "category": "引导话术", "dimension_id": "D4_cta", "priority": "P0", "effort": "低",
+      "when": [{"feature": "cta_live_instruction", "op": "==", "value": 0}],
+      "issue": "没有明确“进直播间”指令，导流链路在最后一环断裂。",
+      "suggestion": "结尾 3-5 秒必须出现清晰进房指令，并让画面同步出现直播间入口/箭头/福利贴片。",
+      "rewrite_template": "现在点左下角进直播间，报“视频”两个字，我再给你加一份{benefit}——{live_time}，我在直播间等你。",
+      "timeline_hint": "S4 结尾 3-5s", "expected_gain": "D4 +15~25 分（导流链路成立）", "evidence_feature": "cta_live_instruction",
+      "playbook_ref": "playbook#cta"
+    },
+    {
+      "id": "CTA-002", "stage": "S4", "category": "引导话术", "dimension_id": "D4_cta", "priority": "P0", "effort": "低",
+      "when": [{"feature": "cta_strength", "op": "<=", "value": 1}],
+      "issue": "引导强度不足：只有“喜欢可以看看”，没有行动指令/时间/专属福利组合。",
+      "suggestion": "用“进房指令 + 时间 + 专属福利”三件套，一句话说清“为什么要现在进”。",
+      "rewrite_template": "今天 {live_time} 开播，进直播间的姐妹额外送{benefit}，只在直播间才有——现在就来。",
+      "timeline_hint": "S4", "expected_gain": "D4 +10~18 分", "evidence_feature": "cta_strength",
+      "playbook_ref": "playbook#cta"
+    },
+    {
+      "id": "CTA-003", "stage": "S4", "category": "引导话术", "dimension_id": "D4_cta", "priority": "P1", "effort": "低",
+      "when": [{"feature": "cta_time_info", "op": "==", "value": 0}],
+      "issue": "没有直播时间信息，观众不知道什么时候来。",
+      "suggestion": "口播 + 字幕双写直播时间（日期/时段），并提示“先点预约/关注”。",
+      "rewrite_template": "今晚 8 点准时开播，点个关注+预约，开播第一时间提醒你。",
+      "timeline_hint": "S4", "expected_gain": "D4 +4~8 分", "evidence_feature": "cta_time_info",
+      "playbook_ref": "playbook#cta-time"
+    },
+    {
+      "id": "CTA-004", "stage": "S4", "category": "引导话术", "dimension_id": "D4_cta", "priority": "P2", "effort": "低",
+      "when": [{"feature": "cta_exclusive", "op": "==", "value": 0}],
+      "issue": "没有体现“直播间专属”，观众缺少必须在直播间的理由。",
+      "suggestion": "明确“这个价/赠品只在直播间”，制造渠道专属感。",
+      "rewrite_template": "这个到手价只在直播间有效，视频里下单没有赠品，别买错地方。",
+      "timeline_hint": "S4", "expected_gain": "D4 +3~6 分", "evidence_feature": "cta_exclusive",
+      "playbook_ref": "playbook#exclusive"
+    },
+    {
+      "id": "CTA-005", "stage": "S4", "category": "引导话术", "dimension_id": "D4_cta", "priority": "P2", "effort": "中",
+      "when": [{"feature": "first_cta_time_s", "op": ">", "value": 20}],
+      "issue": "行动理由出现太晚：前 20 秒没有给观众“为什么进直播间”的线索。",
+      "suggestion": "在 10 秒内先埋一次轻 CTA（“福利在直播间”），结尾再给强指令，形成二次触达。",
+      "rewrite_template": "开头先提醒：完整试色和{benefit}都在直播间，先看效果，结尾告诉你怎么进。",
+      "timeline_hint": "≈10s 轻 CTA + S4 强 CTA", "expected_gain": "D4 +4~8 分", "evidence_feature": "first_cta_time_s",
+      "playbook_ref": "playbook#cta-timing"
+    },
+    {
+      "id": "VIS-001", "stage": "global", "category": "画面", "dimension_id": "D5_visual", "priority": "P1", "effort": "中",
+      "when": [{"feature": "visual_quality_score", "op": "<=", "value": 1}],
+      "issue": "画面质感粗糙（暗/糊/杂），降低产品可信度。",
+      "suggestion": "改善补光与构图：主光正面打亮面部、背景干净、关键帧对焦产品；避免逆光与高噪点。",
+      "rewrite_template": "重拍开场与产品特写：正面柔光 + 纯色背景 + 产品占画面 1/3，字幕压在下三分之一。",
+      "timeline_hint": "重拍关键帧", "expected_gain": "D5 +8~15 分", "evidence_feature": "visual_quality_score",
+      "playbook_ref": "playbook#visual-quality"
+    },
+    {
+      "id": "VIS-002", "stage": "global", "category": "画面", "dimension_id": "D5_visual", "priority": "P1", "effort": "中",
+      "when": [{"feature": "face_presence", "op": "==", "value": 0}],
+      "issue": "无真人出镜，美妆类内容缺少信任载体。",
+      "suggestion": "至少让 1 位真人出镜 3-5 秒：露脸试用/口播，最好有肤质说明。",
+      "rewrite_template": "加真人出镜：素颜 → 上妆 → 8 小时后对比，三段式各 2-3 秒。",
+      "timeline_hint": "开场/证明时刻", "expected_gain": "D5 +6~12 分", "evidence_feature": "face_presence",
+      "playbook_ref": "playbook#face"
+    },
+    {
+      "id": "VIS-003", "stage": "global", "category": "画面", "dimension_id": "D2_proof", "priority": "P0", "effort": "中",
+      "when": [{"feature": "demo_presence", "op": "==", "value": 0}],
+      "issue": "画面没有演示，口播卖点缺少视觉证据。",
+      "suggestion": "补 3-5 秒演示镜头：上妆过程/试色/持妆测试，与口播关键句同步出现。",
+      "rewrite_template": "口播说“扒脸”时，画面同步给纸巾刮蹭测试特写；说“遮瑕”时给半边脸对比。",
+      "timeline_hint": "S2 证明时刻", "expected_gain": "D2 +8~15 分", "evidence_feature": "demo_presence",
+      "playbook_ref": "playbook#demo"
+    },
+    {
+      "id": "VIS-004", "stage": "global", "category": "画面", "dimension_id": "D5_visual", "priority": "P2", "effort": "低",
+      "when": [{"feature": "subtitle_presence", "op": "==", "value": 0}],
+      "issue": "无口播字幕，静音场景下信息丢失。",
+      "suggestion": "全片加字幕，关键数字/机制句放大加色；字幕与口播逐句对齐。",
+      "rewrite_template": "字幕样式：白字黑边 + 关键词黄色高亮，机制句（拍一发六/仅今晚）单独大字。",
+      "timeline_hint": "全片", "expected_gain": "D5 +2~5 分", "evidence_feature": "subtitle_presence",
+      "playbook_ref": "playbook#subtitle"
+    },
+    {
+      "id": "VIS-005", "stage": "global", "category": "画面", "dimension_id": "D5_visual", "priority": "P2", "effort": "中",
+      "when": [{"feature": "visual_pace", "op": "<=", "value": 1}],
+      "issue": "画面节奏偏慢，前 3 秒容易流失。",
+      "suggestion": "前 3 秒切 2-3 个镜头；把长镜头拆成“特写 + 演示 + 贴片”，或加快剪辑点。",
+      "rewrite_template": "0-3s：痛点字幕卡 → 素颜特写 → 上妆涂抹；每镜 1-1.5s，配节奏点音效。",
+      "timeline_hint": "0-3s / 全片", "expected_gain": "D1+D5 +4~8 分", "evidence_feature": "visual_pace",
+      "playbook_ref": "playbook#pace"
+    },
+    {
+      "id": "STR-001", "stage": "global", "category": "钩子", "dimension_id": "D6_structure", "priority": "P0", "effort": "中",
+      "when": [{"feature": "stage_completeness", "op": "<=", "value": 2}],
+      "issue": "四阶段结构不完整（钩子→产品介绍→CTA机制→进房引导 有缺失），导流链路断裂。",
+      "suggestion": "按四阶段补全，缺失阶段优先补“CTA 机制”和“进房引导”；时长按 15%/45%/25%/15% 分配试拍。",
+      "rewrite_template": "结构模板：0-3s 强钩子 → 3-20s 演示+成分+数字 → 20-28s 赠品/价格/限时 → 28-33s 进房指令+时间+专属福利。",
+      "timeline_hint": "全片结构", "expected_gain": "D6 +10~18 分", "evidence_feature": "stage_completeness",
+      "playbook_ref": "playbook#structure"
+    },
+    {
+      "id": "STR-002", "stage": "global", "category": "画面", "dimension_id": "D6_structure", "priority": "P1", "effort": "中",
+      "when": [{"feature": "v_text_consistency", "op": "<=", "value": 1}],
+      "issue": "口播与画面不同步：说的卖点没有对应画面证据，声画各说各话。",
+      "suggestion": "逐句对齐“口播卖点→画面证据”：说成分给成分特写，说持妆给测试，说福利给贴片。",
+      "rewrite_template": "重排时间轴：每句关键口播后面 0.5s 内切到对应证据镜头，字幕同步打关键词。",
+      "timeline_hint": "S2/S3 逐句对齐", "expected_gain": "D6 +6~12 分", "evidence_feature": "v_text_consistency",
+      "playbook_ref": "playbook#consistency"
+    },
+    {
+      "id": "STR-003", "stage": "S2", "category": "产品介绍", "dimension_id": "D6_structure", "priority": "P1", "effort": "低",
+      "when": [{"feature": "info_focus", "op": "==", "value": 0}],
+      "issue": "卖点堆砌：一条视频讲太多点，观众记不住核心差异。",
+      "suggestion": "只打 1 个主卖点（如“持妆 8 小时不暗沉”），其余卖点降级为一句话带过。",
+      "rewrite_template": "这条视频只讲一件事：8 小时不暗沉。其余（遮瑕/色号/赠品）一句话带过，把时间留给证明。",
+      "timeline_hint": "S2", "expected_gain": "D6 +5~10 分", "evidence_feature": "info_focus",
+      "playbook_ref": "playbook#focus"
+    },
+    {
+      "id": "STR-004", "stage": "S2", "category": "产品介绍", "dimension_id": "D6_structure", "priority": "P0", "effort": "中",
+      "when": [{"feature": "benefit_led_weak_product", "op": "==", "value": 1}],
+      "issue": "福利主导但产品证据不足：容易吸来薅羊毛人群，进房后转化差。",
+      "suggestion": "把产品证明放在福利之前，福利段只保留 1 个最强机制；补“效果/成分/对比”至少两项。",
+      "rewrite_template": "先 10 秒证明效果，再 5 秒报机制：观众先信产品，再被福利推动。",
+      "timeline_hint": "S2→S3 顺序", "expected_gain": "D2+D6 +10~15 分", "evidence_feature": "benefit_led_weak_product",
+      "playbook_ref": "playbook#benefit-led"
+    },
+    {
+      "id": "STR-005", "stage": "S1", "category": "钩子", "dimension_id": "D6_structure", "priority": "P2", "effort": "低",
+      "when": [{"feature": "hook_share", "op": ">", "value": 0.35}],
+      "issue": "钩子段占比过高（>35%），挤压产品证明与机制时间。",
+      "suggestion": "把钩子压缩到 15% 以内，砍掉重复铺垫，尽快进入产品证明。",
+      "rewrite_template": "钩子只留 2 句：一句点名人群+痛点，一句抛出反差证据，然后立刻进入上脸。",
+      "timeline_hint": "S1", "expected_gain": "D6 +3~6 分", "evidence_feature": "hook_share",
+      "playbook_ref": "playbook#structure"
+    },
+    {
+      "id": "STR-006", "stage": "S2", "category": "产品介绍", "dimension_id": "D6_structure", "priority": "P1", "effort": "中",
+      "when": [{"feature": "intro_share", "op": "<", "value": 0.2}],
+      "issue": "产品介绍时长占比过低（<20%），证据不足以支撑转化。",
+      "suggestion": "给产品介绍至少 40% 时长，其中一半用于演示/对比等可验证内容。",
+      "rewrite_template": "把 3 个机制句改成 3 个证据句：演示 5s + 成分 3s + 参数 3s + 对比 4s。",
+      "timeline_hint": "S2", "expected_gain": "D2+D6 +6~12 分", "evidence_feature": "intro_share",
+      "playbook_ref": "playbook#structure"
+    },
+    {
+      "id": "STR-007", "stage": "S4", "category": "引导话术", "dimension_id": "D6_structure", "priority": "P1", "effort": "低",
+      "when": [{"feature": "cta_share", "op": "<", "value": 0.1}],
+      "issue": "机制+引导时长占比过低（<10%），结尾仓促，观众来不及反应。",
+      "suggestion": "结尾留 15-20% 时长（约 4-6 秒）完整讲“机制 + 进房指令 + 时间 + 专属福利”。",
+      "rewrite_template": "结尾 5 秒模板：机制一句（拍一发六）→ 指令一句（点左下角进直播间）→ 时间/专属一句（今晚 8 点，仅直播间）。",
+      "timeline_hint": "S4", "expected_gain": "D3+D4 +6~10 分", "evidence_feature": "cta_share",
+      "playbook_ref": "playbook#structure"
+    },
+    {
+      "id": "STR-008", "stage": "global", "category": "钩子", "dimension_id": "D6_structure", "priority": "P2", "effort": "中",
+      "when": [{"feature": "duration_s", "op": ">", "value": 113}],
+      "issue": "视频时长超过同类优秀样本上沿（约 113s），完播与进房效率可能下降。",
+      "suggestion": "压缩到 60-90s：砍重复口播、合并同类证据、只保留一个主卖点。",
+      "rewrite_template": "目标时长 60s：钩子 5s + 证明 30s + 机制 15s + 引导 10s。",
+      "timeline_hint": "全片剪辑", "expected_gain": "D6 结构 + 完播率", "evidence_feature": "duration_s",
+      "playbook_ref": "playbook#duration"
+    },
+    {
+      "id": "STR-009", "stage": "S1", "category": "钩子", "dimension_id": "D6_structure", "priority": "P2", "effort": "低",
+      "when": [{"feature": "colloquial_style", "op": "==", "value": 0}],
+      "issue": "口播偏书面/念稿，缺少对话感。",
+      "suggestion": "加入口语化称呼与反问句，像对镜头对面的朋友说话。",
+      "rewrite_template": "把“该产品具有较好的遮瑕效果”改成“姐妹们，遮瑕这块它是真的能打，你看这边”。",
+      "timeline_hint": "全片口播", "expected_gain": "D6 +2~4 分", "evidence_feature": "colloquial_style",
+      "playbook_ref": "playbook#tone"
+    },
+    {
+      "id": "DATA-001", "stage": "global", "category": "引导话术", "dimension_id": "D0_context", "priority": "P0", "effort": "低",
+      "when": [{"context": "mode", "op": "==", "value": "text_only"}],
+      "issue": "缺少画面侧输入，画面维度全部缺失，当前评分为文本侧降级结论。",
+      "suggestion": "补充关键帧截图（每 1-3 秒一帧）或画面语义编码表后重跑，才能得到完整评分与画面建议。",
+      "rewrite_template": "下一次至少提供 6 个关键帧（0s/1s/3s/25%/50%/85%）或按 assets/templates/visual_coding_template.json 填表。",
+      "timeline_hint": "输入补充", "expected_gain": "置信度 +0.2~0.3", "evidence_feature": "has_transcript",
+      "playbook_ref": "playbook#data-quality"
+    },
+    {
+      "id": "DATA-002", "stage": "global", "category": "引导话术", "dimension_id": "D0_context", "priority": "P0", "effort": "低",
+      "when": [{"context": "mode", "op": "==", "value": "visual_only"}],
+      "issue": "缺少口播文案，无法评估钩子话术、转化机制与 CTA，当前评分为画面侧降级结论。",
+      "suggestion": "补充口播文案（ASR 或手打带时间轴文本）后重跑。",
+      "rewrite_template": "把口播文案按 [mm:ss] 行格式贴入 transcript.segments；无时间轴时提供总时长即可自动均分。",
+      "timeline_hint": "输入补充", "expected_gain": "置信度 +0.2~0.3", "evidence_feature": "has_transcript",
+      "playbook_ref": "playbook#data-quality"
+    },
+    {
+      "id": "DATA-003", "stage": "global", "category": "钩子", "dimension_id": "D0_context", "priority": "P1", "effort": "低",
+      "when": [{"context": "flag", "op": "contains", "value": "category_fallback"}],
+      "issue": "品类未匹配到专属品类包，已回退到基础包评分，品类相关权重与话术可能不准确。",
+      "suggestion": "确认输入品类是否属于已支持品类；若是新品类，按 references/category_extension_guide.md 新建 pack 后重跑。",
+      "rewrite_template": "在 config/categories/ 下复制 _template.yaml，填 category_id/特征白名单/权重先验/校准样本，并跑 pack 验收。",
+      "timeline_hint": "配置", "expected_gain": "品类准确度", "evidence_feature": null,
+      "playbook_ref": "guide#category"
+    }
+  ]
+}

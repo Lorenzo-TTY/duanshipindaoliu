@@ -1,0 +1,50 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at": "2026-11-06T16:38:51.353Z",
+  "generated_by": "work/product_content/round4_export.js",
+  "source_modules": [
+    "deliverables/product/app/web/js/content/compliance.js",
+    "deliverables/product/app/web/js/content/script_copy.js",
+    "deliverables/product/app/web/js/content/survey_copy.js",
+    "deliverables/product/app/web/js/content/plain_language.js (customer layer)"
+  ],
+  "outputs": {
+    "compliance_rules": {
+      "path": "work/product_content/compliance_rules.json",
+      "rules": 120,
+      "validate_ok": true
+    },
+    "script_copy": {
+      "path": "work/product_content/script_copy.json",
+      "lines": 84,
+      "subtitles": 20,
+      "validate_ok": true
+    },
+    "survey_copy": {
+      "path": "work/product_content/survey_copy.json",
+      "questions": 26,
+      "options": 128,
+      "validate_ok": true
+    }
+  },
+  "plain_customer": {
+    "disclaimers": [
+      "这份诊断帮你看内容和导流结构，不预测成交额、ROI 或 GMV；成交还受货盘、主播、投放和场次影响。",
+      "分档是这条视频在同类里的相对位置，不是平台流量评级，也不代表绝对能力。",
+      "未观测的投放会高估内容贡献；付费流量占比高时，请结合投放数据一起看。",
+      "建议里的改写示例请按你的实际产品替换；预计提升是方向性估算，不是承诺。"
+    ],
+    "note": "客户版默认文案去内部术语；tooltip 进阶内容保留。函数在 plain_language.js（PLAIN.customer.summary/safeText/audit/tip）。"
+  },
+  "usage_for_ai": {
+    "script_narrate": "按 brief 选 script_copy.lines（stage/archetype/category/goal/constraint 过滤）→ 台词润色时不得改活动数字/时间；activity_unconfirmed 时只用 placeholder 版本。",
+    "compliance": "生成/编辑台词后调用规则等价实现 checkText；block 级不得输出，caution 给替代说法。",
+    "survey": "量表文案以 survey_copy.questions[id] 为准；LLM 澄清问只允许 1 问且必须带跳过。",
+    "prohibited": [
+      "预测 GMV/ROI/成交",
+      "保证/100%/必爆/稳赚",
+      "把穿透率/付费曝光当导流效果",
+      "客户版出现模型/案例库/skill/权重等内部词"
+    ]
+  }
+}

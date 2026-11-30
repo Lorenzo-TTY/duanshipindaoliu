@@ -1,0 +1,1099 @@
+{
+  "schema_version": "2.0",
+  "source": "taxonomy_v2_spec.md 规则回放（权威 gate 清单来自 taxonomy_v2_sim.txt）；非人工金标，acceptance S2-S5 后升级",
+  "feature_fixture": "evals/files/classify_features_54.csv",
+  "total": 54,
+  "distribution_expected": {
+    "K2": 21,
+    "K1": 19,
+    "K3": 4,
+    "K4": 6,
+    "K6": 2,
+    "K5": 2
+  },
+  "mixed_pairs_expected": {},
+  "family_distribution_expected": {
+    "B": 19,
+    "C": 8,
+    "A": 25,
+    "UNKNOWN": 2
+  },
+  "golden_subset": [
+    "4",
+    "7",
+    "15",
+    "18",
+    "20",
+    "24",
+    "43",
+    "54",
+    "1",
+    "2",
+    "5",
+    "22",
+    "26",
+    "34",
+    "37",
+    "48",
+    "8",
+    "28",
+    "42",
+    "49",
+    "9",
+    "13",
+    "16",
+    "33",
+    "35",
+    "45",
+    "50",
+    "53",
+    "19",
+    "21",
+    "27",
+    "31",
+    "36",
+    "44",
+    "47",
+    "52",
+    "30",
+    "25",
+    "29"
+  ],
+  "golden": [
+    {
+      "fid": "1",
+      "expected_primary": "K2",
+      "expected_secondary": "K1",
+      "expected_mixed": 1,
+      "expected_gate_hits": [
+        "K2"
+      ],
+      "expected_intent": "B1",
+      "expected_family": "B"
+    },
+    {
+      "fid": "2",
+      "expected_primary": "K2",
+      "expected_secondary": null,
+      "expected_mixed": 0,
+      "expected_gate_hits": [
+        "K2"
+      ],
+      "expected_intent": "C",
+      "expected_family": "C"
+    },
+    {
+      "fid": "4",
+      "expected_primary": "K1",
+      "expected_secondary": null,
+      "expected_mixed": 0,
+      "expected_gate_hits": [
+        "K1"
+      ],
+      "expected_intent": "B1",
+      "expected_family": "B"
+    },
+    {
+      "fid": "5",
+      "expected_primary": "K2",
+      "expected_secondary": null,
+      "expected_mixed": 0,
+      "expected_gate_hits": [
+        "K2"
+      ],
+      "expected_intent": "C",
+      "expected_family": "C"
+    },
+    {
+      "fid": "7",
+      "expected_primary": "K1",
+      "expected_secondary": null,
+      "expected_mixed": 0,
+      "expected_gate_hits": [
+        "K1",
+        "K4"
+      ],
+      "expected_intent": "A",
+      "expected_family": "A"
+    },
+    {
+      "fid": "8",
+      "expected_primary": "K3",
+      "expected_secondary": null,
+      "expected_mixed": 0,
+      "expected_gate_hits": [
+        "K3"
+      ],
+      "expected_intent": "C",
+      "expected_family": "C"
+    },
+    {
+      "fid": "9",
+      "expected_primary": "K4",
+      "expected_secondary": null,
+      "expected_mixed": 0,
+      "expected_gate_hits": [
+        "K4"
+      ],
+      "expected_intent": "C",
+      "expected_family": "C"
+    },
+    {
+      "fid": "13",
+      "expected_primary": "K4",
+      "expected_secondary": null,
+      "expected_mixed": 0,
+      "expected_gate_hits": [
+        "K4"
+      ],
+      "expected_intent": "C",
+      "expected_family": "C"
+    },
+    {
+      "fid": "15",
+      "expected_primary": "K1",
+      "expected_secondary": null,
+      "expected_mixed": 0,
+      "expected_gate_hits": [
+        "K1"
+      ],
+      "expected_intent": "A",
+      "expected_family": "A"
+    },
+    {
+      "fid": "16",
+      "expected_primary": "K4",
+      "expected_secondary": null,
+      "expected_mixed": 0,
+      "expected_gate_hits": [
+        "K4"
+      ],
+      "expected_intent": "B2",
+      "expected_family": "B"
+    },
+    {
+      "fid": "18",
+      "expected_primary": "K1",
+      "expected_secondary": "K2",
+      "expected_mixed": 1,
+      "expected_gate_hits": [
+        "K1"
+      ],
+      "expected_intent": "A",
+      "expected_family": "A"
+    },
+    {
+      "fid": "19",
+      "expected_primary": "K6",
+      "expected_secondary": null,
+      "expected_mixed": 0,
+      "expected_gate_hits": [
+        "K6"
+      ],
+      "expected_intent": "UNKNOWN",
+      "expected_family": "UNKNOWN"
+    },
+    {
+      "fid": "20",
+      "expected_primary": "K1",
+      "expected_secondary": null,
+      "expected_mixed": 0,
+      "expected_gate_hits": [
+        "K1"
+      ],
+      "expected_intent": "A",
+      "expected_family": "A"
+    },
+    {
+      "fid": "21",
+      "expected_primary": "K6",
+      "expected_secondary": null,
+      "expected_mixed": 0,
+      "expected_gate_hits": [
+        "K6"
+      ],
+      "expected_intent": "UNKNOWN",
+      "expected_family": "UNKNOWN"
+    },
+    {
+      "fid": "22",
+      "expected_primary": "K2",
+      "expected_secondary": "K1",
+      "expected_mixed": 1,
+      "expected_gate_hits": [
+        "K2"
+      ],
+      "expected_intent": "A",
+      "expected_family": "A"
+    },
+    {
+      "fid": "24",
+      "expected_primary": "K1",
+      "expected_secondary": null,
+      "expected_mixed": 0,
+      "expected_gate_hits": [
+        "K1"
+      ],
+      "expected_intent": "B1",
+      "expected_family": "B"
+    },
+    {
+      "fid": "25",
+      "expected_primary": "K2",
+      "expected_secondary": null,
+      "expected_mixed": 0,
+      "expected_gate_hits": [
+        "K2"
+      ],
+      "expected_intent": "B2",
+      "expected_family": "B"
+    },
+    {
+      "fid": "26",
+      "expected_primary": "K2",
+      "expected_secondary": "K1",
+      "expected_mixed": 1,
+      "expected_gate_hits": [
+        "K2"
+      ],
+      "expected_intent": "A",
+      "expected_family": "A"
+    },
+    {
+      "fid": "27",
+      "expected_primary": "K2",
+      "expected_secondary": null,
+      "expected_mixed": 0,
+      "expected_gate_hits": [
+        "K2"
+      ],
+      "expected_intent": "A",
+      "expected_family": "A"
+    },
+    {
+      "fid": "28",
+      "expected_primary": "K3",
+      "expected_secondary": null,
+      "expected_mixed": 0,
+      "expected_gate_hits": [
+        "K3"
+      ],
+      "expected_intent": "C",
+      "expected_family": "C"
+    },
+    {
+      "fid": "29",
+      "expected_primary": "K1",
+      "expected_secondary": null,
+      "expected_mixed": 0,
+      "expected_gate_hits": [
+        "K1"
+      ],
+      "expected_intent": "B2",
+      "expected_family": "B"
+    },
+    {
+      "fid": "30",
+      "expected_primary": "K1",
+      "expected_secondary": null,
+      "expected_mixed": 0,
+      "expected_gate_hits": [
+        "K1"
+      ],
+      "expected_intent": "A",
+      "expected_family": "A"
+    },
+    {
+      "fid": "31",
+      "expected_primary": "K2",
+      "expected_secondary": null,
+      "expected_mixed": 0,
+      "expected_gate_hits": [
+        "K2"
+      ],
+      "expected_intent": "A",
+      "expected_family": "A"
+    },
+    {
+      "fid": "33",
+      "expected_primary": "K4",
+      "expected_secondary": null,
+      "expected_mixed": 0,
+      "expected_gate_hits": [
+        "K4"
+      ],
+      "expected_intent": "A",
+      "expected_family": "A"
+    },
+    {
+      "fid": "34",
+      "expected_primary": "K2",
+      "expected_secondary": null,
+      "expected_mixed": 0,
+      "expected_gate_hits": [
+        "K2"
+      ],
+      "expected_intent": "B2",
+      "expected_family": "B"
+    },
+    {
+      "fid": "35",
+      "expected_primary": "K4",
+      "expected_secondary": null,
+      "expected_mixed": 0,
+      "expected_gate_hits": [
+        "K4"
+      ],
+      "expected_intent": "A",
+      "expected_family": "A"
+    },
+    {
+      "fid": "36",
+      "expected_primary": "K2",
+      "expected_secondary": "K1",
+      "expected_mixed": 1,
+      "expected_gate_hits": [
+        "K2"
+      ],
+      "expected_intent": "B1",
+      "expected_family": "B"
+    },
+    {
+      "fid": "37",
+      "expected_primary": "K2",
+      "expected_secondary": "K1",
+      "expected_mixed": 1,
+      "expected_gate_hits": [
+        "K2"
+      ],
+      "expected_intent": "A",
+      "expected_family": "A"
+    },
+    {
+      "fid": "42",
+      "expected_primary": "K3",
+      "expected_secondary": null,
+      "expected_mixed": 0,
+      "expected_gate_hits": [
+        "K3"
+      ],
+      "expected_intent": "B2",
+      "expected_family": "B"
+    },
+    {
+      "fid": "43",
+      "expected_primary": "K1",
+      "expected_secondary": "K2",
+      "expected_mixed": 1,
+      "expected_gate_hits": [
+        "K1"
+      ],
+      "expected_intent": "B1",
+      "expected_family": "B"
+    },
+    {
+      "fid": "44",
+      "expected_primary": "K1",
+      "expected_secondary": "K2",
+      "expected_mixed": 1,
+      "expected_gate_hits": [
+        "K1"
+      ],
+      "expected_intent": "B1",
+      "expected_family": "B"
+    },
+    {
+      "fid": "45",
+      "expected_primary": "K4",
+      "expected_secondary": null,
+      "expected_mixed": 0,
+      "expected_gate_hits": [
+        "K4"
+      ],
+      "expected_intent": "A",
+      "expected_family": "A"
+    },
+    {
+      "fid": "47",
+      "expected_primary": "K2",
+      "expected_secondary": "K1",
+      "expected_mixed": 1,
+      "expected_gate_hits": [
+        "K2"
+      ],
+      "expected_intent": "A",
+      "expected_family": "A"
+    },
+    {
+      "fid": "48",
+      "expected_primary": "K2",
+      "expected_secondary": "K1",
+      "expected_mixed": 1,
+      "expected_gate_hits": [
+        "K2"
+      ],
+      "expected_intent": "B2",
+      "expected_family": "B"
+    },
+    {
+      "fid": "49",
+      "expected_primary": "K3",
+      "expected_secondary": null,
+      "expected_mixed": 0,
+      "expected_gate_hits": [
+        "K3"
+      ],
+      "expected_intent": "C",
+      "expected_family": "C"
+    },
+    {
+      "fid": "50",
+      "expected_primary": "K5",
+      "expected_secondary": null,
+      "expected_mixed": 0,
+      "expected_gate_hits": [
+        "K5"
+      ],
+      "expected_intent": "A",
+      "expected_family": "A"
+    },
+    {
+      "fid": "52",
+      "expected_primary": "K2",
+      "expected_secondary": "K1",
+      "expected_mixed": 1,
+      "expected_gate_hits": [
+        "K2"
+      ],
+      "expected_intent": "B1",
+      "expected_family": "B"
+    },
+    {
+      "fid": "53",
+      "expected_primary": "K5",
+      "expected_secondary": null,
+      "expected_mixed": 0,
+      "expected_gate_hits": [
+        "K5"
+      ],
+      "expected_intent": "A",
+      "expected_family": "A"
+    },
+    {
+      "fid": "54",
+      "expected_primary": "K1",
+      "expected_secondary": null,
+      "expected_mixed": 0,
+      "expected_gate_hits": [
+        "K1"
+      ],
+      "expected_intent": "A",
+      "expected_family": "A"
+    }
+  ],
+  "replay": [
+    {
+      "fid": "1",
+      "expected_primary": "K2",
+      "expected_secondary": "K1",
+      "expected_mixed": 1,
+      "expected_gate_hits": [
+        "K2"
+      ],
+      "expected_intent": "B1",
+      "expected_family": "B"
+    },
+    {
+      "fid": "2",
+      "expected_primary": "K2",
+      "expected_secondary": null,
+      "expected_mixed": 0,
+      "expected_gate_hits": [
+        "K2"
+      ],
+      "expected_intent": "C",
+      "expected_family": "C"
+    },
+    {
+      "fid": "3",
+      "expected_primary": "K2",
+      "expected_secondary": null,
+      "expected_mixed": 0,
+      "expected_gate_hits": [
+        "K2"
+      ],
+      "expected_intent": "C",
+      "expected_family": "C"
+    },
+    {
+      "fid": "4",
+      "expected_primary": "K1",
+      "expected_secondary": null,
+      "expected_mixed": 0,
+      "expected_gate_hits": [
+        "K1"
+      ],
+      "expected_intent": "B1",
+      "expected_family": "B"
+    },
+    {
+      "fid": "5",
+      "expected_primary": "K2",
+      "expected_secondary": null,
+      "expected_mixed": 0,
+      "expected_gate_hits": [
+        "K2"
+      ],
+      "expected_intent": "C",
+      "expected_family": "C"
+    },
+    {
+      "fid": "6",
+      "expected_primary": "K2",
+      "expected_secondary": "K1",
+      "expected_mixed": 1,
+      "expected_gate_hits": [
+        "K2"
+      ],
+      "expected_intent": "B1",
+      "expected_family": "B"
+    },
+    {
+      "fid": "7",
+      "expected_primary": "K1",
+      "expected_secondary": null,
+      "expected_mixed": 0,
+      "expected_gate_hits": [
+        "K1",
+        "K4"
+      ],
+      "expected_intent": "A",
+      "expected_family": "A"
+    },
+    {
+      "fid": "8",
+      "expected_primary": "K3",
+      "expected_secondary": null,
+      "expected_mixed": 0,
+      "expected_gate_hits": [
+        "K3"
+      ],
+      "expected_intent": "C",
+      "expected_family": "C"
+    },
+    {
+      "fid": "9",
+      "expected_primary": "K4",
+      "expected_secondary": null,
+      "expected_mixed": 0,
+      "expected_gate_hits": [
+        "K4"
+      ],
+      "expected_intent": "C",
+      "expected_family": "C"
+    },
+    {
+      "fid": "10",
+      "expected_primary": "K2",
+      "expected_secondary": "K1",
+      "expected_mixed": 1,
+      "expected_gate_hits": [
+        "K2"
+      ],
+      "expected_intent": "A",
+      "expected_family": "A"
+    },
+    {
+      "fid": "11",
+      "expected_primary": "K2",
+      "expected_secondary": "K1",
+      "expected_mixed": 1,
+      "expected_gate_hits": [
+        "K2"
+      ],
+      "expected_intent": "A",
+      "expected_family": "A"
+    },
+    {
+      "fid": "12",
+      "expected_primary": "K1",
+      "expected_secondary": null,
+      "expected_mixed": 0,
+      "expected_gate_hits": [
+        "K1"
+      ],
+      "expected_intent": "B1",
+      "expected_family": "B"
+    },
+    {
+      "fid": "13",
+      "expected_primary": "K4",
+      "expected_secondary": null,
+      "expected_mixed": 0,
+      "expected_gate_hits": [
+        "K4"
+      ],
+      "expected_intent": "C",
+      "expected_family": "C"
+    },
+    {
+      "fid": "14",
+      "expected_primary": "K2",
+      "expected_secondary": null,
+      "expected_mixed": 0,
+      "expected_gate_hits": [
+        "K2"
+      ],
+      "expected_intent": "B2",
+      "expected_family": "B"
+    },
+    {
+      "fid": "15",
+      "expected_primary": "K1",
+      "expected_secondary": null,
+      "expected_mixed": 0,
+      "expected_gate_hits": [
+        "K1"
+      ],
+      "expected_intent": "A",
+      "expected_family": "A"
+    },
+    {
+      "fid": "16",
+      "expected_primary": "K4",
+      "expected_secondary": null,
+      "expected_mixed": 0,
+      "expected_gate_hits": [
+        "K4"
+      ],
+      "expected_intent": "B2",
+      "expected_family": "B"
+    },
+    {
+      "fid": "17",
+      "expected_primary": "K1",
+      "expected_secondary": null,
+      "expected_mixed": 0,
+      "expected_gate_hits": [
+        "K1"
+      ],
+      "expected_intent": "B1",
+      "expected_family": "B"
+    },
+    {
+      "fid": "18",
+      "expected_primary": "K1",
+      "expected_secondary": "K2",
+      "expected_mixed": 1,
+      "expected_gate_hits": [
+        "K1"
+      ],
+      "expected_intent": "A",
+      "expected_family": "A"
+    },
+    {
+      "fid": "19",
+      "expected_primary": "K6",
+      "expected_secondary": null,
+      "expected_mixed": 0,
+      "expected_gate_hits": [
+        "K6"
+      ],
+      "expected_intent": "UNKNOWN",
+      "expected_family": "UNKNOWN"
+    },
+    {
+      "fid": "20",
+      "expected_primary": "K1",
+      "expected_secondary": null,
+      "expected_mixed": 0,
+      "expected_gate_hits": [
+        "K1"
+      ],
+      "expected_intent": "A",
+      "expected_family": "A"
+    },
+    {
+      "fid": "21",
+      "expected_primary": "K6",
+      "expected_secondary": null,
+      "expected_mixed": 0,
+      "expected_gate_hits": [
+        "K6"
+      ],
+      "expected_intent": "UNKNOWN",
+      "expected_family": "UNKNOWN"
+    },
+    {
+      "fid": "22",
+      "expected_primary": "K2",
+      "expected_secondary": "K1",
+      "expected_mixed": 1,
+      "expected_gate_hits": [
+        "K2"
+      ],
+      "expected_intent": "A",
+      "expected_family": "A"
+    },
+    {
+      "fid": "23",
+      "expected_primary": "K1",
+      "expected_secondary": null,
+      "expected_mixed": 0,
+      "expected_gate_hits": [
+        "K1"
+      ],
+      "expected_intent": "A",
+      "expected_family": "A"
+    },
+    {
+      "fid": "24",
+      "expected_primary": "K1",
+      "expected_secondary": null,
+      "expected_mixed": 0,
+      "expected_gate_hits": [
+        "K1"
+      ],
+      "expected_intent": "B1",
+      "expected_family": "B"
+    },
+    {
+      "fid": "25",
+      "expected_primary": "K2",
+      "expected_secondary": null,
+      "expected_mixed": 0,
+      "expected_gate_hits": [
+        "K2"
+      ],
+      "expected_intent": "B2",
+      "expected_family": "B"
+    },
+    {
+      "fid": "26",
+      "expected_primary": "K2",
+      "expected_secondary": "K1",
+      "expected_mixed": 1,
+      "expected_gate_hits": [
+        "K2"
+      ],
+      "expected_intent": "A",
+      "expected_family": "A"
+    },
+    {
+      "fid": "27",
+      "expected_primary": "K2",
+      "expected_secondary": null,
+      "expected_mixed": 0,
+      "expected_gate_hits": [
+        "K2"
+      ],
+      "expected_intent": "A",
+      "expected_family": "A"
+    },
+    {
+      "fid": "28",
+      "expected_primary": "K3",
+      "expected_secondary": null,
+      "expected_mixed": 0,
+      "expected_gate_hits": [
+        "K3"
+      ],
+      "expected_intent": "C",
+      "expected_family": "C"
+    },
+    {
+      "fid": "29",
+      "expected_primary": "K1",
+      "expected_secondary": null,
+      "expected_mixed": 0,
+      "expected_gate_hits": [
+        "K1"
+      ],
+      "expected_intent": "B2",
+      "expected_family": "B"
+    },
+    {
+      "fid": "30",
+      "expected_primary": "K1",
+      "expected_secondary": null,
+      "expected_mixed": 0,
+      "expected_gate_hits": [
+        "K1"
+      ],
+      "expected_intent": "A",
+      "expected_family": "A"
+    },
+    {
+      "fid": "31",
+      "expected_primary": "K2",
+      "expected_secondary": null,
+      "expected_mixed": 0,
+      "expected_gate_hits": [
+        "K2"
+      ],
+      "expected_intent": "A",
+      "expected_family": "A"
+    },
+    {
+      "fid": "32",
+      "expected_primary": "K1",
+      "expected_secondary": null,
+      "expected_mixed": 0,
+      "expected_gate_hits": [
+        "K1"
+      ],
+      "expected_intent": "A",
+      "expected_family": "A"
+    },
+    {
+      "fid": "33",
+      "expected_primary": "K4",
+      "expected_secondary": null,
+      "expected_mixed": 0,
+      "expected_gate_hits": [
+        "K4"
+      ],
+      "expected_intent": "A",
+      "expected_family": "A"
+    },
+    {
+      "fid": "34",
+      "expected_primary": "K2",
+      "expected_secondary": null,
+      "expected_mixed": 0,
+      "expected_gate_hits": [
+        "K2"
+      ],
+      "expected_intent": "B2",
+      "expected_family": "B"
+    },
+    {
+      "fid": "35",
+      "expected_primary": "K4",
+      "expected_secondary": null,
+      "expected_mixed": 0,
+      "expected_gate_hits": [
+        "K4"
+      ],
+      "expected_intent": "A",
+      "expected_family": "A"
+    },
+    {
+      "fid": "36",
+      "expected_primary": "K2",
+      "expected_secondary": "K1",
+      "expected_mixed": 1,
+      "expected_gate_hits": [
+        "K2"
+      ],
+      "expected_intent": "B1",
+      "expected_family": "B"
+    },
+    {
+      "fid": "37",
+      "expected_primary": "K2",
+      "expected_secondary": "K1",
+      "expected_mixed": 1,
+      "expected_gate_hits": [
+        "K2"
+      ],
+      "expected_intent": "A",
+      "expected_family": "A"
+    },
+    {
+      "fid": "38",
+      "expected_primary": "K2",
+      "expected_secondary": "K1",
+      "expected_mixed": 1,
+      "expected_gate_hits": [
+        "K2"
+      ],
+      "expected_intent": "A",
+      "expected_family": "A"
+    },
+    {
+      "fid": "39",
+      "expected_primary": "K1",
+      "expected_secondary": null,
+      "expected_mixed": 0,
+      "expected_gate_hits": [
+        "K1"
+      ],
+      "expected_intent": "B1",
+      "expected_family": "B"
+    },
+    {
+      "fid": "40",
+      "expected_primary": "K1",
+      "expected_secondary": null,
+      "expected_mixed": 0,
+      "expected_gate_hits": [
+        "K1"
+      ],
+      "expected_intent": "B1",
+      "expected_family": "B"
+    },
+    {
+      "fid": "41",
+      "expected_primary": "K1",
+      "expected_secondary": null,
+      "expected_mixed": 0,
+      "expected_gate_hits": [
+        "K1"
+      ],
+      "expected_intent": "A",
+      "expected_family": "A"
+    },
+    {
+      "fid": "42",
+      "expected_primary": "K3",
+      "expected_secondary": null,
+      "expected_mixed": 0,
+      "expected_gate_hits": [
+        "K3"
+      ],
+      "expected_intent": "B2",
+      "expected_family": "B"
+    },
+    {
+      "fid": "43",
+      "expected_primary": "K1",
+      "expected_secondary": "K2",
+      "expected_mixed": 1,
+      "expected_gate_hits": [
+        "K1"
+      ],
+      "expected_intent": "B1",
+      "expected_family": "B"
+    },
+    {
+      "fid": "44",
+      "expected_primary": "K1",
+      "expected_secondary": "K2",
+      "expected_mixed": 1,
+      "expected_gate_hits": [
+        "K1"
+      ],
+      "expected_intent": "B1",
+      "expected_family": "B"
+    },
+    {
+      "fid": "45",
+      "expected_primary": "K4",
+      "expected_secondary": null,
+      "expected_mixed": 0,
+      "expected_gate_hits": [
+        "K4"
+      ],
+      "expected_intent": "A",
+      "expected_family": "A"
+    },
+    {
+      "fid": "46",
+      "expected_primary": "K1",
+      "expected_secondary": null,
+      "expected_mixed": 0,
+      "expected_gate_hits": [
+        "K1"
+      ],
+      "expected_intent": "A",
+      "expected_family": "A"
+    },
+    {
+      "fid": "47",
+      "expected_primary": "K2",
+      "expected_secondary": "K1",
+      "expected_mixed": 1,
+      "expected_gate_hits": [
+        "K2"
+      ],
+      "expected_intent": "A",
+      "expected_family": "A"
+    },
+    {
+      "fid": "48",
+      "expected_primary": "K2",
+      "expected_secondary": "K1",
+      "expected_mixed": 1,
+      "expected_gate_hits": [
+        "K2"
+      ],
+      "expected_intent": "B2",
+      "expected_family": "B"
+    },
+    {
+      "fid": "49",
+      "expected_primary": "K3",
+      "expected_secondary": null,
+      "expected_mixed": 0,
+      "expected_gate_hits": [
+        "K3"
+      ],
+      "expected_intent": "C",
+      "expected_family": "C"
+    },
+    {
+      "fid": "50",
+      "expected_primary": "K5",
+      "expected_secondary": null,
+      "expected_mixed": 0,
+      "expected_gate_hits": [
+        "K5"
+      ],
+      "expected_intent": "A",
+      "expected_family": "A"
+    },
+    {
+      "fid": "51",
+      "expected_primary": "K2",
+      "expected_secondary": "K1",
+      "expected_mixed": 1,
+      "expected_gate_hits": [
+        "K2"
+      ],
+      "expected_intent": "A",
+      "expected_family": "A"
+    },
+    {
+      "fid": "52",
+      "expected_primary": "K2",
+      "expected_secondary": "K1",
+      "expected_mixed": 1,
+      "expected_gate_hits": [
+        "K2"
+      ],
+      "expected_intent": "B1",
+      "expected_family": "B"
+    },
+    {
+      "fid": "53",
+      "expected_primary": "K5",
+      "expected_secondary": null,
+      "expected_mixed": 0,
+      "expected_gate_hits": [
+        "K5"
+      ],
+      "expected_intent": "A",
+      "expected_family": "A"
+    },
+    {
+      "fid": "54",
+      "expected_primary": "K1",
+      "expected_secondary": null,
+      "expected_mixed": 0,
+      "expected_gate_hits": [
+        "K1"
+      ],
+      "expected_intent": "A",
+      "expected_family": "A"
+    }
+  ],
+  "criteria": {
+    "primary_accuracy": 0.85,
+    "boundary_k1k2_accuracy": 0.8,
+    "family_accuracy": 0.85,
+    "low_confidence_max": 0.2,
+    "unknown_max": 0.1,
+    "v1_agreement": 0.85
+  }
+}

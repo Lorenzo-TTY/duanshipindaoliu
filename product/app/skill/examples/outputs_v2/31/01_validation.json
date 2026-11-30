@@ -1,0 +1,56 @@
+{
+  "schema_version": "1.0.0",
+  "validated_at": "2026-11-06T14:03:25+08:00",
+  "video_id": "31",
+  "category": {
+    "requested": "beauty_base",
+    "resolved": "beauty_base",
+    "resolved_version": "1.0.0",
+    "match_method": "category_id",
+    "fallback": false,
+    "pack_path": "<project-root>"
+  },
+  "decision": "accept",
+  "mode": {
+    "text": "full",
+    "visual": "semantic_only"
+  },
+  "duration_s": 29.05,
+  "checks": [
+    {
+      "id": "category_supported",
+      "status": "pass",
+      "message": "品类命中 beauty_base（category_id）",
+      "hint": ""
+    },
+    {
+      "id": "modality_available",
+      "status": "pass",
+      "message": "模态齐全（text=full, visual=semantic_only）",
+      "hint": ""
+    },
+    {
+      "id": "duration",
+      "status": "pass",
+      "message": "时长 29.1s",
+      "hint": ""
+    }
+  ],
+  "gaps": [
+    {
+      "field": "live_context.paid_ratio",
+      "severity": "low",
+      "impact": "无法披露投放混杂（本项目已知付费占比与视频占比高度相关）",
+      "fix": "提供场次付费占比（平台流量结构），用于报告披露"
+    }
+  ],
+  "warnings": [
+    "paid_ratio_unknown"
+  ],
+  "errors": [],
+  "required_features_missing": [],
+  "next_steps": [
+    "运行 python scripts/pipeline.py --input <输入> --outdir <目录> 获取评分+建议+报告"
+  ],
+  "recommended_command": "python scripts/pipeline.py --input <input.json> --outdir <outdir>"
+}

@@ -1,0 +1,371 @@
+/* LIVEFLOW v3.2 · 视频拆解页（#/video?video=<video_id>）
+ * 左：播放器 + 索引摘要；右：Tabs（时间轴/关键帧/文本/文件）；顶部：返回/诊断/删除。
+ * 数据：LF.workspace.loadVideoIndex → GET /api/videos/{id}/index；文件来自项目 tree；
+ * 删除：DELETE /api/videos/{id}（未就绪时给可执行提示），确认弹窗，成功后刷新缓存/列表。
+ */
+(function () {
+  'use strict';
+  var LF = window.LF;
+  var U = LF.util;
+  var ST = { video: null, index: null, files: [], tab: 'timeline', loading: true };
+
+  function esc(s) { return U.esc(s == null ? '' : String(s)); }
+  function attr(s) { return esc(s).replace(/"/g, '&quot;'); }
+  function isProviderMode() { try { return !!(LF.mode && LF.mode.isProvider && LF.mode.isProvider()); } catch (e) { return false; } }
+  function cleanText(s) {
+    if (s == null) return '';
+    var t = String(s);
+    t = t.replace(/（内置\s*v1\s*规则模型）/g, '（内置内容评估模型）').replace(/内置\s*v1\s*规则模型/g, '内置内容评估模型')
+      .replace(/v1_content_score/gi, '内容评估').replace(/\bskill\b/gi, '诊断引擎')
+      .replace(/\bdecompose\b/gi, '素材拆解').replace(/\bDEI\b/g, '内容导流力')
+      .replace(/\bASR\b/g, '自动转写');
+    return t.trim();
+  }
+  function req(url, opts, timeout) {
+    opts = opts || {};
+    return new Promise(function (resolve, reject) {
+      var xhr = new XMLHttpRequest();
+      xhr.open(opts.method || 'GET', url, true);
+      xhr.timeout = timeout || 20000;
+      try { xhr.setRequestHeader('Accept', 'application/json'); } catch (e) { /* noop */ }
+      if (opts.body) { try { xhr.setRequestHeader('Content-Type', 'application/json'); } catch (e) { /* noop */ } }
+      try { if (isProviderMode()) xhr.setRequestHeader('X-Provider', '1'); } catch (e) { /* noop */ }
+      xhr.onload = function () {
+        var data = null; try { data = JSON.parse(xhr.responseText || 'null'); } catch (e) { data = null; }
+        if (xhr.status >= 200 && xhr.status < 300) resolve(data);
+        else reject({ status: xhr.status, data: data });
+      };
+      xhr.onerror = function () { reject({ status: 0 }); };
+      xhr.ontimeout = function () { reject({ status: 0, timeout: true }); };
+      xhr.send(opts.body ? JSON.stringify(opts.body) : null);
+    });
+  }
+  function fmtDur(sec) {
+    sec = Number(sec || 0); if (!sec) return '—';
+    var m = Math.floor(sec / 60), s = Math.round(sec % 60);
+    return m ? (m + ':' + (s < 10 ? '0' : '') + s) : (s + 's');
+  }
+  function fmtBytes(n) {
+    n = Number(n || 0); if (!n) return '';
+    if (n < 1024) return n + ' B';
+    if (n < 1024 * 1024) return (n / 1024).toFixed(1) + ' KB';
+    return (n / 1024 / 1024).toFixed(1) + ' MB';
+  }
+  function videoFromList(videoId) {
+    if (LF.workspace && typeof LF.workspace.videoFromList === 'function') {
+      return Promise.resolve().then(function () { return LF.workspace.videoFromList(videoId); })
+        .then(function (v) { return v ? norm(v) : videoFromListLocal(videoId); })
+        .catch(function () { return videoFromListLocal(videoId); });
+    }
+    return Promise.resolve(videoFromListLocal(videoId));
+  }
+  function videoFromListLocal(videoId) {
+    if (LF.workspace && typeof LF.workspace.getVideo === 'function') {
+      try { var g = LF.workspace.getVideo(videoId); if (g) return norm(g); } catch (e) { /* noop */ }
+    }
+    var cache = LF.videos && LF.videos.cache && LF.videos.cache.videos;
+    if (cache) {
+      for (var i = 0; i < cache.length; i++) if (cache[i].video_id === videoId) return norm(cache[i]);
+    }
+    return req('/api/videos').then(function (d) {
+      var arr = (d && d.data && (d.data.videos || d.data.items)) || [];
+      for (var j = 0; j < arr.length; j++) {
+        var it = arr[j];
+        if (it.video_id === videoId) return norm(it);
+      }
+      return null;
+    });
+  }
+  function norm(v) {
+    var url = v.video_url || v.videoUrl || v.url || '';
+    var path = v.path || '';
+    if (!url && (v.project_id || v.projectId)) {
+      url = '/api/projects/' + encodeURIComponent(v.project_id || v.projectId) + '/asset?path=' + encodeURIComponent((path.indexOf('videos/') === 0 ? '' : 'videos/') + path);
+    }
+    return {
+      video_id: v.video_id || v.videoId,
+      project_id: v.project_id || v.projectId || '',
+      name: v.name || (path.split('/').pop()) || '视频',
+      path: path,
+      url: url,
+      poster_url: v.poster_url || v.posterUrl || '',
+      duration_s: v.duration_s || v.duration || null,
+      index_status: v.index_status || v.indexStatus || '',
+      index_summary: v.index_summary || v.indexSummary || null,
+      latest_diagnosis: v.latest_diagnosis || null
+    };
+  }
+  function loadIndex(video) {
+    if (LF.workspace && typeof LF.workspace.loadVideoIndex === 'function') {
+      return Promise.resolve().then(function () { return LF.workspace.loadVideoIndex(video.video_id); }).catch(function () { return null; })
+        .then(function (idx) { return idx || loadIndexDirect(video); });
+    }
+    return loadIndexDirect(video);
+  }
+  function loadIndexDirect(video) {
+    return req('/api/videos/' + encodeURIComponent(video.video_id) + '/index', {}, 15000).then(function (d) {
+      var data = (d && d.data) || d || {};
+      return data.index || data.material_index || data || null;
+    }).catch(function () { return null; });
+  }
+  function loadMaterial(video) {
+    if (!video || !video.video_id) return Promise.resolve(null);
+    return req('/api/videos/' + encodeURIComponent(video.video_id) + '/material', {}, 20000).then(function (d) {
+      var data = (d && d.data) || d || {};
+      if (!data || (!data.timeline && !data.files && !data.video)) return null;
+      return data;
+    }).catch(function () { return null; });
+  }
+  function loadFiles(video) {
+    var pid = video.project_id;
+    if (!pid) return Promise.resolve([]);
+    return req('/api/projects/' + encodeURIComponent(pid) + '/tree', {}, 12000).then(function (d) {
+      var root = d && d.data && d.data.root;
+      var out = [];
+      (function walk(n) {
+        if (!n) return;
+        if (n.type === 'file') { out.push(n); return; }
+        (n.children || []).forEach(walk);
+      })(root);
+      return out.filter(function (f) {
+        if (!f.path) return false;
+        if (f.path === video.path) return true;
+        var dir = video.path.indexOf('/') >= 0 ? video.path.slice(0, video.path.lastIndexOf('/') + 1) : '';
+        if (dir && f.path.indexOf(dir) === 0) return true;
+        if (f.path.indexOf('analysis/') === 0) return /transcript|index|features|\.json$/i.test(f.path);
+        return /(transcript|字幕|文案|index|features|keyframes)/i.test(f.name || '');
+      });
+    }).catch(function () { return []; });
+  }
+  function statusLabel(video) {
+    var st = video.index_status || (video.index_summary && video.index_summary.status) || '';
+    if (st === 'indexing') return '拆解中…';
+    if (st === 'indexed' || st === 'done') return '索引完成';
+    if (st === 'index_failed' || st === 'failed') return '索引失败';
+    return '待索引';
+  }
+  function indexSummaryHTML(video, index) {
+    var sum = (index && (index.index_summary || index.summary)) || video.index_summary || null;
+    var tl = (index && (index.timeline || index.segments)) || [];
+    var segN = sum && (sum.segments_n != null ? sum.segments_n : sum.segments) || tl.length;
+    var kfN = 0;
+    tl.forEach(function (s) { kfN += ((s.visual && s.visual.keyframes) || []).length; });
+    if (!kfN && sum) kfN = sum.keyframes_n != null ? sum.keyframes_n : (sum.keyframes || 0);
+    var src = (sum && (sum.transcript_source || sum.transcriptSource)) || '';
+    var srcLabel = /asr/i.test(src) ? '自动转写' : (src === 'sidecar' ? '字幕/文案' : (src ? src : '暂无口播文本'));
+    var chars = sum && (sum.transcript_chars || sum.transcriptChars);
+    return '<div class="vd-index-card"><div class="vd-index-head"><b>素材索引</b><span class="vd-idx-state vd-idx-' + esc(video.index_status || 'pending') + '">' + esc(statusLabel(video)) + '</span></div>' +
+      '<div class="vd-index-grid">' +
+      '<span><b>' + esc(segN || 0) + '</b>时间轴分段</span>' +
+      '<span><b>' + esc(kfN || 0) + '</b>关键帧</span>' +
+      '<span><b>' + esc(srcLabel) + '</b>文本来源</span>' +
+      '<span><b>' + esc(chars != null ? chars : '—') + '</b>口播字数</span></div>' +
+      (video.index_status === 'indexing' || !index ? '<p class="vd-index-note">' + (video.index_status === 'indexing' ? '正在自动拆解画面与口播（首次约 30–120 秒），完成后本页刷新。' : '素材索引尚未生成；上传后会自动整理，也可到诊断页重新索引。') + '</p>' : '') +
+      '</div>';
+  }
+  function timelineHTML(index) {
+    var tl = (index && (index.timeline || index.segments)) || [];
+    if (!tl.length) return '<div class="vd-empty">还没有时间轴分段：素材索引完成后会出现在这里。</div>';
+    return '<div class="vd-seg-list">' + tl.map(function (s, i) {
+      var tr = (s.transcript && (s.transcript.text || s.transcript)) || '';
+      var v = s.visual || {};
+      return '<button type="button" class="vd-seg-row" data-seek="' + Number(s.start || 0) + '">' +
+        '<span class="vd-seg-time">' + esc(((s.start || 0) + '–' + (s.end || 0) + 's')) + '</span>' +
+        '<span class="vd-seg-role">' + esc(cleanText(s.role_label || s.role || '')) + '</span>' +
+        '<span class="vd-seg-quote">' + esc(cleanText(tr).slice(0, 60) || '（无口播）') + '</span>' +
+        '<span class="vd-seg-visual">' + esc(cleanText(v.summary || '').slice(0, 42)) + '</span>' +
+        '<span class="vd-seg-frames">' + (((v.keyframes) || []).length) + ' 帧</span></button>';
+    }).join('') + '</div>';
+  }
+  function keyframesHTML(index, video) {
+    var frames = [];
+    var tl = (index && (index.timeline || index.segments)) || [];
+    tl.forEach(function (s) { ((s.visual && s.visual.keyframes) || []).forEach(function (k) { frames.push({ t: Number(k.t || 0), url: k.url || k.src }); }); });
+    if (!frames.length && video.poster_url) frames.push({ t: 0, url: video.poster_url });
+    if (!frames.length) return '<div class="vd-empty">还没有关键帧：索引完成后会展示每个时间段的代表画面。</div>';
+    return '<div class="vd-kf-grid">' + frames.slice(0, 60).map(function (f) {
+      return '<button type="button" class="vd-kf" data-seek="' + f.t + '"><img src="' + attr(f.url) + '" alt="" loading="lazy"><span>' + f.t.toFixed(1) + 's</span></button>';
+    }).join('') + '</div>';
+  }
+  function textHTML(index, video) {
+    var tl = (index && (index.timeline || index.segments)) || [];
+    var matTr = ST.material && ST.material.transcript;
+    var all = matTr && matTr.text ? [String(matTr.text)] : tl.map(function (s) { return ((s.transcript && (s.transcript.text || s.transcript)) || '').trim(); }).filter(Boolean);
+    if (!all.length) return '<div class="vd-empty">暂无口播文本。上传时可同目录附 .txt/.srt；或完成后自动转写。</div>';
+    return '<div class="vd-text-toolbar"><button class="btn btn-sm" type="button" data-copy-text>复制全文</button><span>' + esc(all.join(' ').length) + ' 字 · ' + all.length + ' 段</span></div>' +
+      '<div class="vd-text-list">' + tl.map(function (s) {
+        var t = ((s.transcript && (s.transcript.text || s.transcript)) || '').trim();
+        if (!t) return '';
+        return '<div class="vd-text-row" data-seek="' + Number(s.start || 0) + '"><span>' + esc(((s.start || 0) + '–' + (s.end || 0) + 's')) + '</span><p>' + esc(cleanText(t)) + '</p></div>';
+      }).join('') + '</div>';
+  }
+  function filesHTML(files, video, index) {
+    if (ST.material && ST.material.files && ST.material.files.length) files = ST.material.files;
+    var rows = (files || []).map(function (f) {
+      return '<div class="vd-file-row"><span class="vd-file-kind">' + esc((f.ext || '').replace('.', '').toUpperCase() || '文件') + '</span>' +
+        '<b>' + esc(f.path) + '</b><span>' + esc(fmtBytes(f.size)) + '</span>' +
+        (f.url ? '<a class="btn btn-sm" href="' + attr(f.url) + '" target="_blank" rel="noopener">打开</a>' : '') + '</div>';
+    }).join('');
+    if (!rows && video.url) rows = '<div class="vd-file-row"><span class="vd-file-kind">视频</span><b>' + esc(video.path || video.name) + '</b><span></span><a class="btn btn-sm" href="' + attr(video.url) + '" target="_blank" rel="noopener">打开</a></div>';
+    if (!rows) rows = '<div class="vd-empty">暂无文件信息。</div>';
+    return '<div class="vd-file-list">' + rows + '</div>' +
+      '<p class="vd-file-note">原始视频、文案/字幕、关键帧与索引文件都在「我的视频 / 本机数据」里；不会上传云端。</p>';
+  }
+
+  function pageHTML() {
+    var v = ST.video;
+    return '<div class="page v32-video" data-page="video">' +
+      '<header class="vd-head"><a class="vd-back" href="#/workspace">' + LF.icon('arrowLeft', 16) + ' 我的视频</a>' +
+      '<div class="vd-head-main"><h1>' + esc(v.name) + '</h1><p>' + esc(fmtDur(v.duration_s)) + ' · ' + esc(statusLabel(v)) + (v.path ? ' · ' + esc(v.path) : '') + '</p></div>' +
+      '<div class="vd-actions"><button class="btn btn-sm" type="button" data-play>' + LF.icon('play', 15) + ' 播放</button>' +
+      '<a class="btn btn-sm" href="#/diagnose?video=' + encodeURIComponent(v.video_id) + '">' + LF.icon('analyze', 15) + ' 诊断</a>' +
+      '<button class="btn btn-sm btn-danger" type="button" data-delete>' + LF.icon('trash', 15) + ' 删除</button></div></header>' +
+      '<div class="vd-grid">' +
+      '<section class="vd-left"><div class="vd-player-wrap"><video id="vdVideo" controls playsinline preload="metadata" poster="' + attr(v.poster_url || '') + '" src="' + attr(v.url) + '"></video>' +
+      '<div class="vd-player-error" id="vdPlayerError" hidden><b>视频加载失败</b><span>可重试或检查文件是否被移动</span><button class="btn btn-sm" type="button" id="vdRetry">重试播放</button></div></div>' +
+      indexSummaryHTML(v, ST.index) + '</section>' +
+      '<section class="vd-right"><div class="vd-tabs" role="tablist">' +
+      [['timeline', '时间轴'], ['keyframes', '关键帧'], ['text', '文本'], ['files', '文件']].map(function (t) {
+        return '<button type="button" role="tab" class="vd-tab' + (ST.tab === t[0] ? ' is-on' : '') + '" data-tab="' + t[0] + '" aria-selected="' + (ST.tab === t[0]) + '">' + t[1] + '</button>';
+      }).join('') + '</div><div class="vd-tab-body" id="vdTabBody"></div></section>' +
+      '</div></div>';
+  }
+  function paintTab(el) {
+    var body = el.querySelector('#vdTabBody');
+    if (!body) return;
+    if (ST.tab === 'timeline') body.innerHTML = timelineHTML(ST.index);
+    else if (ST.tab === 'keyframes') body.innerHTML = keyframesHTML(ST.index, ST.video);
+    else if (ST.tab === 'text') body.innerHTML = textHTML(ST.index, ST.video);
+    else body.innerHTML = filesHTML(ST.files, ST.video, ST.index);
+  }
+  function bind(el, ctx) {
+    var v = el.querySelector('#vdVideo');
+    var err = el.querySelector('#vdPlayerError');
+    if (v) {
+      v.addEventListener('error', function () { if (err) err.hidden = false; });
+      v.addEventListener('loadedmetadata', function () { if (err) err.hidden = true; });
+    }
+    var retry = el.querySelector('#vdRetry');
+    if (retry) retry.addEventListener('click', function () {
+      if (!v) return; if (err) err.hidden = true;
+      var src = v.getAttribute('src'); v.setAttribute('src', ''); setTimeout(function () { v.setAttribute('src', src); v.load(); }, 60);
+    });
+    var play = el.querySelector('[data-play]');
+    if (play) play.addEventListener('click', function () { try { v && v.play(); v && v.scrollIntoView({ block: 'center' }); } catch (e) { /* noop */ } });
+    el.querySelectorAll('[data-tab]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        ST.tab = b.getAttribute('data-tab');
+        el.querySelectorAll('[data-tab]').forEach(function (x) { x.classList.toggle('is-on', x === b); x.setAttribute('aria-selected', x === b ? 'true' : 'false'); });
+        paintTab(el);
+        bindTab(el);
+      });
+    });
+    bindTab(el);
+    var del = el.querySelector('[data-delete]');
+    if (del) del.addEventListener('click', function () { confirmDelete(el, ctx); });
+  }
+  function bindTab(el) {
+    var v = el.querySelector('#vdVideo');
+    el.querySelectorAll('[data-seek]').forEach(function (b) {
+      if (b.__seekBound) return; b.__seekBound = true;
+      b.addEventListener('click', function () {
+        var t = Number(b.getAttribute('data-seek') || 0);
+        if (v) { try { v.currentTime = t; v.play().catch(function () {}); } catch (e) { /* noop */ } }
+      });
+    });
+    var copy = el.querySelector('[data-copy-text]');
+    if (copy) copy.addEventListener('click', function () {
+      var text = Array.prototype.map.call(el.querySelectorAll('.vd-text-row p'), function (p) { return p.textContent; }).join('\n');
+      try { navigator.clipboard.writeText(text); } catch (e) { /* noop */ }
+      if (LF.toast) LF.toast({ type: 'ok', msg: '口播全文已复制' });
+    });
+  }
+  function confirmDelete(el, ctx) {
+    var v = ST.video;
+    LF.modal.open({
+      title: '删除这条视频？',
+      sub: '删除后不可恢复；诊断记录与素材索引会一起移除',
+      icon: 'trash',
+      body: '<div class="vd-del-body"><p><b>' + esc(v.name) + '</b>（' + esc(fmtDur(v.duration_s)) + '）</p>' +
+        '<p class="hint">会删除：视频文件、拆解索引、诊断记录。原始素材不建议删除后可重新上传。</p></div>',
+      footer: '<button class="btn" type="button" data-close="1">取消</button>' +
+        '<button class="btn btn-danger" type="button" data-confirm-delete>确认删除</button>',
+      onMount: function (wrap, close) {
+        var btn = wrap.querySelector('[data-confirm-delete]');
+        btn.addEventListener('click', function () {
+          btn.disabled = true; btn.textContent = '正在删除…';
+          var delPromise = (LF.workspace && typeof LF.workspace.deleteVideo === 'function')
+            ? Promise.resolve().then(function () { return LF.workspace.deleteVideo(v.video_id); })
+            : Promise.resolve(req('/api/videos/' + encodeURIComponent(v.video_id), { method: 'DELETE' }, 30000));
+          delPromise.then(function (res) {
+            if (res === false) { throw { status: 0, data: { code: 'DELETE_NOT_DONE' } }; }
+            close();
+            try { if (LF.videos && LF.videos.cache) { LF.videos.cache.videos = null; LF.videos.cache.loading = null; } } catch (e) { /* noop */ }
+            try {
+              if (LF.workspace && LF.workspace.refreshVideos) {
+                Promise.resolve().then(function () { return LF.workspace.refreshVideos(); }).catch(function () { /* list refresh optional */ });
+              }
+            } catch (e) { /* noop */ }
+            if (LF.toast) LF.toast({ type: 'ok', title: '已删除', msg: '视频与诊断记录已移除' });
+            setTimeout(function () { location.hash = '#/workspace'; }, 350);
+          }).catch(function (err) {
+            btn.disabled = false; btn.textContent = '确认删除';
+            var msg = '删除失败，请稍后重试';
+            var d = err && err.data;
+            if (d && d.code === 'VIDEO_NOT_FOUND') msg = '这条视频已被删除或不存在';
+            else if (err && err.status === 404) msg = '删除接口还未就绪，请稍后重试或更新本机服务';
+            else if (err && err.status === 405) msg = '当前服务不支持删除，请更新本机服务';
+            if (LF.toast) LF.toast({ type: 'warn', title: '没有删除成功', msg: msg });
+          });
+        });
+      }
+    });
+  }
+
+  function render(ctx) {
+    var params = ctx.params || {};
+    var el = ctx.el;
+    var videoId = params.video || '';
+    if (!videoId) {
+      el.innerHTML = '<div class="page v32-video"><div class="vd-empty-page"><h1>选择一条视频查看拆解</h1><p>从「我的视频」点任意视频行进入拆解页；也可以回诊断总览。</p><div class="vd-empty-actions"><a class="btn btn-primary" href="#/workspace">打开我的视频</a><a class="btn" href="#/diagnose">诊断总览</a></div></div></div>';
+      return;
+    }
+    ST.tab = params.tab && /^(timeline|keyframes|text|files)$/.test(params.tab) ? params.tab : 'timeline';
+    el.innerHTML = '<div class="page v32-video"><div class="vd-loading">正在读取视频与素材索引…</div></div>';
+    Promise.resolve(videoFromList(videoId)).then(function (video) {
+      if (!video) {
+        el.innerHTML = '<div class="page v32-video"><div class="vd-empty-page"><h1>没有找到这条视频</h1><p>链接可能过期，或视频已被删除。</p><div class="vd-empty-actions"><a class="btn btn-primary" href="#/workspace">打开我的视频</a><a class="btn" href="#/diagnose">诊断总览</a></div></div></div>';
+        return;
+      }
+      ST.video = video;
+      loadMaterial(video).then(function (mat) {
+        if (!mat) return Promise.all([loadIndex(video), loadFiles(video)]).then(function (res) {
+          ST.index = res[0]; ST.files = res[1] || [];
+          return null;
+        });
+        ST.material = mat;
+        ST.video = norm(Object.assign({}, video, mat.video || {}, { video_url: (mat.video && mat.video.video_url) || video.url, poster_url: (mat.video && mat.video.poster_url) || video.poster_url, index_status: (mat.video && mat.video.index_status) || video.index_status }));
+        ST.index = { timeline: mat.timeline || [], index_summary: mat.index_summary || null, transcript: mat.transcript || null };
+        ST.files = mat.files || [];
+        return null;
+      }).then(function () {
+        ST.index = res[0]; ST.files = res[1] || [];
+        el.innerHTML = pageHTML();
+        try { var body = el.querySelector('#vdTabBody'); if (body) paintTab(el); } catch (e0) { /* noop */ }
+        bind(el, ctx);
+      }).then(function () {
+        el.innerHTML = pageHTML();
+        try { var body = el.querySelector('#vdTabBody'); if (body) paintTab(el); } catch (e0) { /* noop */ }
+        bind(el, ctx);
+      }).catch(function () {
+        el.innerHTML = pageHTML();
+        try { var body = el.querySelector('#vdTabBody'); if (body) paintTab(el); } catch (e0) { /* noop */ }
+        bind(el, ctx);
+      });
+    }).catch(function () {
+      el.innerHTML = '<div class="page v32-video"><div class="vd-empty-page"><h1>读取失败</h1><p>请确认本机服务已启动，或稍后重试。</p><a class="btn btn-primary" href="#/workspace">打开我的视频</a></div></div>';
+    });
+  }
+
+  LF.pages.video = { render: render };
+})();

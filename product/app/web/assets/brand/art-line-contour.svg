@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" width="1200" height="560" role="presentation" aria-hidden="true">
+  <defs>
+    <linearGradient id="contourGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#8E4152" stop-opacity=".10"/>
+      <stop offset="58%" stop-color="#C8A24A" stop-opacity=".07"/>
+      <stop offset="100%" stop-color="#8E4152" stop-opacity=".03"/>
+    </linearGradient>
+    <linearGradient id="contourGrad2" x1="1" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#E39BA6" stop-opacity=".12"/>
+      <stop offset="100%" stop-color="#8E4152" stop-opacity=".04"/>
+    </linearGradient>
+  </defs>
+  <g fill="none" stroke-linecap="round">
+    <g stroke="url(#contourGrad)" stroke-width="1">
+      <path d="M-40 420C120 360 240 300 420 308S720 372 900 340s220-96 360-120"/>
+      <path d="M-40 452C130 392 250 332 430 340S730 402 910 372s220-92 360-116"/>
+      <path d="M-40 484C140 424 262 364 442 372S742 432 922 404s216-88 356-112"/>
+      <path d="M-40 516C150 456 274 396 454 404S754 462 934 436s210-84 350-108"/>
+      <path d="M-40 388C110 328 226 268 406 276S706 340 886 308s228-100 368-124"/>
+    </g>
+    <g stroke="url(#contourGrad2)" stroke-width="1">
+      <path d="M-40 120C150 70 300 96 470 72S820 20 1020 48s160 28 220 22"/>
+      <path d="M-40 152C150 102 304 128 474 104S824 52 1024 80s156 26 216 20"/>
+      <path d="M-40 184C150 134 308 160 478 136S828 84 1028 112s152 24 212 18"/>
+      <path d="M-40 216C150 166 312 192 482 168S832 116 1032 144s148 22 208 16"/>
+    </g>
+  </g>
+  <g fill="none" stroke="#C8A24A" stroke-width="1" opacity=".22" stroke-dasharray="2 11">
+    <path d="M860 -20c-40 96-58 190-52 300s34 200 78 300"/>
+    <path d="M960 -20c-36 92-52 184-46 294s30 196 70 296"/>
+  </g>
+</svg>

@@ -1,0 +1,160 @@
+{
+  "schema_version": "1.0.0",
+  "advice_id": "advice-v2-43-2026-11-06T140324+0800",
+  "video_id": "43",
+  "category_id": "beauty_base",
+  "generated_at": "2026-11-06T14:03:24+08:00",
+  "items": [
+    {
+      "id": "V2-01",
+      "rule_id": "class:K1:K1",
+      "stage": "S2",
+      "category": "产品介绍",
+      "dimension_id": "",
+      "priority": "P0",
+      "effort": "中",
+      "issue": "机制密集但产品证明不足",
+      "suggestion": "福利段压缩到 1/3，先用 5-8 秒演示/成分/对比证明效果，再报机制",
+      "rewrite_example": "先看上脸效果——确认好用，我再告诉你今天拍一发六送什么。",
+      "timeline": [
+        {
+          "start": 20.12,
+          "end": 31.0
+        }
+      ],
+      "timeline_hint": "产品介绍",
+      "expected_gain": "D-A/D-C 提升、降低低质人群",
+      "evidence": {
+        "features": [],
+        "quotes": [],
+        "frame_evidence": []
+      },
+      "playbook_ref": "class_advice#class:K1"
+    },
+    {
+      "id": "V2-03",
+      "rule_id": "dim:D-C",
+      "stage": "S3",
+      "category": "CTA机制",
+      "dimension_id": "D-C",
+      "priority": "P0",
+      "effort": "中",
+      "issue": "规模/承接潜力偏低：缺少让直播间接得住的明确承诺",
+      "suggestion": "把机制、库存、时间与直播承接动作（预约/专属）说清楚",
+      "rewrite_example": "今晚 8 点开播，点关注+预约；拍一发六只到今晚 24 点。",
+      "timeline": [
+        {
+          "start": 6.29,
+          "end": 19.734
+        }
+      ],
+      "timeline_hint": "CTA 机制",
+      "expected_gain": "D-C 提升 8~15 分",
+      "evidence": {
+        "features": [],
+        "quotes": [],
+        "frame_evidence": []
+      },
+      "playbook_ref": "class_advice#dimension:D-C"
+    },
+    {
+      "id": "V2-02",
+      "rule_id": "class:K1:K1",
+      "stage": "global",
+      "category": "画面",
+      "dimension_id": "",
+      "priority": "P1",
+      "effort": "中",
+      "issue": "机制贴片可能压过产品展示",
+      "suggestion": "关键证明时刻让产品/上脸占画面 1/2，价格贴片退到角标",
+      "rewrite_example": "讲效果时全屏上脸特写；报机制时才切回贴片。",
+      "timeline": [],
+      "timeline_hint": "全片",
+      "expected_gain": "画面说服力 + 进房后承接",
+      "evidence": {
+        "features": [],
+        "quotes": [],
+        "frame_evidence": []
+      },
+      "playbook_ref": "class_advice#class:K1"
+    },
+    {
+      "id": "V2-04",
+      "rule_id": "dim:D-B",
+      "stage": "S2",
+      "category": "产品介绍",
+      "dimension_id": "D-B",
+      "priority": "P1",
+      "effort": "中",
+      "issue": "引流效率潜力偏低：内容偏泛人群或缺少精准适配信息",
+      "suggestion": "补人群/肤质/色号适配与效果证据，提高「看到的人正好是想买的人」",
+      "rewrite_example": "黄一白选 01、自然白选 02；油皮选持妆版——按肤质对号入座。",
+      "timeline": [
+        {
+          "start": 20.12,
+          "end": 31.0
+        }
+      ],
+      "timeline_hint": "产品介绍",
+      "expected_gain": "D-B 提升 8~15 分",
+      "evidence": {
+        "features": [],
+        "quotes": [],
+        "frame_evidence": []
+      },
+      "playbook_ref": "class_advice#dimension:D-B"
+    },
+    {
+      "id": "V2-05",
+      "rule_id": "dim:D-D",
+      "stage": "global",
+      "category": "画面",
+      "dimension_id": "D-D",
+      "priority": "P1",
+      "effort": "中",
+      "issue": "流量能力偏低：曝光/首帧吸引力不足（注意：曝光不是导流 Y）",
+      "suggestion": "提升前 3 秒画面冲击与信息密度，首帧给结果/反差",
+      "rewrite_example": "0-3 秒：半边脸对比 + 大字「8 小时不暗沉」，随后进入证明。",
+      "timeline": [],
+      "timeline_hint": "全片",
+      "expected_gain": "D-D 提升 8~15 分",
+      "evidence": {
+        "features": [],
+        "quotes": [],
+        "frame_evidence": []
+      },
+      "playbook_ref": "class_advice#dimension:D-D"
+    }
+  ],
+  "summary": {
+    "headline": "类别 K1 利益机制型 × 意图 B1 ：DEI 55.81（A-优秀），共 5 条建议。",
+    "top_priorities": [
+      "产品介绍：机制密集但产品证明不足",
+      "CTA机制：规模/承接潜力偏低：缺少让直播间接得住的明确承诺",
+      "画面：机制贴片可能压过产品展示"
+    ],
+    "by_stage": {
+      "S2": 2,
+      "S3": 1,
+      "global": 2
+    },
+    "by_category": {
+      "产品介绍": 2,
+      "CTA机制": 1,
+      "画面": 2
+    },
+    "estimated_grade_uplift": "框架占位估算：P0 落实可改善对应维度 8~15 分（非因果承诺）",
+    "class_focus": "机制很强、证明偏弱：补产品证据 + 明确进房指令，避免只吸薅羊毛人群",
+    "intent_note": "",
+    "dei": {
+      "score": 55.81,
+      "tier": "A"
+    }
+  },
+  "disclaimers": [
+    "v2 建议由规则库 + 类别/意图 + 维度缺口自动生成；改写示例中的产品/价格/赠品/时间需客户确认。",
+    "DEI 权重当前为占位版（TODO model_spec_v2）：建议优先级为框架演示，不代表已校准因果增益。",
+    "不得把穿透率/付费占比当导流效果；不得使用绝对化违规表述。",
+    "低置信度类别判定（CLASS_LOW_CONFIDENCE）时，建议只作参考，需人工复核内容形态。"
+  ]
+}

@@ -1,0 +1,295 @@
+{
+  "schema_version": "1.0.0",
+  "video_id": "31",
+  "category_id": "beauty_base",
+  "extractor": "visual",
+  "extracted_at": "2026-11-06T05:18:12+08:00",
+  "mode": {
+    "text": "none",
+    "visual": "semantic_only"
+  },
+  "features": {
+    "first3s_visual": {
+      "value": "上妆演示",
+      "status": "observed",
+      "confidence": 0.8,
+      "source": "agent"
+    },
+    "first3s_face": {
+      "value": 1,
+      "status": "observed",
+      "confidence": 0.8,
+      "source": "agent"
+    },
+    "first3s_product": {
+      "value": 1,
+      "status": "observed",
+      "confidence": 0.8,
+      "source": "agent"
+    },
+    "face_presence": {
+      "value": 2,
+      "status": "observed",
+      "confidence": 0.8,
+      "source": "agent"
+    },
+    "face_frame_ratio": {
+      "value": 0.67,
+      "status": "observed",
+      "confidence": 0.8,
+      "source": "agent"
+    },
+    "person_demo": {
+      "value": 1,
+      "status": "observed",
+      "confidence": 0.8,
+      "source": "agent"
+    },
+    "product_visibility": {
+      "value": 3,
+      "status": "observed",
+      "confidence": 0.8,
+      "source": "agent"
+    },
+    "demo_type": {
+      "value": "上妆过程",
+      "status": "observed",
+      "confidence": 0.8,
+      "source": "agent"
+    },
+    "demo_presence": {
+      "value": 1,
+      "status": "observed",
+      "confidence": 0.8,
+      "source": "agent"
+    },
+    "before_after": {
+      "value": 0,
+      "status": "observed",
+      "confidence": 0.8,
+      "source": "agent"
+    },
+    "scene": {
+      "value": "其他",
+      "status": "observed",
+      "confidence": 0.8,
+      "source": "agent"
+    },
+    "subtitle_presence": {
+      "value": 1,
+      "status": "observed",
+      "confidence": 0.8,
+      "source": "agent"
+    },
+    "subtitle_density": {
+      "value": 2,
+      "status": "observed",
+      "confidence": 0.8,
+      "source": "agent"
+    },
+    "price_offer_sticker": {
+      "value": 1,
+      "status": "observed",
+      "confidence": 0.8,
+      "source": "agent"
+    },
+    "title_card": {
+      "value": 1,
+      "status": "observed",
+      "confidence": 0.8,
+      "source": "agent"
+    },
+    "countdown_or_urgency": {
+      "value": 0,
+      "status": "observed",
+      "confidence": 0.8,
+      "source": "agent"
+    },
+    "live_guide_visual": {
+      "value": 1,
+      "status": "observed",
+      "confidence": 0.8,
+      "source": "agent"
+    },
+    "brand_logo_visual": {
+      "value": 1,
+      "status": "observed",
+      "confidence": 0.8,
+      "source": "agent"
+    },
+    "cut_rate": {
+      "value": 0.551,
+      "status": "observed",
+      "confidence": 0.8,
+      "source": "agent"
+    },
+    "visual_pace": {
+      "value": 2,
+      "status": "observed",
+      "confidence": 0.8,
+      "source": "agent"
+    },
+    "brightness": {
+      "value": 0.567,
+      "status": "observed",
+      "confidence": 0.8,
+      "source": "agent"
+    },
+    "colorfulness": {
+      "value": 0.32,
+      "status": "observed",
+      "confidence": 0.8,
+      "source": "agent"
+    },
+    "sharpness": {
+      "value": 0.273,
+      "status": "observed",
+      "confidence": 0.8,
+      "source": "agent"
+    },
+    "closeup_ratio": {
+      "value": 1.0,
+      "status": "observed",
+      "confidence": 0.8,
+      "source": "agent"
+    },
+    "visual_quality_score": {
+      "value": 2,
+      "status": "observed",
+      "confidence": 0.8,
+      "source": "agent"
+    },
+    "v_text_consistency": {
+      "value": 3,
+      "status": "observed",
+      "confidence": 0.8,
+      "source": "agent"
+    },
+    "proof_moment_visual": {
+      "value": 1,
+      "status": "observed",
+      "confidence": 0.8,
+      "source": "agent"
+    },
+    "live_room_visual_cue": {
+      "value": 1,
+      "status": "observed",
+      "confidence": 0.8,
+      "source": "agent"
+    },
+    "visual_cta_strength": {
+      "value": 3,
+      "status": "observed",
+      "confidence": 0.8,
+      "source": "agent"
+    }
+  },
+  "stage_timeline": [],
+  "derived": {
+    "auto_metrics": {}
+  },
+  "raw": {
+    "auto": {},
+    "semantic_raw": {
+      "first3s_visual": {
+        "value": "上妆演示"
+      },
+      "first3s_face": {
+        "value": 1
+      },
+      "first3s_product": {
+        "value": 1
+      },
+      "face_presence": {
+        "value": 2
+      },
+      "face_frame_ratio": {
+        "value": 0.67
+      },
+      "person_demo": {
+        "value": 1
+      },
+      "product_visibility": {
+        "value": 3
+      },
+      "demo_type": {
+        "value": "上妆过程"
+      },
+      "demo_presence": {
+        "value": 1
+      },
+      "before_after": {
+        "value": 0
+      },
+      "scene": {
+        "value": "其他"
+      },
+      "subtitle_presence": {
+        "value": 1
+      },
+      "subtitle_density": {
+        "value": 2
+      },
+      "price_offer_sticker": {
+        "value": 1
+      },
+      "title_card": {
+        "value": 1
+      },
+      "countdown_or_urgency": {
+        "value": 0
+      },
+      "live_guide_visual": {
+        "value": 1
+      },
+      "brand_logo_visual": {
+        "value": 1
+      },
+      "cut_rate": {
+        "value": 0.551
+      },
+      "visual_pace": {
+        "value": 2
+      },
+      "brightness": {
+        "value": 0.567
+      },
+      "colorfulness": {
+        "value": 0.32
+      },
+      "sharpness": {
+        "value": 0.273
+      },
+      "closeup_ratio": {
+        "value": 1
+      },
+      "visual_quality_score": {
+        "value": 2
+      },
+      "v_text_consistency": {
+        "value": 3
+      },
+      "proof_moment_visual": {
+        "value": 1
+      },
+      "live_room_visual_cue": {
+        "value": 1
+      },
+      "visual_cta_strength": {
+        "value": 3
+      }
+    },
+    "auto_source": null
+  },
+  "quality": {
+    "coverage": 0.906,
+    "missing": [
+      "av_visual_dynamics_0_3",
+      "av_demo_proxy",
+      "av_pace_proxy"
+    ],
+    "warnings": [],
+    "text_coverage": 0.0,
+    "visual_coverage": 0.906
+  }
+}

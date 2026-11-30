@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0.0",
+  "video_id": "eval_missing_both",
+  "category": {
+    "category_id": "beauty_base",
+    "subcategory": "foundation"
+  },
+  "duration_s": 20.0,
+  "keyframes": {
+    "mode": "none"
+  },
+  "meta": {
+    "eval_note": "no transcript, no keyframe features, expect refuse"
+  }
+}

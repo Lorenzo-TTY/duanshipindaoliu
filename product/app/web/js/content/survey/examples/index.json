@@ -1,0 +1,56 @@
+{
+  "schema_version": "1.0.0",
+  "note": "5 个真实生成示例（由 work/product_survey/make_examples.py 生成，均通过 brief_schema.json 校验）",
+  "examples": [
+    {
+      "file": "brief_full.json",
+      "description": "完整路径：自定义气垫 + 明确人群 + 素材演示 + 活动确认 + 直播中 + 60s",
+      "screens": 14,
+      "followups": 6,
+      "activity_mode": "confirmed",
+      "live_cta": "live_now",
+      "duration": 60,
+      "defaulted": 1
+    },
+    {
+      "file": "brief_minimal.json",
+      "description": "最小路径：8 个基础题全部选中立选项，全默认，8 屏",
+      "screens": 8,
+      "followups": 0,
+      "activity_mode": "undetermined",
+      "live_cta": "generic",
+      "duration": 30,
+      "defaulted": 0
+    },
+    {
+      "file": "brief_no_activity.json",
+      "description": "活动未确定（price/gift 但 confirm=unknown）→ number_allowed=false，不写数字",
+      "screens": 14,
+      "followups": 6,
+      "activity_mode": "undetermined",
+      "live_cta": "preview_time",
+      "duration": 30,
+      "defaulted": 2
+    },
+    {
+      "file": "brief_no_face.json",
+      "description": "不露脸 + 无素材 + 预告时间跳过 → 替代拍法 + 不露脸版 + 通用时间",
+      "screens": 14,
+      "followups": 6,
+      "activity_mode": "undetermined",
+      "live_cta": "preview_time",
+      "duration": 30,
+      "defaulted": 2
+    },
+    {
+      "file": "brief_defaults.json",
+      "description": "触发但跳过全部可选追问 → 全默认值，总结页可改",
+      "screens": 14,
+      "followups": 6,
+      "activity_mode": "undetermined",
+      "live_cta": "preview_time",
+      "duration": 30,
+      "defaulted": 9
+    }
+  ]
+}

@@ -1,0 +1,230 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://daoliu-quant.local/schemas/classify_result.schema.json",
+  "title": "daoliu-quant v2 内容分类结果（K1-K6 × A/B1/B2/C，含 UNKNOWN）",
+  "description": "classify_video.py 输出：内容形态类别 + 导流意图 + 置信度 + 触发证据 + 类条件化权重向量。",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "video_id",
+    "archetype",
+    "intent",
+    "flags",
+    "quality",
+    "weight_profile",
+    "classified_at"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "enum": [
+        "2.0",
+        "2.0.0"
+      ]
+    },
+    "classified_at": {
+      "type": "string"
+    },
+    "video_id": {
+      "type": "string"
+    },
+    "category_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "class": {
+      "type": "object"
+    },
+    "intent": {
+      "type": "object",
+      "required": [
+        "primary",
+        "family",
+        "confidence",
+        "status",
+        "evidence"
+      ],
+      "properties": {
+        "primary": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "family": {
+          "type": "string"
+        },
+        "confidence": {
+          "type": "number"
+        },
+        "status": {
+          "type": "string"
+        },
+        "conflict": {
+          "type": "integer"
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "id": {
+          "type": "string"
+        },
+        "score": {
+          "type": "number"
+        },
+        "low_confidence": {
+          "type": "boolean"
+        },
+        "sublabel": {
+          "type": [
+            "object",
+            "null"
+          ]
+        }
+      }
+    },
+    "ranking": {
+      "type": "object"
+    },
+    "weight_profile": {
+      "type": "object",
+      "required": [
+        "dimension_weights",
+        "factor_weights"
+      ],
+      "properties": {
+        "dimension_weights": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number"
+          }
+        },
+        "factor_weights": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number"
+          }
+        },
+        "dimension_delta": {
+          "type": "object"
+        },
+        "factor_delta": {
+          "type": "object"
+        },
+        "method": {
+          "type": "string"
+        },
+        "class_id": {
+          "type": "string"
+        },
+        "intent_id": {
+          "type": "string"
+        }
+      }
+    },
+    "flags": {
+      "type": "object"
+    },
+    "taxonomy_version": {
+      "type": "string"
+    },
+    "constraint_notes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "archetype": {
+      "type": "object",
+      "required": [
+        "primary",
+        "mixed",
+        "confidence",
+        "status",
+        "scores",
+        "gate_hits",
+        "evidence"
+      ],
+      "properties": {
+        "primary": {
+          "type": "string"
+        },
+        "primary_label": {
+          "type": "string"
+        },
+        "secondary": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "secondary_label": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "mixed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "label_weights": {
+          "type": "object"
+        },
+        "confidence": {
+          "type": "number"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "ok",
+            "low_confidence",
+            "UNKNOWN"
+          ]
+        },
+        "scores": {
+          "type": "object"
+        },
+        "gate_hits": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "tie_break": {
+          "type": "string"
+        },
+        "missing_fields": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "calibration_scope": {
+          "type": "string"
+        },
+        "calibration_note": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "quality": {
+      "type": "object"
+    }
+  }
+}

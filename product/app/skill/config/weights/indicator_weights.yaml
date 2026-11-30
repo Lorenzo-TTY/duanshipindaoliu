@@ -1,0 +1,115 @@
+schema_version: "2.1.0"
+updated: "2026-11-06"
+status: provisional
+source: "work/model/round2/model_spec_v2.json (2.0.0-provisional)"
+notes:
+  - "指标层权重 = modeler model_spec_v2 dimensions[].indicators[].weight（熵权-CRITIC + AHP 组合后的最终权重）；归一化/来源沿用 skill 定义。"
+  - "I2 单指标总权重按 Lead 要求约束 ≤0.10（若 spec 乘积略超，则在维度内重归一化 I2/I3）。"
+method:
+  objective: "熵权-CRITIC 组合赋权（modeler 计算）"
+  subjective: "AHP 先验"
+  combine: "final = modeler 提供的组合权重（见 model_spec_v2.indicator_weight_method）"
+dimensions:
+  - id: D-A
+    name: "导流份额"
+    indicators:
+      - id: I1
+        name: "短视频引流占比"
+        source: "metrics.video_share"
+        transform: linear
+        min: 0.0
+        max: 0.6
+        direction: positive
+        weight_ahp: 0.832
+        coverage_n: 17
+        missing: drop
+      - id: I9
+        name: "自然流量占比"
+        source: "live_context.paid_ratio"
+        transform: inverse_linear
+        min: 0.0
+        max: 1.0
+        direction: positive
+        weight_ahp: 0.168
+        coverage_n: 12
+        missing: drop
+  - id: D-B
+    name: "引流效率"
+    indicators:
+      - id: I2
+        name: "平台穿透率"
+        source: "live_context.platform_penetration"
+        transform: linear
+        min: 0.0
+        max: 0.2
+        direction: positive
+        weight_ahp: 0.314
+        coverage_n: 36
+        missing: drop
+      - id: I3
+        name: "曝光进房效率"
+        source: "metrics.entry_rate"
+        transform: linear
+        min: 0.0
+        max: 0.15
+        direction: positive
+        weight_ahp: 0.686
+        coverage_n: 31
+        missing: drop
+  - id: D-C
+    name: "规模与承接"
+    indicators:
+      - id: I4
+        name: "引流观看人次(log)"
+        source: "metrics.attributed_views"
+        transform: log10
+        min: 2.0
+        max: 6.0
+        direction: positive
+        weight_ahp: 0.451
+        coverage_n: 54
+        missing: drop
+      - id: I5
+        name: "承接质量"
+        source: "metrics.engagement_index"
+        transform: linear
+        min: 0.0
+        max: 1.0
+        direction: positive
+        weight_ahp: 0.242
+        coverage_n: 54
+        missing: drop
+      - id: I6
+        name: "成交效率"
+        source: "metrics.conversion_rate"
+        transform: linear
+        min: 0.0
+        max: 0.1
+        direction: positive
+        weight_ahp: 0.242
+        coverage_n: 54
+        missing: drop
+      - id: I8
+        name: "视频引导销量增量"
+        source: "metrics.sales_lift"
+        transform: linear
+        min: 0.0
+        max: 1.0
+        direction: positive
+        weight_ahp: 0.065
+        coverage_n: 12
+        missing: drop
+  - id: D-D
+    name: "流量能力"
+    indicators:
+      - id: I7
+        name: "视频曝光量(log)"
+        source: "live_context.video_exposure"
+        transform: log10
+        min: 2.0
+        max: 7.0
+        direction: positive
+        weight_ahp: 1.0
+        coverage_n: 54
+        missing: drop
+

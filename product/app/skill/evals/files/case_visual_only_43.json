@@ -1,0 +1,75 @@
+{
+  "schema_version": "1.0.0",
+  "video_id": "43",
+  "category": {
+    "category_id": "beauty_base",
+    "subcategory": "粉底液",
+    "price_band": "89-119元",
+    "claim_confidence": 1.0
+  },
+  "duration_s": 33.7,
+  "keyframes": {
+    "mode": "semantic",
+    "features": {
+      "first3s_visual": "产品特写",
+      "first3s_face": 0,
+      "first3s_product": 1,
+      "face_presence": 1,
+      "face_frame_ratio": 0.17,
+      "person_demo": 0,
+      "product_visibility": 3,
+      "demo_type": "无演示",
+      "demo_presence": 0,
+      "before_after": 0,
+      "scene": "棚拍/纯色背景",
+      "subtitle_presence": 1,
+      "subtitle_density": 2,
+      "price_offer_sticker": 1,
+      "title_card": 1,
+      "countdown_or_urgency": 0,
+      "live_guide_visual": 1,
+      "brand_logo_visual": 1,
+      "visual_pace": 2,
+      "visual_quality_score": 3,
+      "v_text_consistency": 2,
+      "proof_moment_visual": 0,
+      "live_room_visual_cue": 1,
+      "visual_cta_strength": 2,
+      "brightness": 0.533,
+      "colorfulness": 0.53,
+      "sharpness": 0.385,
+      "cut_rate": 0.326,
+      "closeup_ratio": 0.67
+    },
+    "evidence": {
+      "frames": [],
+      "notes": "卡姿兰产品墙/陈列+赠品摆拍+结尾模特妆效;首3秒无真人,帧3为竖屏直播/橱窗画面",
+      "source": "work/coding/visual/visual_features_b.csv（E 批人工编码）"
+    }
+  },
+  "client": {
+    "account_type": "品牌自播",
+    "account_name": "卡姿兰诗唯雅专卖店（示例）",
+    "baseline": {
+      "live_viewers_per_session": 28000,
+      "avg_price": 104
+    }
+  },
+  "live_context": {
+    "platform_penetration": 0.03815620293156019,
+    "paid_ratio": 0.2755,
+    "live_viewers": 28000,
+    "live_time": "20:00",
+    "live_date": "2026-10-30"
+  },
+  "assumptions": {
+    "note": "来自本项目 E 批样本 43 的真实文案与人工编码特征；仅用于 skill 演示与回归测试，不代表真实投放结论。",
+    "transcript_quality": "人工核对过时间轴",
+    "frame_source": "未随包分发视频/帧，画面语义来自人工编码表"
+  },
+  "meta": {
+    "dataset": "E 批 43-54（金标校验集）",
+    "privacy": "未包含视频原文件/帧图片，仅含文案与特征；文案为商业广告口播，不含个人信息。",
+    "eval_note": "visual only: no transcript, expect degrade visual_only and grade cap B"
+  }
+}

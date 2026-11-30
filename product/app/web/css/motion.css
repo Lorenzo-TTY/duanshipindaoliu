@@ -1,0 +1,898 @@
+/* =============================================================================
+   LIVEFLOW Quant Studio · motion.css   v1.0
+   -----------------------------------------------------------------------------
+   动效系统（零依赖 / 零外部资源 / 零布局抖动）：
+   - 统一 tokens：duration 160-320ms、ease-out、stagger 间隔、位移距离
+   - 页面 enter / leave·卡片 stagger·滚动 reveal·骨架屏 shimmer
+   - 图表 draw-in（wipe / fade / scale / SVG 描边）·数字 count-up
+   - tooltip / popover·drawer / modal / toast 入场-退出·hover / press
+   - 拖拽高亮脉冲·进度条·选项切换 ink 滑条·数值更新 flash
+   - @media (prefers-reduced-motion: reduce) 全量降级（内容始终可见、无位移）
+
+   用法（product-frontend 接入）：
+     <link rel="stylesheet" href="css/app.css">
+     <link rel="stylesheet" href="css/motion.css">   <!-- 必须放在 app.css 之后 -->
+     ...
+     <script src="js/charts.js"></script>
+     <script src="js/features/motion.js"></script><!-- 放在 app.js 之前 -->
+     <script src="js/app.js"></script>
+   CSS 类/属性全部 m- 前缀，不覆盖业务选择器；对 app.css 既有
+   .page / .overlay / .drawer / .modal-card / .toast / .tab-pane 只做
+   入场曲线与时长对齐（同选择器、后加载覆盖），不改业务布局。
+   设计 token 优先取品牌 --lf-*（assets/design-tokens.css），不存在时用内置值。
+   ========================================================================== */
+
+/* =============================================================================
+   01 · tokens
+   ========================================================================== */
+:root {
+  /* 时长：micro→macro；交互反馈 160ms，常规 200-280ms，图表/数字略长 */
+  --m-dur-0: 120ms;
+  --m-dur-1: 160ms;
+  --m-dur-2: var(--lf-dur-base, 200ms);
+  --m-dur-3: 240ms;
+  --m-dur-4: var(--lf-dur-slow, 280ms);
+  --m-dur-5: 320ms;
+  --m-dur-chart: 460ms;
+  --m-dur-count: 600ms;
+  --m-dur-skeleton: 1400ms;
+
+  /* 缓动：ease-out 为主（1-(1-t)^3 的近似），进入用 ease-out、退出用 ease-in */
+  --m-ease-out: var(--lf-ease-out, cubic-bezier(.22, 1, .36, 1));
+  --m-ease-in: var(--lf-ease-in, cubic-bezier(.4, 0, 1, 1));
+  --m-ease-in-out: var(--lf-ease-in-out, cubic-bezier(.4, 0, .2, 1));
+  --m-ease-spring: var(--lf-ease-spring, cubic-bezier(.34, 1.4, .64, 1));
+  --m-ease-linear: linear;
+
+  /* 节奏/位移 */
+  --m-stagger: 32ms;
+  --m-distance: 12px;
+  --m-distance-sm: 6px;
+  --m-scale: .98;
+  --m-press: .97;
+
+  /* 兼容 app.css 的 --ease（部分既有动画引用它） */
+  --ease: var(--m-ease-out);
+}
+
+/* reduced-motion：token 级降级（即使某些动画没被下面媒体查询覆盖，也瞬时完成） */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --m-dur-0: 1ms;
+    --m-dur-1: 1ms;
+    --m-dur-2: 1ms;
+    --m-dur-3: 1ms;
+    --m-dur-4: 1ms;
+    --m-dur-5: 1ms;
+    --m-dur-chart: 1ms;
+    --m-dur-count: 1ms;
+    --m-dur-skeleton: 1ms;
+    --m-stagger: 0ms;
+    --m-distance: 0px;
+    --m-distance-sm: 0px;
+  }
+}
+
+/* =============================================================================
+   02 · keyframes（统一 m- 前缀，避免与业务 keyframes 冲突）
+   ========================================================================== */
+@keyframes m-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes m-fade-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes m-fade-up {
+  from { opacity: 0; transform: translate3d(0, var(--m-distance, 12px), 0); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes m-fade-down {
+  from { opacity: 0; transform: translate3d(0, calc(var(--m-distance, 12px) * -1), 0); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes m-scale-in {
+  from { opacity: 0; transform: scale(var(--m-scale, .98)); }
+  to   { opacity: 1; transform: scale(1); }
+}
+@keyframes m-slide-in-right {
+  from { opacity: 0; transform: translate3d(24px, 0, 0); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes m-page-in {
+  from { opacity: 0; transform: translate3d(0, 8px, 0); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes m-page-out {
+  from { opacity: 1; transform: translate3d(0, 0, 0); }
+  to   { opacity: 0; transform: translate3d(0, -6px, 0); }
+}
+@keyframes m-shimmer { from { transform: translate3d(-100%, 0, 0); } to { transform: translate3d(100%, 0, 0); } }
+@keyframes m-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .38; } }
+@keyframes m-spin { to { transform: rotate(360deg); } }
+@keyframes m-breathe {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(53, 224, 208, .0); }
+  50%      { box-shadow: 0 0 0 4px rgba(53, 224, 208, .16); }
+}
+@keyframes m-drag-pulse {
+  0%   { opacity: .85; transform: scale(1); }
+  70%  { opacity: 0;   transform: scale(1.035); }
+  100% { opacity: 0;   transform: scale(1.035); }
+}
+@keyframes m-chart-wipe {
+  from { clip-path: inset(0 100% 0 0); opacity: .55; }
+  to   { clip-path: inset(0 0 0 0); opacity: 1; }
+}
+@keyframes m-chart-fade {
+  from { opacity: 0; transform: translate3d(0, 8px, 0) scale(.996); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+@keyframes m-chart-scale {
+  from { opacity: 0; transform: scale(.94); }
+  to   { opacity: 1; transform: scale(1); }
+}
+@keyframes m-count-pop {
+  0%   { transform: scale(1); }
+  40%  { transform: scale(1.06); }
+  100% { transform: scale(1); }
+}
+@keyframes m-progress-slide {
+  0%   { transform: translate3d(-110%, 0, 0); }
+  100% { transform: translate3d(360%, 0, 0); }
+}
+@keyframes m-flash {
+  0%   { box-shadow: 0 0 0 0 rgba(53, 224, 208, .45); }
+  100% { box-shadow: 0 0 0 10px rgba(53, 224, 208, 0); }
+}
+@keyframes m-modal-in {
+  from { opacity: 0; transform: translate3d(0, 14px, 0) scale(.985); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+@keyframes m-modal-out {
+  from { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  to   { opacity: 0; transform: translate3d(0, 10px, 0) scale(.985); }
+}
+@keyframes m-drawer-in {
+  from { opacity: 0; transform: translate3d(36px, 0, 0); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes m-drawer-out {
+  from { opacity: 1; transform: translate3d(0, 0, 0); }
+  to   { opacity: 0; transform: translate3d(36px, 0, 0); }
+}
+@keyframes m-toast-in {
+  from { opacity: 0; transform: translate3d(0, 10px, 0) scale(.98); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+@keyframes m-pop-in {
+  from { opacity: 0; transform: translate3d(0, -6px, 0) scale(.97); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+@keyframes m-flow-dash { to { stroke-dashoffset: -240; } }
+@keyframes m-scan {
+  0%   { transform: translate3d(0, -40%, 0); opacity: 0; }
+  12%  { opacity: .9; }
+  88%  { opacity: .9; }
+  100% { transform: translate3d(0, 340%, 0); opacity: 0; }
+}
+
+/* =============================================================================
+   03 · 基础约定
+   - html.m-js：JS 可用标记。滚动 reveal 的初始隐藏只在 m-js 下生效，
+     保证禁用 JS / 脚本失败时内容始终可见。
+   - 动画只用 transform / opacity / clip-path / box-shadow；不改变布局尺寸。
+   - will-change 仅由 JS 在动画进行中挂 .m-animating，动画结束移除。
+   ========================================================================== */
+html.m-js { scroll-behavior: smooth; }
+html.m-force-reduce { scroll-behavior: auto; }
+.m-animating { will-change: transform, opacity; }
+.m-hidden { display: none !important; }
+.m-sr-only {
+  position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* 通用进场/退场工具类（可用 JS 也可靠 CSS 静态使用） */
+.m-fade-in    { animation: m-fade-in    var(--m-dur-3) var(--m-ease-out) both; }
+.m-fade-out   { animation: m-fade-out   var(--m-dur-2) var(--m-ease-in) both; }
+.m-fade-up    { animation: m-fade-up    var(--m-dur-3) var(--m-ease-out) both; }
+.m-fade-down  { animation: m-fade-down  var(--m-dur-3) var(--m-ease-out) both; }
+.m-scale-in   { animation: m-scale-in   var(--m-dur-3) var(--m-ease-out) both; }
+.m-slide-in   { animation: m-slide-in-right var(--m-dur-4) var(--m-ease-out) both; }
+.m-delay-1 { animation-delay: calc(var(--m-stagger) * 1); }
+.m-delay-2 { animation-delay: calc(var(--m-stagger) * 2); }
+.m-delay-3 { animation-delay: calc(var(--m-stagger) * 3); }
+.m-delay-4 { animation-delay: calc(var(--m-stagger) * 4); }
+.m-delay-5 { animation-delay: calc(var(--m-stagger) * 5); }
+.m-delay-6 { animation-delay: calc(var(--m-stagger) * 6); }
+.m-delay-7 { animation-delay: calc(var(--m-stagger) * 7); }
+.m-delay-8 { animation-delay: calc(var(--m-stagger) * 8); }
+
+/* =============================================================================
+   04 · 页面切换（enter / leave）
+   app.css 的 .page{animation:pageIn .38s} 由这里覆盖为 240ms ease-out。
+   ========================================================================== */
+@media (prefers-reduced-motion: no-preference) {
+  .page {
+    animation: m-page-in var(--m-dur-3) var(--m-ease-out) both;
+    backface-visibility: hidden;
+  }
+  /* 路由离场（由 MOTION.pageTransition 或业务加 .m-page-leave） */
+  .page.m-page-leave {
+    animation: m-page-out var(--m-dur-2) var(--m-ease-in) both;
+    pointer-events: none;
+  }
+  /* 视口容器级切换（MOTION.pageTransition 使用） */
+  .m-page-leaving > .page { animation: m-page-out var(--m-dur-2) var(--m-ease-in) both; }
+  .m-page-enter > .page { animation: m-page-in var(--m-dur-3) var(--m-ease-out) both; }
+  /* 页内 tab 切换：对齐 200ms */
+  .tab-pane.active { animation: m-fade-in var(--m-dur-2) var(--m-ease-out) both; }
+  .m-swap-in  { animation: m-fade-in var(--m-dur-2) var(--m-ease-out) both; }
+  .m-swap-out { animation: m-fade-out var(--m-dur-0) var(--m-ease-in) both; }
+}
+
+/* =============================================================================
+   05 · 卡片 / 列表 stagger（JS 写 --m-i；也支持纯 CSS [data-m-stagger]）
+   ========================================================================== */
+.m-stagger-item {
+  animation: m-fade-up var(--m-dur-3) var(--m-ease-out) both;
+  animation-delay: calc(var(--m-i, 0) * var(--m-stagger));
+}
+[data-m-stagger] > * {
+  animation: m-fade-up var(--m-dur-3) var(--m-ease-out) both;
+}
+[data-m-stagger] > *:nth-child(1) { animation-delay: calc(var(--m-stagger) * 0); }
+[data-m-stagger] > *:nth-child(2) { animation-delay: calc(var(--m-stagger) * 1); }
+[data-m-stagger] > *:nth-child(3) { animation-delay: calc(var(--m-stagger) * 2); }
+[data-m-stagger] > *:nth-child(4) { animation-delay: calc(var(--m-stagger) * 3); }
+[data-m-stagger] > *:nth-child(5) { animation-delay: calc(var(--m-stagger) * 4); }
+[data-m-stagger] > *:nth-child(6) { animation-delay: calc(var(--m-stagger) * 5); }
+[data-m-stagger] > *:nth-child(7) { animation-delay: calc(var(--m-stagger) * 6); }
+[data-m-stagger] > *:nth-child(8) { animation-delay: calc(var(--m-stagger) * 7); }
+[data-m-stagger] > *:nth-child(9) { animation-delay: calc(var(--m-stagger) * 8); }
+[data-m-stagger] > *:nth-child(10) { animation-delay: calc(var(--m-stagger) * 9); }
+[data-m-stagger] > *:nth-child(11) { animation-delay: calc(var(--m-stagger) * 10); }
+[data-m-stagger] > *:nth-child(12) { animation-delay: calc(var(--m-stagger) * 11); }
+[data-m-stagger] > *:nth-child(n+13) { animation-delay: calc(var(--m-stagger) * 12); }
+[data-m-stagger="fast"] { --m-stagger: 20ms; }
+
+/* =============================================================================
+   06 · 滚动 reveal（IntersectionObserver；.m-in 由 JS 添加）
+   安全性：仅 html.m-js 下隐藏；JS 有 1.6s 兜底强制显示；reduced-motion 直接显示。
+   ========================================================================== */
+html.m-js .m-reveal:not(.m-in) {
+  opacity: 0;
+  transform: translate3d(0, var(--m-distance, 12px), 0);
+  pointer-events: none;
+}
+html.m-js .m-reveal {
+  transition: opacity var(--m-dur-3) var(--m-ease-out), transform var(--m-dur-3) var(--m-ease-out);
+  will-change: auto;
+}
+html.m-js .m-reveal.m-in { opacity: 1; transform: translate3d(0, 0, 0); pointer-events: auto; }
+/* 同一屏内多个 reveal 的错峰（JS 写 --m-i） */
+html.m-js .m-reveal { transition-delay: calc(var(--m-i, 0) * 24ms); }
+
+/* 渐进增强：支持 scroll-driven animation 的浏览器可纯 CSS 滚动揭示 */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .m-reveal-view {
+      animation: m-fade-up linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 55%;
+    }
+  }
+}
+
+/* =============================================================================
+   07 · 图表 draw-in
+   - canvas/包裹容器：CSS 动画（wipe / fade / scale 三种，由 data-m-chart 指定）
+   - SVG 描边：JS 用 getTotalLength + rAF 动画 stroke-dashoffset（见 motion.js），
+     这里只声明过渡与 will-change 提示。
+   ========================================================================== */
+.m-chart-anim { animation: m-chart-fade var(--m-dur-chart) var(--m-ease-out) both; transform-origin: 50% 100%; }
+.m-chart-anim[data-m-chart="wipe"],
+.m-chart-anim[data-m-chart="line"],
+.m-chart-anim[data-m-chart="bars"] { animation-name: m-chart-wipe; }
+.m-chart-anim[data-m-chart="radar"],
+.m-chart-anim[data-m-chart="gauge"],
+.m-chart-anim[data-m-chart="scale"] { animation-name: m-chart-scale; }
+.m-chart-anim[data-m-chart="fade"] { animation-name: m-chart-fade; }
+.m-chart-anim.m-chart-done { animation: none; }
+
+.m-svg-draw path,
+.m-svg-draw line,
+.m-svg-draw polyline,
+.m-svg-draw polygon,
+.m-svg-draw circle,
+.m-svg-draw ellipse,
+.m-svg-draw rect { vector-effect: non-scaling-stroke; }
+.m-path-anim { will-change: stroke-dashoffset; }
+.m-svg-fade { animation: m-fade-in var(--m-dur-4) var(--m-ease-out) both; }
+
+/* =============================================================================
+   08 · 数字 count-up
+   ========================================================================== */
+.m-count { font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; }
+.m-count.m-count-done { animation: m-count-pop var(--m-dur-2) var(--m-ease-spring); }
+.m-count-big { font-variant-numeric: tabular-nums; }
+
+/* =============================================================================
+   09 · 骨架屏 / 加载态 shimmer
+   （app.css 已有 .skeleton 简版；这里提供不依赖 ::after 位置的通用版本）
+   ========================================================================== */
+.m-skeleton {
+  position: relative;
+  overflow: hidden;
+  background: var(--lf-skeleton-base, #14223A);
+  border-radius: 6px;
+  color: transparent !important;
+  pointer-events: none;
+  user-select: none;
+}
+.m-skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translate3d(-100%, 0, 0);
+  background: linear-gradient(90deg, transparent, var(--lf-skeleton-shine, rgba(242, 246, 255, .06)), transparent);
+  animation: m-shimmer var(--m-dur-skeleton) var(--m-ease-in-out) infinite;
+}
+.m-skeleton-line { height: 10px; margin: 8px 0; border-radius: 5px; }
+.m-skeleton-line.w-80 { width: 80%; }
+.m-skeleton-line.w-60 { width: 60%; }
+.m-skeleton-line.w-40 { width: 40%; }
+.m-skeleton-title { height: 16px; width: 46%; margin: 4px 0 12px; border-radius: 6px; }
+.m-skeleton-card { height: 118px; border-radius: var(--r-md, 12px); }
+.m-skeleton-chip { height: 20px; width: 64px; border-radius: 20px; }
+.m-skeleton-block { display: flex; flex-direction: column; gap: 8px; }
+/* 加载点（配合 .typing 既有样式） */
+.m-loading-dots { display: inline-flex; gap: 4px; align-items: center; }
+.m-loading-dots i { width: 5px; height: 5px; border-radius: 50%; background: var(--cyan, #35E0D0); animation: m-breathe 1.2s var(--m-ease-in-out) infinite; }
+.m-loading-dots i:nth-child(2) { animation-delay: .15s; }
+.m-loading-dots i:nth-child(3) { animation-delay: .3s; }
+.m-spinner { width: 14px; height: 14px; border-radius: 50%; border: 2px solid rgba(53, 224, 208, .2); border-top-color: var(--cyan, #35E0D0); animation: m-spin .8s linear infinite; }
+
+/* =============================================================================
+   10 · tooltip / popover（MOTION.tooltip 动态创建，也可静态 .m-tip 展示）
+   ========================================================================== */
+.m-tip {
+  position: fixed;
+  left: 0; top: 0;
+  z-index: 1600;
+  max-width: min(340px, 82vw);
+  padding: 8px 11px;
+  border-radius: 8px;
+  border: 1px solid var(--line-2, #2C3F63);
+  background: linear-gradient(170deg, #16243C, #0E182A);
+  box-shadow: 0 16px 40px -16px rgba(0, 0, 0, .8), inset 0 1px 0 rgba(255, 255, 255, .04);
+  font-size: 11.5px;
+  line-height: 1.65;
+  color: var(--txt-2, #C7D5EC);
+  pointer-events: none;
+  opacity: 0;
+  transform: translate3d(0, 4px, 0) scale(.98);
+  transition: opacity var(--m-dur-1) var(--m-ease-out), transform var(--m-dur-1) var(--m-ease-out);
+}
+.m-tip.m-in { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+.m-tip.m-tip-instant { transition: none; }
+.m-tip.m-tip-instant.m-in { opacity: 1; transform: none; }
+.m-tip.m-tip-left { transform: translate3d(4px, 0, 0) scale(.98); }
+.m-tip.m-tip-left.m-in { transform: translate3d(0, 0, 0) scale(1); }
+.m-tip.m-tip-right { transform: translate3d(-4px, 0, 0) scale(.98); }
+.m-tip.m-tip-right.m-in { transform: translate3d(0, 0, 0) scale(1); }
+.m-tip-t { display: block; font-weight: 700; color: var(--txt, #EAF1FB); font-size: 12px; margin-bottom: 2px; }
+.m-tip-k { display: block; font-size: 9.5px; color: var(--cyan, #35E0D0); letter-spacing: .3px; margin-top: 4px; }
+.m-tip-a {
+  position: absolute; width: 8px; height: 8px; background: #101A2E;
+  border: 1px solid var(--line-2, #2C3F63); transform: rotate(45deg);
+}
+.m-tip[data-pos="top"] .m-tip-a { left: calc(50% - 5px); bottom: -5px; border-top: 0; border-left: 0; }
+.m-tip[data-pos="bottom"] .m-tip-a { left: calc(50% - 5px); top: -5px; border-bottom: 0; border-right: 0; }
+.m-tip[data-pos="left"] .m-tip-a { right: -5px; top: calc(50% - 5px); border-bottom: 0; border-left: 0; }
+.m-tip[data-pos="right"] .m-tip-a { left: -5px; top: calc(50% - 5px); border-top: 0; border-right: 0; }
+/* 触发元素视觉提示：可点击/可悬停术语 */
+.m-tip-trigger { cursor: help; text-decoration: underline dotted rgba(53, 224, 208, .5); text-underline-offset: 3px; }
+.m-tip-trigger:focus-visible { outline: none; box-shadow: 0 0 0 2px rgba(53, 224, 208, .4); border-radius: 3px; }
+
+/* popover / 下拉面板 */
+.m-popover {
+  position: absolute;
+  z-index: 1400;
+  min-width: 160px;
+  padding: 6px;
+  border-radius: 10px;
+  border: 1px solid var(--line-2, #2C3F63);
+  background: linear-gradient(170deg, #16243C, #0E182A);
+  box-shadow: 0 24px 60px -24px rgba(0, 0, 0, .8);
+  animation: m-pop-in var(--m-dur-2) var(--m-ease-out) both;
+  transform-origin: top center;
+}
+.m-popover.m-pop-top { transform-origin: bottom center; }
+.m-popover[hidden] { display: none; }
+
+/* =============================================================================
+   11 · drawer / modal / toast
+   - 对 app.css 既有选择器做「入场曲线 + 时长」对齐（后加载覆盖）
+   - 退出：JS 给元素加 .m-leave 后等待 animationend 再移除
+   ========================================================================== */
+@media (prefers-reduced-motion: no-preference) {
+  .overlay { animation: m-fade-in var(--m-dur-2) var(--m-ease-out) both; }
+  .drawer { animation: m-drawer-in var(--m-dur-4) var(--m-ease-out) both; }
+  .modal-backdrop { animation: m-fade-in var(--m-dur-2) var(--m-ease-out) both; }
+  .modal-card { animation: m-modal-in var(--m-dur-4) var(--m-ease-out) both; }
+  .toast { animation: m-toast-in var(--m-dur-3) var(--m-ease-out) both; }
+  .toast.hide { transition: opacity var(--m-dur-1) var(--m-ease-out), transform var(--m-dur-1) var(--m-ease-out); }
+
+  .overlay.m-leave, .modal-backdrop.m-leave { animation: m-fade-out var(--m-dur-2) var(--m-ease-in) both; }
+  .drawer.m-leave { animation: m-drawer-out var(--m-dur-2) var(--m-ease-in) both; }
+  .modal-card.m-leave { animation: m-modal-out var(--m-dur-2) var(--m-ease-in) both; }
+  .toast.m-leave { animation: m-fade-out var(--m-dur-1) var(--m-ease-in) both; }
+}
+body.m-scroll-lock { overflow: hidden !important; }
+
+/* 通用自身组件（业务也可直接用，不依赖 app.css） */
+.m-overlay {
+  position: fixed; inset: 0; z-index: 90;
+  background: var(--lf-bg-overlay, rgba(4, 8, 16, .62));
+  backdrop-filter: blur(3px);
+  animation: m-fade-in var(--m-dur-2) var(--m-ease-out) both;
+}
+.m-drawer {
+  position: fixed; top: 0; right: 0; bottom: 0; z-index: 100;
+  width: min(680px, 92vw);
+  display: flex; flex-direction: column;
+  background: linear-gradient(170deg, #121E33, #0C1526);
+  border-left: 1px solid var(--line-2, #2C3F63);
+  box-shadow: -30px 0 80px -30px rgba(0, 0, 0, .9);
+  animation: m-drawer-in var(--m-dur-4) var(--m-ease-out) both;
+}
+.m-drawer.m-leave { animation: m-drawer-out var(--m-dur-2) var(--m-ease-in) both; }
+.m-modal { position: fixed; inset: 0; z-index: 110; display: grid; place-items: center; }
+.m-modal-card {
+  position: relative; z-index: 1;
+  width: min(520px, 94vw); max-height: 88vh; overflow-y: auto;
+  background: linear-gradient(170deg, #142139, #0C1526);
+  border: 1px solid var(--line-2, #2C3F63); border-radius: 16px;
+  box-shadow: var(--lf-shadow-modal, 0 32px 96px rgba(0, 0, 0, .65));
+  animation: m-modal-in var(--m-dur-4) var(--m-ease-out) both;
+}
+.m-backdrop {
+  position: absolute; inset: 0;
+  background: rgba(4, 8, 16, .7);
+  backdrop-filter: blur(4px);
+  animation: m-fade-in var(--m-dur-2) var(--m-ease-out) both;
+}
+.m-backdrop.m-leave { animation: m-fade-out var(--m-dur-2) var(--m-ease-in) both; }
+
+/* =============================================================================
+   12 · hover / press / 光斑 / 水波纹
+   ========================================================================== */
+.m-lift {
+  transition: transform var(--m-dur-2) var(--m-ease-out),
+              box-shadow var(--m-dur-2) var(--m-ease-out),
+              border-color var(--m-dur-2) var(--m-ease-out);
+  will-change: auto;
+}
+/* hover 位移仅在精细指针设备启用（触屏不会"点一下残留 hover"） */
+@media (hover: hover) and (pointer: fine) {
+  .m-lift:hover { transform: translate3d(0, -2px, 0); }
+  .m-spot:hover::after { opacity: 1; }
+}
+.m-lift:active { transform: translate3d(0, 0, 0) scale(.996); transition-duration: var(--m-dur-0); }
+.m-press { transition: transform var(--m-dur-0) var(--m-ease-out); touch-action: manipulation; }
+.m-press:active { transform: scale(var(--m-press, .97)); }
+.m-press:disabled, .m-press[aria-disabled="true"] { transform: none; }
+.m-press:focus-visible { outline: none; box-shadow: 0 0 0 2px rgba(53, 224, 208, .45); }
+
+/* 鼠标光斑跟随（KPI/卡片高级感；JS 写 --m-mx/--m-my） */
+.m-spot { position: relative; overflow: hidden; }
+.m-spot::after {
+  content: "";
+  position: absolute; inset: 0; z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--m-dur-3) var(--m-ease-out);
+  background: radial-gradient(220px circle at var(--m-mx, 50%) var(--m-my, 50%), rgba(53, 224, 208, .14), transparent 62%);
+}
+.m-spot:focus-within::after { opacity: 1; }
+.m-spot > * { position: relative; z-index: 1; }
+
+/* 点击水波纹（JS 创建 .m-ripple 子元素） */
+.m-ripple-host { position: relative; overflow: hidden; isolation: isolate; }
+.m-ripple {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  background: rgba(53, 224, 208, .32);
+  transform: scale(0);
+  opacity: .6;
+  z-index: 0;
+}
+
+/* =============================================================================
+   13 · 拖拽上传高亮 / 进度
+   ========================================================================== */
+.dropzone.drag, .dropzone.is-drag, .m-drop.is-drag, [data-m-drop].is-drag {
+  border-color: var(--cyan, #35E0D0) !important;
+  background: rgba(53, 224, 208, .09) !important;
+  box-shadow: 0 0 0 3px rgba(53, 224, 208, .14), 0 0 40px -12px rgba(53, 224, 208, .5);
+}
+.dropzone.drag::after, .dropzone.is-drag::after, .m-drop.is-drag::after {
+  content: "";
+  position: absolute; inset: -4px;
+  border-radius: 14px;
+  border: 1px solid rgba(53, 224, 208, .55);
+  pointer-events: none;
+  animation: m-drag-pulse 1.15s var(--m-ease-out) infinite;
+}
+.m-drop-hint {
+  position: absolute; inset: 0; z-index: 2;
+  display: grid; place-items: center;
+  border-radius: inherit;
+  background: rgba(7, 14, 26, .82);
+  border: 1.5px dashed rgba(53, 224, 208, .6);
+  color: var(--cyan, #35E0D0);
+  font-size: 12px; font-weight: 700;
+  backdrop-filter: blur(2px);
+  animation: m-fade-in var(--m-dur-2) var(--m-ease-out) both;
+  pointer-events: none;
+}
+.m-drag-ghost {
+  position: fixed; z-index: 1700; pointer-events: none;
+  padding: 6px 10px; border-radius: 8px;
+  border: 1px solid rgba(53, 224, 208, .5);
+  background: rgba(14, 24, 42, .94);
+  color: var(--txt, #EAF1FB); font-size: 11.5px;
+  box-shadow: 0 12px 30px -12px rgba(0, 0, 0, .9);
+  transform: translate3d(-9999px, -9999px, 0);
+  transition: opacity var(--m-dur-1) linear;
+}
+.m-drag-ghost.m-in { animation: m-scale-in var(--m-dur-1) var(--m-ease-out) both; }
+
+/* 进度条：transform: scaleX 驱动（不触发布局）；也兼容 width 驱动的业务条 */
+.m-progress {
+  position: relative;
+  height: 8px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, .06);
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, .03);
+}
+.m-progress-fill {
+  position: absolute; inset: 0;
+  border-radius: 6px;
+  transform-origin: left center;
+  transform: scaleX(var(--m-p, 0));
+  background: linear-gradient(90deg, #35E0D0, #7FF3E8);
+  box-shadow: 0 0 10px -2px rgba(53, 224, 208, .7);
+  transition: transform var(--m-dur-3) var(--m-ease-out), background-color var(--m-dur-2) linear;
+}
+.m-progress.is-warn .m-progress-fill { background: linear-gradient(90deg, #FFC94D, #FFE1A1); }
+.m-progress.is-error .m-progress-fill { background: linear-gradient(90deg, #FF5C6C, #FF9AA4); }
+.m-progress.is-indeterminate .m-progress-fill {
+  inset: 0 auto 0 0;
+  width: 34%;
+  transform: none;
+  animation: m-progress-slide 1.15s var(--m-ease-in-out) infinite;
+}
+.m-progress-label {
+  display: flex; justify-content: space-between; align-items: baseline;
+  font-size: 10.5px; color: var(--muted, #8CA0C0); margin-bottom: 5px;
+}
+.m-progress-label b { color: var(--cyan, #35E0D0); font-variant-numeric: tabular-nums; font-family: var(--mono, Consolas, monospace); }
+
+/* 业务既有 .bar-fill（width 过渡）减速/缓动对齐，长条视觉更稳 */
+.bar-fill { transition: width var(--m-dur-3) var(--m-ease-out); }
+
+/* =============================================================================
+   14 · 选项切换 ink 滑条（MOTION.inkBar 挂载；容器加 data-m-ink）
+   ========================================================================== */
+.m-ink-wrap { position: relative; isolation: isolate; }
+.m-ink-wrap > .m-ink {
+  position: absolute; left: 0; top: 0; z-index: 0;
+  border-radius: 6px;
+  background: rgba(53, 224, 208, .16);
+  box-shadow: inset 0 0 0 1px rgba(53, 224, 208, .24);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform var(--m-dur-3) var(--m-ease-out),
+              width var(--m-dur-3) var(--m-ease-out),
+              height var(--m-dur-3) var(--m-ease-out),
+              opacity var(--m-dur-1) linear;
+}
+.m-ink-wrap.m-ink-ready > .m-ink { opacity: 1; }
+.m-ink-wrap > button, .m-ink-wrap > a, .m-ink-wrap > .seg-btn { position: relative; z-index: 1; }
+
+/* =============================================================================
+   15 · 数值/内容更新反馈 & 表行动画
+   ========================================================================== */
+.m-flash { animation: m-flash 620ms var(--m-ease-out) both; border-radius: 8px; }
+.m-row-in {
+  animation: m-fade-up var(--m-dur-3) var(--m-ease-out) both;
+  animation-delay: calc(var(--m-i, 0) * var(--m-stagger));
+}
+.m-count-up-burst { animation: m-count-pop var(--m-dur-2) var(--m-ease-spring); }
+
+/* =============================================================================
+   16 · 装饰性动效（Hero 扫描线、连线流动；节流/低频，可按需使用）
+   ========================================================================== */
+.m-scan-line { position: absolute; left: 0; right: 0; height: 26%; pointer-events: none; background: linear-gradient(180deg, transparent, rgba(53, 224, 208, .10), transparent); animation: m-scan 4.5s var(--m-ease-in-out) infinite; }
+.m-flow-dash { stroke-dasharray: 6 8; animation: m-flow-dash 5s linear infinite; }
+.m-pulse-dot { animation: m-pulse 1.6s var(--m-ease-in-out) infinite; }
+
+/* =============================================================================
+   17 · prefers-reduced-motion：全量降级
+   - 所有动画/过渡瞬时；所有位移归零；reveal 内容直接可见；骨架屏不闪；
+   - 保留 focus 可见性、状态颜色、错误/空/加载态（三态仍然可辨识）。
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  html, html.m-js { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+  html.m-js .m-reveal,
+  html.m-js .m-reveal:not(.m-in) {
+    opacity: 1 !important;
+    transform: none !important;
+    pointer-events: auto !important;
+    transition: none !important;
+  }
+  .m-stagger-item, [data-m-stagger] > * {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+  }
+  .m-chart-anim, [data-m-chart] {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
+  }
+  .m-skeleton::after { display: none !important; }
+  .m-loading-dots i, .m-spinner, .m-pulse-dot, .m-scan-line, .m-flow-dash { animation: none !important; }
+  .m-spinner { border-top-color: var(--cyan, #35E0D0); }
+  .m-lift:hover, .m-lift:active, .m-press:active { transform: none !important; }
+  .m-spot::after { display: none !important; }
+  .m-ink { transition: none !important; }
+  .m-tip { transition: none !important; transform: none !important; }
+  .m-tip.m-in { transform: none !important; }
+  .page, .page.m-page-leave, .m-page-leaving > .page, .m-page-enter > .page { animation: none !important; }
+  .m-overlay, .m-drawer, .m-modal-card, .m-backdrop, .m-popover,
+  .overlay, .drawer, .modal-card, .modal-backdrop, .toast, .toast.hide { animation: none !important; transition: none !important; }
+  .m-progress-fill { transition: none !important; }
+  .m-progress.is-indeterminate .m-progress-fill { animation: none !important; transform: none !important; width: 100% !important; opacity: .5; }
+  .m-flash { animation: none !important; }
+  .m-row-in { animation: none !important; opacity: 1 !important; transform: none !important; }
+  .m-drag-pulse, .dropzone.drag::after, .dropzone.is-drag::after { display: none !important; }
+}
+
+/* 手动降级开关：MOTION.setReduced(true) 给 <html> 加 .m-force-reduce，便于截图/QA/低配模式 */
+html.m-force-reduce .m-reveal,
+html.m-force-reduce .m-reveal:not(.m-in) { opacity: 1 !important; transform: none !important; pointer-events: auto !important; transition: none !important; }
+html.m-force-reduce .m-stagger-item { opacity: 1 !important; transform: none !important; animation: none !important; }
+html.m-force-reduce .m-chart-anim { animation: none !important; }
+html.m-force-reduce .m-skeleton::after { display: none !important; }
+
+/* =============================================================================
+   18 · 打印：禁止动画，保证静态报告截图
+   ========================================================================== */
+@media print {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  html.m-js .m-reveal { opacity: 1 !important; transform: none !important; }
+  .m-chart-anim { animation: none !important; opacity: 1 !important; }
+  .m-animating { will-change: auto !important; }
+}
+
+/* =============================================================================
+   19 · 浅色（美妆 v2）主题覆盖  —  Round4
+   作用域：customer 模式（html[data-theme="light"] / body.theme-customer），
+   provider 深色模式（html[data-theme="dark"] / .provider-theme）不受影响。
+   说明：design-tokens-v2.css 已把 --line/--txt/--muted/--cyan/--lf-skeleton-*
+   等桥接为浅色值，本段只覆盖 motion.css 里"硬编码深色"的表面：
+   浮层底色/遮罩/骨架/焦点环/强调色（青→玫瑰）。
+   ============================================================================= */
+:is(html[data-theme="light"], html[data-theme="beauty"], html[data-lf-theme="light"], body.theme-customer, body.lf-customer, html:not([data-theme="dark"]):not([data-lf-theme="dark"]):not(.provider-theme)) {
+  --m-light-surface: var(--lf-bg-card, #FFFFFF);
+  --m-light-surface-warm: var(--lf-bg-1, #FDF8F4);
+  --m-light-border: var(--lf-border-2, #DCC9BF);
+  --m-light-text: var(--lf-text-1, #3E2B33);
+  --m-light-text-2: var(--lf-text-2, #6C525D);
+  --m-light-rose: var(--lf-rose-deep, #A8556A);
+  --m-light-rose-ink: var(--lf-rose-ink, #96505F);
+  --m-light-rose-soft: var(--lf-rose-soft, rgba(227, 155, 166, .16));
+  --m-light-scrim: var(--lf-bg-scrim, rgba(62, 43, 51, .26));
+  --m-light-shadow-pop: var(--lf-shadow-lg, 0 16px 40px rgba(90, 60, 50, .10));
+  --m-light-shadow-modal: var(--lf-shadow-modal, 0 32px 88px rgba(90, 60, 50, .22));
+  --m-light-shadow-drawer: var(--lf-shadow-drawer, -24px 0 64px rgba(90, 60, 50, .16));
+  --m-light-shadow-card-hover: var(--lf-shadow-card-hover, 0 14px 36px rgba(90, 60, 50, .12));
+  --m-light-focus: var(--lf-shadow-focus, 0 0 0 2px #FFFFFF, 0 0 0 4px #A8556A);
+}
+/* 浮层：tooltip / popover（白底 + 暖阴影 + 暖描边；箭头同色） */
+:is(html[data-theme="light"], html[data-theme="beauty"], html[data-lf-theme="light"], body.theme-customer, body.lf-customer, html:not([data-theme="dark"]):not([data-lf-theme="dark"]):not(.provider-theme)) .m-tip,
+:is(html[data-theme="light"], html[data-theme="beauty"], html[data-lf-theme="light"], body.theme-customer, body.lf-customer, html:not([data-theme="dark"]):not([data-lf-theme="dark"]):not(.provider-theme)) .m-popover {
+  background: var(--m-light-surface);
+  border-color: var(--m-light-border);
+  color: var(--m-light-text-2);
+  box-shadow: var(--m-light-shadow-pop);
+}
+:is(html[data-theme="light"], html[data-theme="beauty"], html[data-lf-theme="light"], body.theme-customer, body.lf-customer, html:not([data-theme="dark"]):not([data-lf-theme="dark"]):not(.provider-theme)) .m-tip-t { color: var(--m-light-text); }
+:is(html[data-theme="light"], html[data-theme="beauty"], html[data-lf-theme="light"], body.theme-customer, body.lf-customer, html:not([data-theme="dark"]):not([data-lf-theme="dark"]):not(.provider-theme)) .m-tip-k { color: var(--m-light-rose-ink); }
+:is(html[data-theme="light"], html[data-theme="beauty"], html[data-lf-theme="light"], body.theme-customer, body.lf-customer, html:not([data-theme="dark"]):not([data-lf-theme="dark"]):not(.provider-theme)) .m-tip-a {
+  background: var(--m-light-surface);
+  border-color: var(--m-light-border);
+}
+:is(html[data-theme="light"], html[data-theme="beauty"], html[data-lf-theme="light"], body.theme-customer, body.lf-customer, html:not([data-theme="dark"]):not([data-lf-theme="dark"]):not(.provider-theme)) .m-tip-trigger {
+  text-decoration-color: var(--lf-border-accent, rgba(168, 85, 106, .45));
+}
+:is(html[data-theme="light"], html[data-theme="beauty"], html[data-lf-theme="light"], body.theme-customer, body.lf-customer, html:not([data-theme="dark"]):not([data-lf-theme="dark"]):not(.provider-theme)) .m-tip-trigger:focus-visible,
+:is(html[data-theme="light"], html[data-theme="beauty"], html[data-lf-theme="light"], body.theme-customer, body.lf-customer, html:not([data-theme="dark"]):not([data-lf-theme="dark"]):not(.provider-theme)) .m-press:focus-visible {
+  box-shadow: var(--m-light-focus);
+}
+/* 抽屉 / 弹窗 / 遮罩（暖 scrim 压层级，白面必须有描边+阴影） */
+:is(html[data-theme="light"], html[data-theme="beauty"], html[data-lf-theme="light"], body.theme-customer, body.lf-customer, html:not([data-theme="dark"]):not([data-lf-theme="dark"]):not(.provider-theme)) .m-overlay {
+  background: var(--m-light-scrim);
+  backdrop-filter: blur(2px);
+}
+:is(html[data-theme="light"], html[data-theme="beauty"], html[data-lf-theme="light"], body.theme-customer, body.lf-customer, html:not([data-theme="dark"]):not([data-lf-theme="dark"]):not(.provider-theme)) .m-backdrop {
+  background: var(--lf-bg-overlay, rgba(62, 43, 51, .42));
+  backdrop-filter: blur(2px);
+}
+:is(html[data-theme="light"], html[data-theme="beauty"], html[data-lf-theme="light"], body.theme-customer, body.lf-customer, html:not([data-theme="dark"]):not([data-lf-theme="dark"]):not(.provider-theme)) .m-drawer {
+  background: var(--m-light-surface);
+  border-left-color: var(--lf-border-1, #EADDD5);
+  box-shadow: var(--m-light-shadow-drawer);
+}
+:is(html[data-theme="light"], html[data-theme="beauty"], html[data-lf-theme="light"], body.theme-customer, body.lf-customer, html:not([data-theme="dark"]):not([data-lf-theme="dark"]):not(.provider-theme)) .m-modal-card {
+  background: var(--m-light-surface);
+  border-color: var(--lf-border-1, #EADDD5);
+  box-shadow: var(--m-light-shadow-modal);
+}
+/* loading / 骨架（骨架色已由 --lf-skeleton-* 自动浅色化，这里只修 spinner/点） */
+:is(html[data-theme="light"], html[data-theme="beauty"], html[data-lf-theme="light"], body.theme-customer, body.lf-customer, html:not([data-theme="dark"]):not([data-lf-theme="dark"]):not(.provider-theme)) .m-spinner {
+  border-color: var(--lf-rose-soft, rgba(227, 155, 166, .16));
+  border-top-color: var(--m-light-rose);
+}
+:is(html[data-theme="light"], html[data-theme="beauty"], html[data-lf-theme="light"], body.theme-customer, body.lf-customer, html:not([data-theme="dark"]):not([data-lf-theme="dark"]):not(.provider-theme)) .m-loading-dots i { background: var(--m-light-rose); }
+/* 交互反馈：光斑 / 水波纹 / flash / 拖拽 / 进度 / ink */
+:is(html[data-theme="light"], html[data-theme="beauty"], html[data-lf-theme="light"], body.theme-customer, body.lf-customer, html:not([data-theme="dark"]):not([data-lf-theme="dark"]):not(.provider-theme)) .m-spot::after {
+  background: radial-gradient(220px circle at var(--m-mx, 50%) var(--m-my, 50%), var(--m-light-rose-soft), transparent 62%);
+}
+:is(html[data-theme="light"], html[data-theme="beauty"], html[data-lf-theme="light"], body.theme-customer, body.lf-customer, html:not([data-theme="dark"]):not([data-lf-theme="dark"]):not(.provider-theme)) .m-ripple {
+  background: var(--lf-rose-glow, rgba(168, 85, 106, .18));
+}
+:is(html[data-theme="light"], html[data-theme="beauty"], html[data-lf-theme="light"], body.theme-customer, body.lf-customer, html:not([data-theme="dark"]):not([data-lf-theme="dark"]):not(.provider-theme)) .m-flash { animation-name: m-flash-light; }
+@keyframes m-flash-light {
+  0%   { box-shadow: 0 0 0 0 rgba(168, 85, 106, .45); }
+  100% { box-shadow: 0 0 0 10px rgba(168, 85, 106, 0); }
+}
+:is(html[data-theme="light"], html[data-theme="beauty"], html[data-lf-theme="light"], body.theme-customer, body.lf-customer, html:not([data-theme="dark"]):not([data-lf-theme="dark"]):not(.provider-theme)) .dropzone.drag,
+:is(html[data-theme="light"], html[data-theme="beauty"], html[data-lf-theme="light"], body.theme-customer, body.lf-customer, html:not([data-theme="dark"]):not([data-lf-theme="dark"]):not(.provider-theme)) .dropzone.is-drag,
+:is(html[data-theme="light"], html[data-theme="beauty"], html[data-lf-theme="light"], body.theme-customer, body.lf-customer, html:not([data-theme="dark"]):not([data-lf-theme="dark"]):not(.provider-theme)) .m-drop.is-drag,
+:is(html[data-theme="light"], html[data-theme="beauty"], html[data-lf-theme="light"], body.theme-customer, body.lf-customer, html:not([data-theme="dark"]):not([data-lf-theme="dark"]):not(.provider-theme)) [data-m-drop].is-drag {
+  border-color: var(--lf-border-control-hover, #7E6660) !important;
+  background: var(--lf-state-selected, rgba(227, 155, 166, .14)) !important;
+  box-shadow: 0 0 0 3px var(--lf-rose-soft, rgba(227, 155, 166, .16)), 0 0 40px -12px rgba(168, 85, 106, .4) !important;
+}
+:is(html[data-theme="light"], html[data-theme="beauty"], html[data-lf-theme="light"], body.theme-customer, body.lf-customer, html:not([data-theme="dark"]):not([data-lf-theme="dark"]):not(.provider-theme)) .dropzone.drag::after,
+:is(html[data-theme="light"], html[data-theme="beauty"], html[data-lf-theme="light"], body.theme-customer, body.lf-customer, html:not([data-theme="dark"]):not([data-lf-theme="dark"]):not(.provider-theme)) .dropzone.is-drag::after,
+:is(html[data-theme="light"], html[data-theme="beauty"], html[data-lf-theme="light"], body.theme-customer, body.lf-customer, html:not([data-theme="dark"]):not([data-lf-theme="dark"]):not(.provider-theme)) .m-drop.is-drag::after {
+  border-color: var(--lf-border-accent, rgba(168, 85, 106, .45));
+}
+:is(html[data-theme="light"], html[data-theme="beauty"], html[data-lf-theme="light"], body.theme-customer, body.lf-customer, html:not([data-theme="dark"]):not([data-lf-theme="dark"]):not(.provider-theme)) .m-drop-hint {
+  background: var(--lf-surface-glass-strong, rgba(255, 255, 255, .93));
+  border-color: var(--lf-border-accent, rgba(168, 85, 106, .45));
+  color: var(--m-light-text);
+  backdrop-filter: blur(2px);
+}
+:is(html[data-theme="light"], html[data-theme="beauty"], html[data-lf-theme="light"], body.theme-customer, body.lf-customer, html:not([data-theme="dark"]):not([data-lf-theme="dark"]):not(.provider-theme)) .m-drag-ghost {
+  background: var(--lf-surface-glass-strong, rgba(255, 255, 255, .93));
+  border-color: var(--lf-border-accent, rgba(168, 85, 106, .45));
+  color: var(--m-light-text);
+  box-shadow: var(--lf-shadow-lg, 0 16px 40px rgba(90, 60, 50, .10));
+}
+:is(html[data-theme="light"], html[data-theme="beauty"], html[data-lf-theme="light"], body.theme-customer, body.lf-customer, html:not([data-theme="dark"]):not([data-lf-theme="dark"]):not(.provider-theme)) .m-progress {
+  background: var(--lf-chart-bar-track, #F2E7DF);
+  border-color: var(--lf-border-1, #EADDD5);
+}
+:is(html[data-theme="light"], html[data-theme="beauty"], html[data-lf-theme="light"], body.theme-customer, body.lf-customer, html:not([data-theme="dark"]):not([data-lf-theme="dark"]):not(.provider-theme)) .m-progress-fill {
+  background: var(--lf-progress-fill, linear-gradient(90deg, #A8556A, #96505F 55%, #7C3F51));
+  box-shadow: 0 0 10px -2px rgba(168, 85, 106, .35);
+}
+:is(html[data-theme="light"], html[data-theme="beauty"], html[data-lf-theme="light"], body.theme-customer, body.lf-customer, html:not([data-theme="dark"]):not([data-lf-theme="dark"]):not(.provider-theme)) .m-progress.is-warn .m-progress-fill {
+  background: var(--lf-gradient-gold, linear-gradient(135deg, #DCBE74 0%, #C8A24A 55%, #B08A2E 100%));
+}
+:is(html[data-theme="light"], html[data-theme="beauty"], html[data-lf-theme="light"], body.theme-customer, body.lf-customer, html:not([data-theme="dark"]):not([data-lf-theme="dark"]):not(.provider-theme)) .m-progress.is-error .m-progress-fill {
+  background: linear-gradient(90deg, #B23A4C, #D9828F);
+}
+:is(html[data-theme="light"], html[data-theme="beauty"], html[data-lf-theme="light"], body.theme-customer, body.lf-customer, html:not([data-theme="dark"]):not([data-lf-theme="dark"]):not(.provider-theme)) .m-progress-label { color: var(--lf-text-3, #7C6470); }
+:is(html[data-theme="light"], html[data-theme="beauty"], html[data-lf-theme="light"], body.theme-customer, body.lf-customer, html:not([data-theme="dark"]):not([data-lf-theme="dark"]):not(.provider-theme)) .m-progress-label b { color: var(--m-light-text); }
+:is(html[data-theme="light"], html[data-theme="beauty"], html[data-lf-theme="light"], body.theme-customer, body.lf-customer, html:not([data-theme="dark"]):not([data-lf-theme="dark"]):not(.provider-theme)) .m-ink {
+  background: var(--lf-state-selected, rgba(227, 155, 166, .14));
+  box-shadow: inset 0 0 0 1px var(--lf-border-accent-soft, rgba(168, 85, 106, .16));
+}
+:is(html[data-theme="light"], html[data-theme="beauty"], html[data-lf-theme="light"], body.theme-customer, body.lf-customer, html:not([data-theme="dark"]):not([data-lf-theme="dark"]):not(.provider-theme)) .m-scan-line {
+  background: linear-gradient(180deg, transparent, rgba(227, 155, 166, .14), transparent);
+}
+@media (hover: hover) and (pointer: fine) {
+  :is(html[data-theme="light"], html[data-theme="beauty"], html[data-lf-theme="light"], body.theme-customer, body.lf-customer, html:not([data-theme="dark"]):not([data-lf-theme="dark"]):not(.provider-theme)) .m-lift:hover {
+    box-shadow: var(--m-light-shadow-card-hover);
+  }
+}
+
+/* =============================================================================
+   20 · 量表向导步骤切换配方（wizard-step）
+   用法：MOTION.wizardStep(container, renderFn, {direction:'forward'|'back'})
+   structure: container > .m-wizard-step（每步一个）
+   ============================================================================= */
+.m-wizard { position: relative; }
+.m-wizard-step.m-step-in-forward { animation: m-step-in-forward var(--m-dur-3) var(--m-ease-out) both; }
+.m-wizard-step.m-step-in-back { animation: m-step-in-back var(--m-dur-3) var(--m-ease-out) both; }
+.m-wizard-step.m-step-out-forward { animation: m-step-out-forward var(--m-dur-1) var(--m-ease-in) both; pointer-events: none; }
+.m-wizard-step.m-step-out-back { animation: m-step-out-back var(--m-dur-1) var(--m-ease-in) both; pointer-events: none; }
+@keyframes m-step-in-forward {
+  from { opacity: 0; transform: translate3d(18px, 0, 0); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes m-step-in-back {
+  from { opacity: 0; transform: translate3d(-18px, 0, 0); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes m-step-out-forward {
+  from { opacity: 1; transform: translate3d(0, 0, 0); }
+  to   { opacity: 0; transform: translate3d(-14px, 0, 0); }
+}
+@keyframes m-step-out-back {
+  from { opacity: 1; transform: translate3d(0, 0, 0); }
+  to   { opacity: 0; transform: translate3d(14px, 0, 0); }
+}
+/* 题目级进度条（可选）：.m-wizard-progress > .m-wizard-progress-fill */
+.m-wizard-progress { height: 4px; border-radius: 999px; background: var(--lf-state-disabled, rgba(62, 43, 51, .05)); overflow: hidden; }
+.m-wizard-progress-fill {
+  height: 100%;
+  border-radius: inherit;
+  transform-origin: left center;
+  transform: scaleX(var(--m-p, 0));
+  background: var(--lf-progress-fill, linear-gradient(90deg, #A8556A, #7C3F51));
+  transition: transform var(--m-dur-4) var(--m-ease-out);
+}
+
+/* =============================================================================
+   21 · 可照拍脚本时间轴分段 reveal（script-timeline）
+   用法：MOTION.timelineReveal(container) / MOTION.timelineReset(container)
+   structure:
+     .m-timeline > .m-timeline-track > .m-timeline-seg   （分秒条，scaleX 生长）
+                > .m-timeline-items > .m-timeline-item   （分秒卡片，错峰淡入）
+   ========================================================================== */
+.m-timeline.m-timeline-play .m-timeline-track > * {
+  transform-origin: left center;
+  animation: m-tl-grow var(--m-dur-4) var(--m-ease-out) both;
+  animation-delay: calc(var(--m-i, 0) * var(--m-stagger, var(--lf-stagger, 45ms)));
+}
+.m-timeline.m-timeline-play .m-timeline-items > * {
+  animation: m-tl-item-in var(--m-dur-3) var(--m-ease-out) both;
+  animation-delay: calc(var(--m-i, 0) * var(--m-stagger, var(--lf-stagger, 45ms)) + 90ms);
+}
+@keyframes m-tl-grow {
+  from { transform: scaleX(0); opacity: .35; }
+  to   { transform: scaleX(1); opacity: 1; }
+}
+@keyframes m-tl-item-in {
+  from { opacity: 0; transform: translate3d(0, 10px, 0); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+/* 时间轴播放头（可选）：.m-timeline > .m-timeline-playhead { left: calc(var(--m-tl-progress,0) * 100%) } */
+.m-timeline-playhead {
+  position: absolute; top: 0; bottom: 0;
+  left: calc(var(--m-tl-progress, 0) * 100%);
+  width: 2px; border-radius: 2px;
+  background: var(--lf-rose-deep, #A8556A);
+  transform: translate3d(-1px, 0, 0);
+  transition: left var(--m-dur-3) var(--m-ease-out);
+  pointer-events: none;
+}
+.m-timeline { position: relative; }
+

@@ -1,0 +1,326 @@
+{
+  "schema_version": "1.0.0",
+  "advice_id": "advice-31-2026-11-06T051812+0800",
+  "video_id": "31",
+  "category_id": "beauty_base",
+  "generated_at": "2026-11-06T05:18:12+08:00",
+  "items": [
+    {
+      "id": "MECH-001-04",
+      "rule_id": "MECH-001",
+      "stage": "S3",
+      "category": "CTA机制",
+      "dimension_id": "mech",
+      "priority": "P0",
+      "effort": "低",
+      "issue": "缺少明确的购买理由：只说了“很好用”，没有回答“为什么现在买”。",
+      "suggestion": "补齐至少 2 类机制：赠品/价格/容量折算 + 限时/限量；把最划算的算式直接口播出来。",
+      "rewrite_example": "今天直播间拍一发六：正装 + 替换装 + 粉扑，算下来一件不到 30，活动就这一场。",
+      "timeline": [
+        {
+          "start": 13.0,
+          "end": 17.0
+        },
+        {
+          "start": 20.0,
+          "end": 60.0
+        }
+      ],
+      "timeline_hint": "S3 机制段",
+      "expected_gain": "D3 +12~20 分",
+      "evidence": {
+        "features": [
+          {
+            "feature": "mechanism_strength",
+            "value": 1,
+            "status": "observed",
+            "confidence": 1.0
+          }
+        ],
+        "quotes": [
+          "人工 rubric 编码（coded_features 覆盖规则初值）"
+        ],
+        "frame_evidence": []
+      },
+      "playbook_ref": "playbook#mechanism"
+    },
+    {
+      "id": "PROOF-002-02",
+      "rule_id": "PROOF-002",
+      "stage": "S2",
+      "category": "产品介绍",
+      "dimension_id": "proof",
+      "priority": "P0",
+      "effort": "中",
+      "issue": "没有演示/实测画面：口播说“好用”，观众无法验证。",
+      "suggestion": "增加 3-5 秒“证明时刻”：上妆过程、持妆测试（刮蹭/喷水）、试色对比，任选其一并在口播中点名。",
+      "rewrite_example": "注意看（镜头拉近）：这是刚上妆、这是拿纸巾蹭过之后——粉底液的扒脸程度，你自己判断。",
+      "timeline": [
+        {
+          "start": 8.0,
+          "end": 13.0
+        },
+        {
+          "start": 17.0,
+          "end": 20.0
+        }
+      ],
+      "timeline_hint": "S2 中段 3-6s 特写",
+      "expected_gain": "D2 +8~15 分",
+      "evidence": {
+        "features": [
+          {
+            "feature": "has_demo_proof",
+            "value": 0,
+            "status": "observed",
+            "confidence": 1.0
+          }
+        ],
+        "quotes": [
+          "人工 rubric 编码（coded_features 覆盖规则初值）"
+        ],
+        "frame_evidence": []
+      },
+      "playbook_ref": "playbook#demo"
+    },
+    {
+      "id": "MECH-003-05",
+      "rule_id": "MECH-003",
+      "stage": "S3",
+      "category": "CTA机制",
+      "dimension_id": "mech",
+      "priority": "P1",
+      "effort": "低",
+      "issue": "没有价格锚点，观众不知道“现在买到底省多少”。",
+      "suggestion": "给出原价/日常价与直播间价对比，用数字而不是“很便宜”。",
+      "rewrite_example": "平时 50-100，今天直播间到手价再减 30，还多送一个替换装。",
+      "timeline": [
+        {
+          "start": 13.0,
+          "end": 17.0
+        },
+        {
+          "start": 20.0,
+          "end": 60.0
+        }
+      ],
+      "timeline_hint": "S3",
+      "expected_gain": "D3 +5~10 分",
+      "evidence": {
+        "features": [
+          {
+            "feature": "has_price_anchor",
+            "value": 0,
+            "status": "observed",
+            "confidence": 1.0
+          }
+        ],
+        "quotes": [
+          "人工 rubric 编码（coded_features 覆盖规则初值）"
+        ],
+        "frame_evidence": []
+      },
+      "playbook_ref": "playbook#price"
+    },
+    {
+      "id": "PROOF-006-03",
+      "rule_id": "PROOF-006",
+      "stage": "S2",
+      "category": "产品介绍",
+      "dimension_id": "proof",
+      "priority": "P1",
+      "effort": "低",
+      "issue": "没有讲肤色/色号/肤质适配，观众无法判断“适不适合我”。",
+      "suggestion": "补一句“谁适合”：具体色号 + 肤色/肤质（黄一白选 X、油皮选 Y），降低进房咨询成本。",
+      "rewrite_example": "油皮/干皮姐妹直接对号入座：黄一白选 01，自然白选 02；油皮选持妆版，干皮选滋润版。",
+      "timeline": [
+        {
+          "start": 8.0,
+          "end": 13.0
+        },
+        {
+          "start": 17.0,
+          "end": 20.0
+        }
+      ],
+      "timeline_hint": "S2 后段",
+      "expected_gain": "D2 +4~8 分",
+      "evidence": {
+        "features": [
+          {
+            "feature": "shade_or_fit",
+            "value": 0,
+            "status": "observed",
+            "confidence": 1.0
+          }
+        ],
+        "quotes": [
+          "人工 rubric 编码（coded_features 覆盖规则初值）"
+        ],
+        "frame_evidence": []
+      },
+      "playbook_ref": "playbook#shade"
+    },
+    {
+      "id": "HOOK-003-01",
+      "rule_id": "HOOK-003",
+      "stage": "S1",
+      "category": "钩子",
+      "dimension_id": "hook",
+      "priority": "P1",
+      "effort": "低",
+      "issue": "没有点名目标人群，信息流里“泛人群”内容更难让精准用户停下来。",
+      "suggestion": "在开场 5 秒内点名 1 个具体人群（如油皮/黄黑皮/干皮/通勤党），并绑定其场景。",
+      "rewrite_example": "油皮/干皮姐妹先别划走：如果你也有“底妆半天就斑驳”的问题，这条视频就是拍给你的。",
+      "timeline": [
+        {
+          "start": 1.0,
+          "end": 8.0
+        }
+      ],
+      "timeline_hint": "0-5s",
+      "expected_gain": "D1 +4~8 分",
+      "evidence": {
+        "features": [
+          {
+            "feature": "audience_callout",
+            "value": 0,
+            "status": "observed",
+            "confidence": 1.0
+          }
+        ],
+        "quotes": [
+          "人工 rubric 编码（coded_features 覆盖规则初值）"
+        ],
+        "frame_evidence": []
+      },
+      "playbook_ref": "playbook#audience"
+    },
+    {
+      "id": "CTA-003-08",
+      "rule_id": "CTA-003",
+      "stage": "S4",
+      "category": "引导话术",
+      "dimension_id": "cta",
+      "priority": "P1",
+      "effort": "低",
+      "issue": "没有直播时间信息，观众不知道什么时候来。",
+      "suggestion": "口播 + 字幕双写直播时间（日期/时段），并提示“先点预约/关注”。",
+      "rewrite_example": "今晚 8 点准时开播，点个关注+预约，开播第一时间提醒你。",
+      "timeline": [],
+      "timeline_hint": "S4",
+      "expected_gain": "D4 +4~8 分",
+      "evidence": {
+        "features": [
+          {
+            "feature": "cta_time_info",
+            "value": 0,
+            "status": "observed",
+            "confidence": 1.0
+          }
+        ],
+        "quotes": [
+          "人工 rubric 编码（coded_features 覆盖规则初值）"
+        ],
+        "frame_evidence": []
+      },
+      "playbook_ref": "playbook#cta-time"
+    },
+    {
+      "id": "MECH-005-07",
+      "rule_id": "MECH-005",
+      "stage": "S3",
+      "category": "CTA机制",
+      "dimension_id": "mech",
+      "priority": "P2",
+      "effort": "低",
+      "issue": "没有降低决策风险的保障（试用/退换），高客单或敏感肌人群会犹豫。",
+      "suggestion": "补试用装/退换保障承诺，并说明“先试色，不满意可退”。",
+      "rewrite_example": "怕选错色号？先拿试用装试色，不满意按规则退，试错成本我们承担。",
+      "timeline": [
+        {
+          "start": 13.0,
+          "end": 17.0
+        },
+        {
+          "start": 20.0,
+          "end": 60.0
+        }
+      ],
+      "timeline_hint": "S3 后段",
+      "expected_gain": "D3 +3~6 分",
+      "evidence": {
+        "features": [
+          {
+            "feature": "has_trial_guarantee",
+            "value": 0,
+            "status": "observed",
+            "confidence": 1.0
+          }
+        ],
+        "quotes": [
+          "人工 rubric 编码（coded_features 覆盖规则初值）"
+        ],
+        "frame_evidence": []
+      },
+      "playbook_ref": "playbook#risk"
+    },
+    {
+      "id": "CTA-004-09",
+      "rule_id": "CTA-004",
+      "stage": "S4",
+      "category": "引导话术",
+      "dimension_id": "cta",
+      "priority": "P2",
+      "effort": "低",
+      "issue": "没有体现“直播间专属”，观众缺少必须在直播间的理由。",
+      "suggestion": "明确“这个价/赠品只在直播间”，制造渠道专属感。",
+      "rewrite_example": "这个到手价只在直播间有效，视频里下单没有赠品，别买错地方。",
+      "timeline": [],
+      "timeline_hint": "S4",
+      "expected_gain": "D4 +3~6 分",
+      "evidence": {
+        "features": [
+          {
+            "feature": "cta_exclusive",
+            "value": 0,
+            "status": "observed",
+            "confidence": 1.0
+          }
+        ],
+        "quotes": [
+          "人工 rubric 编码（coded_features 覆盖规则初值）"
+        ],
+        "frame_evidence": []
+      },
+      "playbook_ref": "playbook#exclusive"
+    }
+  ],
+  "summary": {
+    "headline": "当前 74.36 分（A-优秀），共 8 条建议（P0 2/P1 4/P2 2）。优先改：CTA机制——缺少明确的购买理由：只说了“很好用”，没有回答“为什么现在买”。",
+    "top_priorities": [
+      "CTA机制：缺少明确的购买理由",
+      "产品介绍：没有演示/实测画面",
+      "CTA机制：没有价格锚点，观众不知道“现在买到底省多少”。"
+    ],
+    "by_stage": {
+      "S3": 3,
+      "S2": 2,
+      "S1": 1,
+      "S4": 2
+    },
+    "by_category": {
+      "CTA机制": 3,
+      "产品介绍": 2,
+      "钩子": 1,
+      "引导话术": 2
+    },
+    "estimated_grade_uplift": "若 P0/P1 全部落实，占位估算 +8~22 分（阶段1粗估，非承诺）"
+  },
+  "disclaimers": [
+    "建议由规则库 + rubric 自动生成，改写示例中的产品/价格/赠品信息必须由客户确认后才可使用。",
+    "评分卡为 model_spec v1.0-provisional：总分只由钩子力(80%)与画面说服力(20%)驱动，其余维度只作诊断；建议中的“预计增益”为规则粗估，非因果承诺。",
+    "不得把“平台穿透率/付费占比”当作导流效果；不得承诺“绝对不脱妆/100%遮瑕”等违规表述。",
+    "低置信度输入（仅文本/仅画面、文案质量差）下，建议只覆盖已有模态，缺失侧需人工补看。"
+  ]
+}

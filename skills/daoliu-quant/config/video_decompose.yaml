@@ -1,0 +1,28 @@
+schema_version: "1.0.0"
+updated: "2026-11-06"
+notes:
+  - "decompose_video.py 的视频拆解参数。ffmpeg 路径按 candidates 顺序探测，可用 --ffmpeg 或环境变量 FFMPEG_PATH 覆盖；不联网、不内置视频。"
+  - "抽帧与场景检测参数均可配置；scene 阈值越大越不敏感（0.3 为常用起点）。"
+ffmpeg:
+  candidates:
+    - "C:\\Program Files\\Tecplot\\Tecplot 360 EX 2024 R1\\bin\\ffmpeg.exe"
+    - "ffmpeg"
+  env_var: "FFMPEG_PATH"
+frames:
+  fps: 1.0
+  width: 320
+  quality: 3
+  max_frames: 300
+scene:
+  threshold: 0.3
+  min_shot_s: 0.8
+  method: "ffmpeg select='gt(scene,TH)' + showinfo pts_time；无检测结果时回退到帧差切换点"
+output:
+  frames_subdir: "frames"
+  keyframes_subdir: "keyframes"
+  write_semantic_template: true
+  max_keyframes: 12
+stages:
+  source: "transcript（时间轴文案）；无文案时 stages=[] 并标注 no_transcript"
+  allow_reorder: true
+  min_stage_s: 0.5

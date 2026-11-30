@@ -1,0 +1,120 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://daoliu-quant.local/schemas/score_result.schema.json",
+  "title": "daoliu-quant 评分结果（model_spec v1 引擎）",
+  "description": "score.py 输出：8 维度分 → 总分（0.80×钩子力 + 0.20×画面说服力）→ S/A/B/C/D 分档 + coverage/confidence/metric_scope。",
+  "type": "object",
+  "required": ["schema_version", "model_id", "model_version", "calibration_status", "video_id", "category_id", "overall", "dimensions", "confidence", "flags", "metric_scope", "generated_at"],
+  "properties": {
+    "schema_version": {"type": "string", "const": "1.0.0"},
+    "model_id": {"type": "string"},
+    "model_version": {"type": "string"},
+    "calibration_status": {"type": "string", "enum": ["placeholder", "provisional", "calibrated"]},
+    "model_status": {
+      "type": "object",
+      "properties": {
+        "label": {"type": "string"},
+        "status": {"type": "string"},
+        "frozen": {"type": "boolean"}
+      }
+    },
+    "video_id": {"type": "string"},
+    "category_id": {"type": "string"},
+    "mode": {"type": "object"},
+    "overall": {
+      "type": "object",
+      "required": ["score", "grade", "grade_label", "coverage"],
+      "properties": {
+        "score": {"type": "number", "minimum": 0, "maximum": 100},
+        "raw_score": {"type": "number", "minimum": 0, "maximum": 100},
+        "grade": {"type": "string", "enum": ["S", "A", "B", "C", "D"]},
+        "grade_label": {"type": "string"},
+        "gold_equiv": {"type": "string"},
+        "percentile": {"type": ["number", "null"], "minimum": 0, "maximum": 100},
+        "coverage": {"type": "number", "minimum": 0, "maximum": 1},
+        "grade_cap_applied": {"type": ["string", "null"]},
+        "cap_reason": {"type": ["string", "null"]}
+      }
+    },
+    "dimensions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "weight", "in_total_score", "coverage", "contributions"],
+        "properties": {
+          "id": {"type": "string"},
+          "name": {"type": "string"},
+          "role": {"type": "string"},
+          "in_total_score": {"type": "boolean"},
+          "weight": {"type": "number", "minimum": 0, "maximum": 1},
+          "score": {"type": ["number", "null"], "minimum": 0, "maximum": 100},
+          "coverage": {"type": "number", "minimum": 0, "maximum": 1},
+          "missing_features": {"type": "array", "items": {"type": "string"}},
+          "imputed_features": {"type": "array", "items": {"type": "string"}},
+          "contributions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["model_feature_id", "available"],
+              "properties": {
+                "model_feature_id": {"type": "string"},
+                "source_feature": {"type": ["string", "null"]},
+                "value": {"type": ["string", "number", "boolean", "null"]},
+                "normalized": {"type": ["number", "null"], "minimum": 0, "maximum": 100},
+                "available": {"type": "boolean"},
+                "used_fallback": {"type": ["string", "null"]},
+                "missing_policy": {"type": "string"},
+                "sub_weight": {"type": "number"},
+                "evidence": {"type": ["string", "null"]}
+              }
+            }
+          }
+        }
+      }
+    },
+    "confidence": {
+      "type": "object",
+      "required": ["value", "label"],
+      "properties": {
+        "value": {"type": "number", "minimum": 0, "maximum": 1},
+        "label": {"type": "string", "enum": ["high", "medium", "low"]},
+        "factors": {"type": "object"}
+      }
+    },
+    "flags": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["code", "severity", "message"],
+        "properties": {
+          "code": {"type": "string"},
+          "severity": {"type": "string", "enum": ["info", "warning", "critical"]},
+          "message": {"type": "string"}
+        }
+      }
+    },
+    "category": {
+      "type": "object",
+      "properties": {
+        "requested": {"type": ["string", "null"]},
+        "resolved": {"type": ["string", "null"]},
+        "pack_version": {"type": ["string", "null"]},
+        "fallback": {"type": "boolean"}
+      }
+    },
+    "metric_scope": {
+      "type": "object",
+      "required": ["target", "target_batches"],
+      "properties": {
+        "target": {"type": "string"},
+        "target_batches": {"type": "string"},
+        "population": {"type": "string"},
+        "not_targets": {"type": "array", "items": {"type": "string"}},
+        "conditional_distribution_warning": {"type": "string"}
+      }
+    },
+    "diagnostics": {"type": "object"},
+    "generated_at": {"type": "string"}
+  }
+}

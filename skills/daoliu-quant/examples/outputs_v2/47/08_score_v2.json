@@ -1,0 +1,566 @@
+{
+  "schema_version": "2.0.0",
+  "scorecard_engine": "multi_factor_v2",
+  "model_id": "daoliu-quant",
+  "model_version": "2.0.0-frozen",
+  "calibration_status": "provisional",
+  "video_id": "47",
+  "category_id": "beauty_base",
+  "class": {
+    "id": "K2",
+    "label": "效果证明型",
+    "confidence": 0.6883,
+    "status": "low_confidence",
+    "mixed": 1,
+    "secondary": "K1",
+    "label_weights": {
+      "K2": 0.7,
+      "K1": 0.3
+    },
+    "intent_id": "A",
+    "intent_label": "强进房",
+    "intent_confidence": 0.85
+  },
+  "dei": {
+    "score": 51.62,
+    "tier": "B",
+    "tier_label": "B-合格",
+    "global_prior_dei": 53.03,
+    "class_effect": -1.41,
+    "coverage": 1.0,
+    "class_coverage": 1.0,
+    "measured_coverage": 1.0,
+    "coverage_valid_threshold": 0.75,
+    "weights": {
+      "D-A": 0.402488,
+      "D-B": 0.242203,
+      "D-C": 0.280492,
+      "D-D": 0.074818
+    },
+    "weights_global_prior": {
+      "D-A": 0.402463,
+      "D-B": 0.266981,
+      "D-C": 0.220935,
+      "D-D": 0.109621
+    },
+    "sensitivity": {
+      "base": 51.62,
+      "min": 50.01,
+      "max": 53.07,
+      "range": 3.06,
+      "max_delta": 1.61,
+      "perturbation": 0.2,
+      "grid": [
+        {
+          "perturbed_dim": "D-A",
+          "factor": 1.2,
+          "dei": 51.64
+        },
+        {
+          "perturbed_dim": "D-A",
+          "factor": 0.8,
+          "dei": 51.6
+        },
+        {
+          "perturbed_dim": "D-B",
+          "factor": 1.2,
+          "dei": 53.07
+        },
+        {
+          "perturbed_dim": "D-B",
+          "factor": 0.8,
+          "dei": 50.01
+        },
+        {
+          "perturbed_dim": "D-C",
+          "factor": 1.2,
+          "dei": 50.44
+        },
+        {
+          "perturbed_dim": "D-C",
+          "factor": 0.8,
+          "dei": 52.94
+        },
+        {
+          "perturbed_dim": "D-D",
+          "factor": 1.2,
+          "dei": 51.32
+        },
+        {
+          "perturbed_dim": "D-D",
+          "factor": 0.8,
+          "dei": 51.92
+        }
+      ]
+    },
+    "thresholds": {
+      "S": 67.04,
+      "A": 54.9,
+      "B": 46.02,
+      "C": 38.52
+    },
+    "geometric": 47.78,
+    "insufficient_class": null,
+    "insufficient_reason": null,
+    "diagnostic_score": null,
+    "prior_weight_range": null,
+    "fallback_to_v1": false,
+    "fallback_reason": null,
+    "class_weight_status": "calibratable"
+  },
+  "dimensions": [
+    {
+      "id": "D-A",
+      "name": "导流份额",
+      "prior_weight": 0.402463,
+      "score": 51.85,
+      "source": "blend",
+      "measured": 43.36,
+      "proxy": 71.67,
+      "indicators": [
+        {
+          "indicator": "I1",
+          "value": null,
+          "score": 35.294,
+          "weight": 0.832
+        },
+        {
+          "indicator": "I9",
+          "value": null,
+          "score": 83.333,
+          "weight": 0.168
+        }
+      ],
+      "factor_proxy": [
+        {
+          "factor": "F3_mechanism",
+          "score": 63.34,
+          "weight": 0.5
+        },
+        {
+          "factor": "F1_hook",
+          "score": 66.67,
+          "weight": 0.3
+        },
+        {
+          "factor": "F2_proof",
+          "score": 100.0,
+          "weight": 0.2
+        }
+      ],
+      "role": "主目标构念"
+    },
+    {
+      "id": "D-B",
+      "name": "引流效率",
+      "prior_weight": 0.266981,
+      "score": 83.13,
+      "source": "blend",
+      "measured": 80.56,
+      "proxy": 89.12,
+      "indicators": [
+        {
+          "indicator": "I2",
+          "value": null,
+          "score": 80.556,
+          "weight": 0.314
+        }
+      ],
+      "factor_proxy": [
+        {
+          "factor": "F2_proof",
+          "score": 100.0,
+          "weight": 0.45
+        },
+        {
+          "factor": "F4_visual",
+          "score": 82.5,
+          "weight": 0.3
+        },
+        {
+          "factor": "F5_structure",
+          "score": 77.5,
+          "weight": 0.25
+        }
+      ],
+      "role": "承接效率（与 D-A 构念相反，显式张力）"
+    },
+    {
+      "id": "D-C",
+      "name": "规模与承接",
+      "prior_weight": 0.220935,
+      "score": 29.41,
+      "source": "blend",
+      "measured": 8.33,
+      "proxy": 78.59,
+      "indicators": [
+        {
+          "indicator": "I4",
+          "value": null,
+          "score": 8.823,
+          "weight": 0.451
+        },
+        {
+          "indicator": "I6",
+          "value": null,
+          "score": 7.407,
+          "weight": 0.242
+        }
+      ],
+      "factor_proxy": [
+        {
+          "factor": "F3_mechanism",
+          "score": 63.34,
+          "weight": 0.4
+        },
+        {
+          "factor": "F2_proof",
+          "score": 100.0,
+          "weight": 0.3
+        },
+        {
+          "factor": "F5_structure",
+          "score": 77.5,
+          "weight": 0.3
+        }
+      ],
+      "role": "规模/停留/成交效率"
+    },
+    {
+      "id": "D-D",
+      "name": "内容流量能力",
+      "prior_weight": 0.109621,
+      "score": 31.62,
+      "source": "blend",
+      "measured": 13.29,
+      "proxy": 74.38,
+      "indicators": [
+        {
+          "indicator": "I7",
+          "value": 462.0,
+          "score": 13.293,
+          "weight": 1.0
+        }
+      ],
+      "factor_proxy": [
+        {
+          "factor": "F1_hook",
+          "score": 66.67,
+          "weight": 0.45
+        },
+        {
+          "factor": "F4_visual",
+          "score": 82.5,
+          "weight": 0.35
+        },
+        {
+          "factor": "F5_structure",
+          "score": 77.5,
+          "weight": 0.2
+        }
+      ],
+      "role": "控制/低权重（曝光能力，不作导流 Y）"
+    }
+  ],
+  "indicators": [
+    {
+      "id": "I1",
+      "name": "短视频引流占比",
+      "dimension": "D-A",
+      "source": "modeler_percentile_override",
+      "value": null,
+      "score": 35.294,
+      "available": true,
+      "weight_ahp": 0.832,
+      "coverage_n": 34
+    },
+    {
+      "id": "I9",
+      "name": "自然流量占比",
+      "dimension": "D-A",
+      "source": "modeler_percentile_override",
+      "value": null,
+      "score": 83.333,
+      "available": true,
+      "weight_ahp": 0.168,
+      "coverage_n": 12
+    },
+    {
+      "id": "I2",
+      "name": "平台穿透率",
+      "dimension": "D-B",
+      "source": "modeler_percentile_override",
+      "value": null,
+      "score": 80.556,
+      "available": true,
+      "weight_ahp": 0.314,
+      "coverage_n": 36
+    },
+    {
+      "id": "I3",
+      "name": "曝光进房效率",
+      "dimension": "D-B",
+      "source": "metrics.entry_rate",
+      "value": null,
+      "score": null,
+      "available": false,
+      "weight_ahp": 0.686,
+      "coverage_n": 31
+    },
+    {
+      "id": "I4",
+      "name": "引流观看人次(log)",
+      "dimension": "D-C",
+      "source": "modeler_percentile_override",
+      "value": null,
+      "score": 8.823,
+      "available": true,
+      "weight_ahp": 0.451,
+      "coverage_n": 34
+    },
+    {
+      "id": "I5",
+      "name": "承接质量",
+      "dimension": "D-C",
+      "source": "metrics.engagement_index",
+      "value": null,
+      "score": null,
+      "available": false,
+      "weight_ahp": 0.242,
+      "coverage_n": 24
+    },
+    {
+      "id": "I6",
+      "name": "成交效率",
+      "dimension": "D-C",
+      "source": "modeler_percentile_override",
+      "value": null,
+      "score": 7.407,
+      "available": true,
+      "weight_ahp": 0.242,
+      "coverage_n": 54
+    },
+    {
+      "id": "I8",
+      "name": "视频引导销量增量",
+      "dimension": "D-C",
+      "source": "metrics.sales_lift",
+      "value": null,
+      "score": null,
+      "available": false,
+      "weight_ahp": 0.065,
+      "coverage_n": 12
+    },
+    {
+      "id": "I7",
+      "name": "视频曝光量(log)",
+      "dimension": "D-D",
+      "source": "live_context.video_exposure",
+      "value": 462.0,
+      "score": 13.293,
+      "available": true,
+      "weight_ahp": 1.0,
+      "coverage_n": 48
+    }
+  ],
+  "content_factors": [
+    {
+      "id": "F1_hook",
+      "name": "钩子力",
+      "score": 66.67,
+      "contributions": [
+        {
+          "source_feature": "hook_strength",
+          "value": 2.0,
+          "weight": 0.6,
+          "normalized": 0.6667
+        }
+      ],
+      "available": true
+    },
+    {
+      "id": "F2_proof",
+      "name": "证明力",
+      "score": 100.0,
+      "contributions": [
+        {
+          "source_feature": "proof_strength",
+          "value": 3.0,
+          "weight": 0.5,
+          "normalized": 1.0
+        },
+        {
+          "source_feature": "has_demo_proof",
+          "value": 1.0,
+          "weight": 0.2,
+          "normalized": 1.0
+        },
+        {
+          "source_feature": "has_comparison",
+          "value": 1.0,
+          "weight": 0.15,
+          "normalized": 1.0
+        },
+        {
+          "source_feature": "has_specific_number",
+          "value": 1.0,
+          "weight": 0.15,
+          "normalized": 1.0
+        }
+      ],
+      "available": true
+    },
+    {
+      "id": "F3_mechanism",
+      "name": "机制力",
+      "score": 63.34,
+      "contributions": [
+        {
+          "source_feature": "mechanism_strength",
+          "value": 2.0,
+          "weight": 0.5,
+          "normalized": 0.6667
+        },
+        {
+          "source_feature": "has_gift_bundle",
+          "value": 1.0,
+          "weight": 0.2,
+          "normalized": 1.0
+        },
+        {
+          "source_feature": "has_price_anchor",
+          "value": 0.0,
+          "weight": 0.2,
+          "normalized": 0.0
+        },
+        {
+          "source_feature": "has_urgency",
+          "value": 1.0,
+          "weight": 0.1,
+          "normalized": 1.0
+        }
+      ],
+      "available": true
+    },
+    {
+      "id": "F4_visual",
+      "name": "画面力",
+      "score": 82.5,
+      "contributions": [
+        {
+          "source_feature": "visual_quality_score",
+          "value": 2.0,
+          "weight": 0.35,
+          "normalized": 0.5
+        },
+        {
+          "source_feature": "product_visibility",
+          "value": 3.0,
+          "weight": 0.3,
+          "normalized": 1.0
+        },
+        {
+          "source_feature": "face_presence",
+          "value": 2.0,
+          "weight": 0.2,
+          "normalized": 1.0
+        },
+        {
+          "source_feature": "subtitle_presence",
+          "value": 1.0,
+          "weight": 0.15,
+          "normalized": 1.0
+        }
+      ],
+      "available": true
+    },
+    {
+      "id": "F5_structure",
+      "name": "结构力",
+      "score": 77.5,
+      "contributions": [
+        {
+          "source_feature": "stage_completeness",
+          "value": 4.0,
+          "weight": 0.45,
+          "normalized": 1.0
+        },
+        {
+          "source_feature": "v_text_consistency",
+          "value": 2.0,
+          "weight": 0.3,
+          "normalized": 0.6667
+        },
+        {
+          "source_feature": "info_focus",
+          "value": 1.0,
+          "weight": 0.25,
+          "normalized": 0.5
+        }
+      ],
+      "available": true
+    }
+  ],
+  "confidence": {
+    "value": 0.98,
+    "label": "high",
+    "factors": {
+      "coverage": 1.0,
+      "proxy_only": false,
+      "measured_dimensions": 4,
+      "available_dimensions": 4
+    }
+  },
+  "flags": [
+    {
+      "code": "MISSING_INDICATORS",
+      "severity": "info",
+      "message": "缺失/未提供的指标：['I3', 'I5', 'I8']（对应维度用内容代理）"
+    },
+    {
+      "code": "CALIBRATION_FROZEN",
+      "severity": "info",
+      "message": "v2 权重为 model_spec_v2 冻结版（2.0.0-frozen）：measurement model 可用；content→DEI 仍为弱证据（见 content_structural_model），对外按冻结口径披露。"
+    }
+  ],
+  "metric_scope": {
+    "target": "DEI（4 维加权综合：份额/效率/规模承接/流量能力）",
+    "target_batches": "指标覆盖：I1 n=17、I2 n=36、I4 n=17、I5/I6 n=24、I7 n=54、I9 n=12",
+    "not_targets": [
+      "DEI 不是成交额/ROI 预测",
+      "I7 曝光量不作导流 Y",
+      "I2 穿透率与 I1 份额构念相反不得直接相加"
+    ],
+    "population": "底妆类抖音直播导流短视频；E 批同口径为主要校准集",
+    "conditional_distribution_warning": "L1 中 D/B 5 条为「视频为最大来源」子集，属条件分布；跨批外推未通过（Round1 已验证）。"
+  },
+  "diagnostics": {
+    "factors_available": true,
+    "proxy_only": false,
+    "class_weight_method": "softmax(log(prior)+delta)",
+    "factor_weights": {
+      "F1_hook": 0.2819,
+      "F2_proof": 0.2523,
+      "F3_mechanism": 0.1607,
+      "F4_visual": 0.1628,
+      "F5_structure": 0.1422
+    },
+    "label_weights": {
+      "K2": 0.7,
+      "K1": 0.3
+    },
+    "class_status": "low_confidence",
+    "dimension_delta": {
+      "D-A": 0.0,
+      "D-B": 0.0,
+      "D-C": 0.0,
+      "D-D": 0.0
+    },
+    "indicator_weights_method": {
+      "objective": "熵权-CRITIC 组合赋权（modeler 计算）",
+      "subjective": "AHP 先验",
+      "combine": "final = modeler 提供的组合权重（见 model_spec_v2.indicator_weight_method）"
+    }
+  },
+  "generated_at": "2026-11-06T14:03:24+08:00"
+}

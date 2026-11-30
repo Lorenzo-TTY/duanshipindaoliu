@@ -1,0 +1,968 @@
+{
+  "schema_version": "2.0.0",
+  "scorecard_engine": "model_spec_v1",
+  "model_id": "daoliu-quant",
+  "model_version": "1.0-frozen",
+  "status": "v1.0-frozen",
+  "status_note": "model_spec v1.0-frozen（2026-11-06 冻结点版本，Lead 审定）：模型结构与权重已冻结；calibration.status=provisional 表示验证证据有限（n=17、跨批未通过、中/低档不可分），对外不承诺点预测精度。",
+  "updated": "2026-11-06",
+  "target": {
+    "id": "Y_pen",
+    "name": "Y = 短视频引流占比（平台'视频XX%'胶囊 / E批核验sheet'短视频引流占比'）",
+    "definition": "该条短视频所关联直播间中，来自短视频引流的观看占比（平台“视频XX%”胶囊）",
+    "unit": "0-1 比例（批次内相对水平）",
+    "target_batches": "L1 高置信 n=17：E批43-54(12) + D批31,32,33,34 + B批15",
+    "not_targets": [
+      "平台穿透率（直播观看人次/直播曝光量）= 直播间承接效率，与Y在E批内 ρ≈-0.76~-0.87（构念相反）",
+      "付费/feed占比胶囊（D35-42）= 流量来源结构，非短视频内容效果",
+      "RPM（考古加分钟带货产出）= 直播场次效率，依赖直播时长/账号体量",
+      "曝光量/观看人次 = 流量能力与场次规模，不作Y"
+    ],
+    "population": "底妆类（粉底液为主，少量气垫/遮瑕/腮红）抖音直播导流短视频；L1 集中在 E/D/B 三批",
+    "conditional_distribution_warning": "L1 中 D/B 的 5 条是'视频为最大来源'的子集（49%-56%/33.8%），属条件分布，存在选择偏差；外推到低占比区间未经验证"
+  },
+  "score_scale": {
+    "min": 0,
+    "max": 100,
+    "round": 1,
+    "higher_is_better": true
+  },
+  "weights": {
+    "sum": 1.0,
+    "main": {
+      "hook": 0.8,
+      "pain": 0.0,
+      "proof": 0.0,
+      "mech": 0.0,
+      "cta": 0.0,
+      "struct": 0.0,
+      "visual": 0.2
+    },
+    "prior7_theory": {
+      "hook": 0.18,
+      "pain": 0.12,
+      "proof": 0.22,
+      "mech": 0.17,
+      "cta": 0.17,
+      "struct": 0.07,
+      "visual": 0.07
+    },
+    "calibrated_L1": {
+      "hook": 0.28,
+      "pain": 0.02,
+      "proof": 0.32,
+      "mech": 0.1272,
+      "cta": 0.07,
+      "struct": 0.0128,
+      "visual": 0.17
+    },
+    "calibrated_L1plusAC": {
+      "hook": 0.28,
+      "pain": 0.0481,
+      "proof": 0.12,
+      "mech": 0.1119,
+      "cta": 0.27,
+      "struct": 0.0,
+      "visual": 0.17
+    },
+    "rule": "维度权重=证据分级（A_strong:B_moderate=4:1）归一化；未通过证据门槛的维度权重=0（仅诊断）。"
+  },
+  "missing_data_policy": {
+    "modes": {
+      "full": {
+        "desc": "文本语义 + 画面语义 + 自动画面指标全可用",
+        "use": [
+          "main"
+        ],
+        "min_dims": 7
+      },
+      "text_visual_auto": {
+        "desc": "无画面语义编码，用自动画面代理",
+        "use": [
+          "main"
+        ],
+        "min_dims": 5
+      },
+      "text_only": {
+        "desc": "仅文本编码",
+        "use": [
+          "main"
+        ],
+        "min_dims": 4
+      }
+    },
+    "rules": [
+      "feature missing='neutral' → 按 50 分中性值计入（文本缺失样本19/21适用），并在输出标注 imputed=True。",
+      "feature missing='fallback' → 用 fallback 列替代（如无画面语义编码，用自动画面指标代理）。",
+      "feature missing='drop' → 该特征不参与维度均分（维度内权重重新归一化）。",
+      "维度可用特征<2 → 该维度置缺失；总分在可用维度上重新归一化，coverage=可用权重和。",
+      "coverage<0.8（主模型缺画面维度以外的维度）→ 输出置信度降级为 low。",
+      "文本与画面全部缺失 → 拒绝评分。"
+    ]
+  },
+  "dimensions": [
+    {
+      "id": "hook",
+      "name": "钩子力",
+      "role": "main",
+      "in_total_score": true,
+      "weight": 0.8,
+      "prior_weight_theory": 0.18,
+      "evidence_grade": "A_strong",
+      "evidence_summary": "4/4 可评估口径方向为正：L1 ρ=+0.52(p=.039)、E ρ=+0.70(p=.012)、E控制付费占比偏ρ=+0.43(ns)、IORE同账号内ρ=+0.78(p=.048)、批次内中心化ρ=+0.54(p=.029)；但钩子力与付费占比正相关(ρ=+0.63)，部分效应可能由投放/场次规模驱动",
+      "formula": "D_hook = 100 * Σ_j v_j * F_j  (v_j 见 features[].sub_weight, F_j = 标准化到0-100的原始特征分)",
+      "features": [
+        {
+          "model_feature_id": "t_hook_strength",
+          "label": "钩子强度",
+          "source_feature": "hook_strength",
+          "sub_weight": 0.45,
+          "field_type": "ordinal",
+          "scale": {
+            "min": 0,
+            "max": 3
+          },
+          "direction": "positive",
+          "missing_policy": "neutral",
+          "fallback": null
+        },
+        {
+          "model_feature_id": "t_hook_type",
+          "label": "钩子类型先验值",
+          "source_feature": "hook_type",
+          "sub_weight": 0.3,
+          "field_type": "prior",
+          "scale": {
+            "min": 0,
+            "max": 1
+          },
+          "direction": "positive",
+          "missing_policy": "neutral",
+          "fallback": null,
+          "categorical": "hook_type"
+        },
+        {
+          "model_feature_id": "v_first3s_visual",
+          "label": "前3秒画面类型先验值",
+          "source_feature": "first3s_visual",
+          "sub_weight": 0.25,
+          "field_type": "prior",
+          "scale": {
+            "min": 0,
+            "max": 1
+          },
+          "direction": "positive",
+          "missing_policy": "fallback",
+          "fallback": "av_visual_dynamics_0_3",
+          "categorical": "first3s_visual",
+          "fallback_source_feature": "av_visual_dynamics_0_3"
+        }
+      ]
+    },
+    {
+      "id": "pain",
+      "name": "痛点人群匹配",
+      "role": "main",
+      "in_total_score": false,
+      "weight": 0.0,
+      "prior_weight_theory": 0.12,
+      "evidence_grade": "D_contradictory",
+      "evidence_summary": "方向与理论相反且不稳定：L1 ρ=-0.19、E ρ=-0.45(p=.13)、偏向负；不进总分，仅诊断",
+      "formula": "D_pain = 100 * Σ_j v_j * F_j  (v_j 见 features[].sub_weight, F_j = 标准化到0-100的原始特征分)",
+      "features": [
+        {
+          "model_feature_id": "t_pain_point",
+          "label": "痛点具象度",
+          "source_feature": "pain_point",
+          "sub_weight": 0.4,
+          "field_type": "ordinal",
+          "scale": {
+            "min": 0,
+            "max": 2
+          },
+          "direction": "positive",
+          "missing_policy": "neutral",
+          "fallback": null
+        },
+        {
+          "model_feature_id": "t_audience_callout",
+          "label": "人群点名",
+          "source_feature": "audience_callout",
+          "sub_weight": 0.3,
+          "field_type": "binary",
+          "scale": {
+            "min": 0,
+            "max": 1
+          },
+          "direction": "positive",
+          "missing_policy": "neutral",
+          "fallback": null
+        },
+        {
+          "model_feature_id": "t_shade_or_fit",
+          "label": "肤色/色号匹配",
+          "source_feature": "shade_or_fit",
+          "sub_weight": 0.3,
+          "field_type": "binary",
+          "scale": {
+            "min": 0,
+            "max": 1
+          },
+          "direction": "positive",
+          "missing_policy": "neutral",
+          "fallback": null
+        }
+      ]
+    },
+    {
+      "id": "proof",
+      "name": "价值证明力",
+      "role": "main",
+      "in_total_score": false,
+      "weight": 0.0,
+      "prior_weight_theory": 0.22,
+      "evidence_grade": "D_contradictory",
+      "evidence_summary": "L1 ρ≈0、E ρ=-0.33、IORE ρ≈0；高分组证明力并不更高（E高均值1.75 vs 中2.50）→ 与理论相反，不进总分",
+      "formula": "D_proof = 100 * Σ_j v_j * F_j  (v_j 见 features[].sub_weight, F_j = 标准化到0-100的原始特征分)",
+      "features": [
+        {
+          "model_feature_id": "t_proof_strength",
+          "label": "证明力综合",
+          "source_feature": "proof_strength",
+          "sub_weight": 0.45,
+          "field_type": "ordinal",
+          "scale": {
+            "min": 0,
+            "max": 3
+          },
+          "direction": "positive",
+          "missing_policy": "neutral",
+          "fallback": null
+        },
+        {
+          "model_feature_id": "t_has_demo_proof",
+          "label": "有演示型证据",
+          "source_feature": "has_demo_proof",
+          "sub_weight": 0.25,
+          "field_type": "binary",
+          "scale": {
+            "min": 0,
+            "max": 1
+          },
+          "direction": "positive",
+          "missing_policy": "neutral",
+          "fallback": null
+        },
+        {
+          "model_feature_id": "v_demo_presence",
+          "label": "画面演示存在",
+          "source_feature": "demo_presence",
+          "sub_weight": 0.3,
+          "field_type": "binary",
+          "scale": {
+            "min": 0,
+            "max": 1
+          },
+          "direction": "positive",
+          "missing_policy": "fallback",
+          "fallback": "av_demo_proxy",
+          "fallback_source_feature": "av_demo_proxy"
+        }
+      ]
+    },
+    {
+      "id": "mech",
+      "name": "转化机制力",
+      "role": "main",
+      "in_total_score": false,
+      "weight": 0.0,
+      "prior_weight_theory": 0.17,
+      "evidence_grade": "D_contradictory",
+      "evidence_summary": "E ρ=+0.24(ns) 但 IORE 内 ρ=-0.39；证据方向不一致，不进总分，仅诊断",
+      "formula": "D_mech = 100 * Σ_j v_j * F_j  (v_j 见 features[].sub_weight, F_j = 标准化到0-100的原始特征分)",
+      "features": [
+        {
+          "model_feature_id": "t_mechanism_strength",
+          "label": "转化机制强度",
+          "source_feature": "mechanism_strength",
+          "sub_weight": 0.45,
+          "field_type": "ordinal",
+          "scale": {
+            "min": 0,
+            "max": 3
+          },
+          "direction": "positive",
+          "missing_policy": "neutral",
+          "fallback": null
+        },
+        {
+          "model_feature_id": "t_has_gift_bundle",
+          "label": "赠品/套装",
+          "source_feature": "has_gift_bundle",
+          "sub_weight": 0.25,
+          "field_type": "binary",
+          "scale": {
+            "min": 0,
+            "max": 1
+          },
+          "direction": "positive",
+          "missing_policy": "neutral",
+          "fallback": null
+        },
+        {
+          "model_feature_id": "t_has_price_anchor",
+          "label": "价格锚点",
+          "source_feature": "has_price_anchor",
+          "sub_weight": 0.3,
+          "field_type": "binary",
+          "scale": {
+            "min": 0,
+            "max": 1
+          },
+          "direction": "positive",
+          "missing_policy": "neutral",
+          "fallback": null
+        }
+      ]
+    },
+    {
+      "id": "cta",
+      "name": "进房引导力",
+      "role": "main",
+      "in_total_score": false,
+      "weight": 0.0,
+      "prior_weight_theory": 0.17,
+      "evidence_grade": "D_contradictory",
+      "evidence_summary": "方向为负且不一致：L1 ρ=-0.18、E ρ=-0.19、批次内中心化ρ=-0.34、IORE ρ=-0.25；报告只作'本样本观察/待验证'，产品规则绝不写'CTA越弱越好'",
+      "formula": "D_cta = 100 * Σ_j v_j * F_j  (v_j 见 features[].sub_weight, F_j = 标准化到0-100的原始特征分)",
+      "features": [
+        {
+          "model_feature_id": "t_cta_strength",
+          "label": "进房指令强度",
+          "source_feature": "cta_strength",
+          "sub_weight": 0.45,
+          "field_type": "ordinal",
+          "scale": {
+            "min": 0,
+            "max": 3
+          },
+          "direction": "positive",
+          "missing_policy": "neutral",
+          "fallback": null
+        },
+        {
+          "model_feature_id": "t_cta_live_instruction",
+          "label": "明确进直播间指令",
+          "source_feature": "cta_live_instruction",
+          "sub_weight": 0.3,
+          "field_type": "binary",
+          "scale": {
+            "min": 0,
+            "max": 1
+          },
+          "direction": "positive",
+          "missing_policy": "neutral",
+          "fallback": null
+        },
+        {
+          "model_feature_id": "v_visual_cta_strength",
+          "label": "视觉CTA强度",
+          "source_feature": "visual_cta_strength",
+          "sub_weight": 0.25,
+          "field_type": "ordinal",
+          "scale": {
+            "min": 0,
+            "max": 3
+          },
+          "direction": "positive",
+          "missing_policy": "fallback",
+          "fallback": "v_live_guide_visual",
+          "fallback_source_feature": "live_guide_visual"
+        }
+      ]
+    },
+    {
+      "id": "struct",
+      "name": "结构效率",
+      "role": "main",
+      "in_total_score": false,
+      "weight": 0.0,
+      "prior_weight_theory": 0.07,
+      "evidence_grade": "D_contradictory",
+      "evidence_summary": "L1 ρ=-0.43(p=.087)、E ρ=-0.51(p=.098)、IORE ρ=-0.88(p=.017)→ 方向为负且显著，高度疑似编码/场次混杂（同账号内结构越'完整'的素材导流反而低），不进总分",
+      "formula": "D_struct = 100 * Σ_j v_j * F_j  (v_j 见 features[].sub_weight, F_j = 标准化到0-100的原始特征分)",
+      "features": [
+        {
+          "model_feature_id": "t_stage_completeness",
+          "label": "阶段完整度",
+          "source_feature": "stage_completeness",
+          "sub_weight": 0.4,
+          "field_type": "ordinal",
+          "scale": {
+            "min": 0,
+            "max": 4
+          },
+          "direction": "positive",
+          "missing_policy": "neutral",
+          "fallback": null
+        },
+        {
+          "model_feature_id": "t_info_focus",
+          "label": "卖点聚焦度",
+          "source_feature": "info_focus",
+          "sub_weight": 0.35,
+          "field_type": "ordinal",
+          "scale": {
+            "min": 0,
+            "max": 2
+          },
+          "direction": "positive",
+          "missing_policy": "neutral",
+          "fallback": null
+        },
+        {
+          "model_feature_id": "v_visual_pace",
+          "label": "画面节奏",
+          "source_feature": "visual_pace",
+          "sub_weight": 0.25,
+          "field_type": "ordinal",
+          "scale": {
+            "min": 1,
+            "max": 3
+          },
+          "direction": "positive",
+          "missing_policy": "fallback",
+          "fallback": "av_pace_proxy",
+          "fallback_source_feature": "av_pace_proxy"
+        }
+      ]
+    },
+    {
+      "id": "visual",
+      "name": "画面说服力",
+      "role": "main",
+      "in_total_score": true,
+      "weight": 0.2,
+      "prior_weight_theory": 0.07,
+      "evidence_grade": "B_moderate",
+      "evidence_summary": "方向全部为正、无一显著：L1 ρ=+0.29、E ρ=+0.39、E偏ρ=+0.50(p=.107)、IORE ρ=+0.56(ns)；作为次权重(20%)纳入，不单独支撑结论",
+      "formula": "D_visual = 100 * Σ_j v_j * F_j  (v_j 见 features[].sub_weight, F_j = 标准化到0-100的原始特征分)",
+      "features": [
+        {
+          "model_feature_id": "v_product_visibility",
+          "label": "产品可见度",
+          "source_feature": "product_visibility",
+          "sub_weight": 0.35,
+          "field_type": "ordinal",
+          "scale": {
+            "min": 0,
+            "max": 3
+          },
+          "direction": "positive",
+          "missing_policy": "drop",
+          "fallback": null
+        },
+        {
+          "model_feature_id": "v_face_frame_ratio",
+          "label": "出镜比例",
+          "source_feature": "face_frame_ratio",
+          "sub_weight": 0.25,
+          "field_type": "continuous",
+          "scale": {
+            "min": 0,
+            "max": 1
+          },
+          "direction": "positive",
+          "missing_policy": "drop",
+          "fallback": null
+        },
+        {
+          "model_feature_id": "v_visual_quality_score",
+          "label": "画面质感",
+          "source_feature": "visual_quality_score",
+          "sub_weight": 0.4,
+          "field_type": "ordinal",
+          "scale": {
+            "min": 1,
+            "max": 3
+          },
+          "direction": "positive",
+          "missing_policy": "drop",
+          "fallback": null
+        }
+      ]
+    },
+    {
+      "id": "coupling",
+      "name": "图文一致性（耦合，仅增量检验）",
+      "role": "coupling",
+      "in_total_score": false,
+      "weight": 0.0,
+      "prior_weight_theory": 0.0,
+      "evidence_grade": "increment_test_only",
+      "evidence_summary": "L1 ρ=+0.24、E ρ=-0.05、IORE ρ=+0.40、A弱标签ρ=+0.52；方向不一致 → 仅做增量检验，不进总分",
+      "formula": "D_coupling = 100 * Σ_j v_j * F_j  (v_j 见 features[].sub_weight, F_j = 标准化到0-100的原始特征分)",
+      "features": [
+        {
+          "model_feature_id": "v_text_consistency",
+          "label": "图文一致性",
+          "source_feature": "v_text_consistency",
+          "sub_weight": 0.6,
+          "field_type": "ordinal",
+          "scale": {
+            "min": 0,
+            "max": 3
+          },
+          "direction": "positive",
+          "missing_policy": "drop",
+          "fallback": null
+        },
+        {
+          "model_feature_id": "v_proof_moment_visual",
+          "label": "证明时刻画面",
+          "source_feature": "proof_moment_visual",
+          "sub_weight": 0.4,
+          "field_type": "binary",
+          "scale": {
+            "min": 0,
+            "max": 1
+          },
+          "direction": "positive",
+          "missing_policy": "drop",
+          "fallback": null
+        }
+      ]
+    }
+  ],
+  "categorical_encodings": {
+    "hook_type": {
+      "痛点直击": 0.9,
+      "悬念反转": 0.85,
+      "优惠稀缺前置": 0.8,
+      "效果展示": 0.75,
+      "真人体验背书": 0.7,
+      "剧情场景": 0.5,
+      "其他弱关联": 0.25,
+      "无文案": 0.0
+    },
+    "product_intro_type": {
+      "效果实测对比": 1.0,
+      "教程演示": 0.95,
+      "功能机制": 0.8,
+      "颜色场景": 0.65,
+      "使用经历背书": 0.6,
+      "多产品介绍": 0.45,
+      "福利主导证据不足": 0.2,
+      "无产品介绍": 0.0
+    },
+    "first3s_visual": {
+      "效果对比": 1.0,
+      "上妆演示": 0.9,
+      "产品特写": 0.8,
+      "真人口播": 0.7,
+      "使用场景": 0.6,
+      "剧情场景": 0.55,
+      "纯文字/标题卡": 0.3,
+      "其他": 0.2
+    },
+    "demo_type": {
+      "试色对比": 1.0,
+      "持妆/防水测试": 1.0,
+      "上妆过程": 0.85,
+      "教程步骤": 0.8,
+      "质地展示": 0.6,
+      "无演示": 0.0
+    },
+    "scene": {
+      "棚拍/纯色背景": 0.8,
+      "直播间现场": 0.8,
+      "居家": 0.7,
+      "使用场景": 0.7,
+      "车内": 0.5,
+      "户外/街拍": 0.5,
+      "剧情场景": 0.6,
+      "其他": 0.4
+    }
+  },
+  "thresholds": {
+    "t_SA": 80.3,
+    "t_AB": 73.2,
+    "t_BC": 67.4,
+    "t_CD": 64.7,
+    "calibration": "以 E 批 12 条人工三档一次性校准：t_AB=(min(高)+max(中))/2, t_BC=(min(中)+max(低))/2, t_SA=mean(高), t_CD=mean(低)；非遍历搜索",
+    "note": "A/B 边界（73.2）与 D 边界（64.7）较可靠；B/C 边界（67.4）因中/低组本就难分而可靠性低。C 档区间仅 2.7 分宽（64.7–67.4），当前 54 条参考样本无一条落入 C 档；产品端应把 C 视为 B→D 的过渡带，不建议单独作为结论档位。"
+  },
+  "tiers": [
+    {
+      "code": "S",
+      "label": "S-标杆",
+      "min_score": 80.3,
+      "max_score": 100,
+      "gold_equiv": "E批高组",
+      "meaning": "钩子与画面双强，属于本数据集最高一档",
+      "product_action": "可直接复用创意结构；作为品类内 benchmark",
+      "evidence": "E批12条中 2/12 落入S，均为E高组"
+    },
+    {
+      "code": "A",
+      "label": "A-优秀",
+      "min_score": 73.2,
+      "max_score": 80.3,
+      "gold_equiv": "E批高组",
+      "meaning": "钩子/画面至少一项突出",
+      "product_action": "保留钩子创意，补强画面证据与产品可见度",
+      "evidence": "E批4条高组中3条落在S/A"
+    },
+    {
+      "code": "B",
+      "label": "B-合格",
+      "min_score": 67.4,
+      "max_score": 73.2,
+      "gold_equiv": "E批中组",
+      "meaning": "与E批中组水平相当",
+      "product_action": "优先重做前3秒钩子与首帧画面（权重最大的两项）",
+      "evidence": "E批中组均值≈69.9分"
+    },
+    {
+      "code": "C",
+      "label": "C-偏弱",
+      "min_score": 64.7,
+      "max_score": 67.4,
+      "gold_equiv": "E批低组",
+      "meaning": "低于E批中组、接近低组",
+      "product_action": "重写开场钩子类型+替换首帧为产品特写/效果对比",
+      "evidence": "E批低组均值≈64.7分；C档区分力弱"
+    },
+    {
+      "code": "D",
+      "label": "D-待优化",
+      "min_score": 0,
+      "max_score": 64.7,
+      "gold_equiv": "E批低组",
+      "meaning": "明显低于E批低组均值",
+      "product_action": "整体重构：钩子+画面+阶段结构逐一重做；建议不要投放",
+      "evidence": "E批低组中2条落入D档；D档与C档区分弱"
+    }
+  ],
+  "tier_label_map": {
+    "S": "S-标杆",
+    "A": "A-优秀",
+    "B": "B-合格",
+    "C": "C-偏弱",
+    "D": "待优化"
+  },
+  "tier_to_gold": {
+    "S": "高",
+    "A": "高",
+    "B": "中",
+    "C": "低",
+    "D": "低"
+  },
+  "confidence_rule": {
+    "type": "coverage_based",
+    "high_min": 0.99,
+    "medium_min": 0.8,
+    "note": "spec / HANDOFF §2：coverage≥0.99 high，≥0.8 medium，否则 low；降级模态额外标注 flag，不改变分档。"
+  },
+  "min_features_per_dimension": 2,
+  "metric_scope": {
+    "target": "Y = 短视频引流占比（平台'视频XX%'胶囊 / E批核验sheet'短视频引流占比'）",
+    "target_unit": "0-1 比例（批次内相对水平）",
+    "target_batches": "L1 高置信 n=17：E批43-54(12) + D批31,32,33,34 + B批15",
+    "not_targets": [
+      "平台穿透率（直播观看人次/直播曝光量）= 直播间承接效率，与Y在E批内 ρ≈-0.76~-0.87（构念相反）",
+      "付费/feed占比胶囊（D35-42）= 流量来源结构，非短视频内容效果",
+      "RPM（考古加分钟带货产出）= 直播场次效率，依赖直播时长/账号体量",
+      "曝光量/观看人次 = 流量能力与场次规模，不作Y"
+    ],
+    "population": "底妆类（粉底液为主，少量气垫/遮瑕/腮红）抖音直播导流短视频；L1 集中在 E/D/B 三批",
+    "conditional_distribution_warning": "L1 中 D/B 的 5 条是'视频为最大来源'的子集（49%-56%/33.8%），属条件分布，存在选择偏差；外推到低占比区间未经验证"
+  },
+  "caveats": [
+    "n=17 属极小样本（且仅 9 个近重复素材簇，E 批仅 5 簇）：模型定位为可解释排序器/诊断工具，不提供高精度点预测；任何 ρ 的 95% bootstrap CI 都很宽。",
+    "D/E 批可能按'视频占比高'挑选样本（选择偏差）；D 批 4 条视频占比集中在 49%-56%，属条件分布，不是总体均值。",
+    "付费占比是未观测混杂：E 批内 付费占比×Y 的 ρ≈+0.76（r≈+0.77）；钩子力与付费占比 ρ=+0.63、与直播时长 ρ=-0.60、与平台穿透率 ρ=-0.74 → 钩子力的关联可能部分由'投放/大场'驱动，控制付费占比后偏ρ=+0.43（p=.17，不再显著）。模型不能声称因果。",
+    "同素材/同账号内 Y 差异极大：如 46/50/52 同一账号同一话术模板，Y 为 50.5%/34.0%/18.9%；43/44 同创意 Y 42.3%/45.9%。说明导流占比的很大一部分由场次、投放、账号基本盘决定，不由内容特征决定；内容模型只能解释'创意组间'差异。",
+    "单一品类（底妆）+ 单一平台（抖音）+ 2025 双11 前后时点，跨品类/跨季节外推未经检验。",
+    "少量编码主观性：文本/画面特征来自人工 rubric 编码，存在编码者漂移；未做双人 κ 信度检验。",
+    "目标变量本身口径混用已修复但仍有残余风险：A/C 弱标签未核实；B 批除 15 号外不可用；D 32 号用截图值覆盖 xlsx。",
+    "价格与 Y 负相关（ρ≈-0.55）且不可作为内容特征：低价品/大场可能同时驱动高视频占比，模型未控制价格。",
+    "分档阈值由 E 批 12 条人工三档一次性校准；中/低两档之间模型区分力弱（pairwise 仅约 0.5-0.6），C 与待优化档位可靠性低。",
+    "跨批次外推未通过：D 批 4 条外部方向 ρ=0，B15 被打高（钩子 89 分却只有 33.8% 视频占比）→ 模型仅适用于与 E 批同口径/同场次类型的样本。",
+    "A 批弱标签一致性 ρ≈+0.34~0.46（p>0.1）、C 批 ρ≈-0.8（n=5）方向相反 → 无证据支持 A/C 口径即'视频引流占比'，A/C 不并入主目标。"
+  ],
+  "invalid_conditions": [
+    "输入视频非底妆/美妆类（品类不匹配）→ 拒绝评分或仅给低置信参考。",
+    "缺失文本编码且缺失画面编码 → 无法评分（最多输出'数据不足'）。",
+    "直播间付费占比 >40%（E批实测上限33.7%，>40% 属外推区间）或明显以千川投放为主 → 分数高估内容贡献，需在报告中声明；30%-40% 之间给出警示。",
+    "视频引流占比预期低于 8%（本模型训练区间下界约 13.7%）→ 外推未经检验，只可作相对参考。",
+    "直播场次为超头部大场（曝光>500万）→ 视频占比受场次规模稀释，跨场比较需谨慎。"
+  ],
+  "calibration": {
+    "status": "provisional",
+    "reference_set": "L1 高置信 n=17：E批43-54(12) + D批31,32,33,34 + B批15",
+    "validation": {
+      "primary_target": {
+        "target": "Y = 短视频引流占比（平台'视频XX%'胶囊 / E批核验sheet'短视频引流占比'）",
+        "target_unit": "0-1 比例（批次内相对水平）",
+        "target_batches": "L1 高置信 n=17：E批43-54(12) + D批31,32,33,34 + B批15",
+        "not_targets": [
+          "平台穿透率（直播观看人次/直播曝光量）= 直播间承接效率，与Y在E批内 ρ≈-0.76~-0.87（构念相反）",
+          "付费/feed占比胶囊（D35-42）= 流量来源结构，非短视频内容效果",
+          "RPM（考古加分钟带货产出）= 直播场次效率，依赖直播时长/账号体量",
+          "曝光量/观看人次 = 流量能力与场次规模，不作Y"
+        ],
+        "population": "底妆类（粉底液为主，少量气垫/遮瑕/腮红）抖音直播导流短视频；L1 集中在 E/D/B 三批",
+        "conditional_distribution_warning": "L1 中 D/B 的 5 条是'视频为最大来源'的子集（49%-56%/33.8%），属条件分布，存在选择偏差；外推到低占比区间未经验证"
+      },
+      "L1": {
+        "n": 17,
+        "rho": 0.5361967226443783,
+        "p_perm": 0.02999000333222259,
+        "boot_ci95": [
+          -0.17663827825760528,
+          0.8603447288430631
+        ],
+        "cluster_jackknife_rho_range": [
+          0.3237930046839067,
+          0.6726307721610438
+        ],
+        "partial_price_rho": 0.28926595939037575,
+        "partial_price_p": 0.24687656171914044,
+        "n16_excl_B15_rho": 0.5802657250288366
+      },
+      "E_batch": {
+        "n": 12,
+        "rho": 0.6631619770022662,
+        "p_perm": 0.01866044651782739,
+        "cluster_boot_ci95": [
+          -0.2635653877026107,
+          0.9692698480156996
+        ],
+        "partial_paid_rho": 0.40896837675466985,
+        "partial_paid_p": 0.18640679660169915
+      },
+      "external": {
+        "D4_n": 4,
+        "D4_rho": 0.0,
+        "D4B15_rho": -0.3,
+        "verdict": "未通过：D批4条方向 ρ=0，B15 被打到第89百分位但实际仅33.8%"
+      },
+      "weak_labels": {
+        "A12_rho": 0.2727272727272727,
+        "A12_p": 0.39086971009663446,
+        "C5_rho": -0.8,
+        "C5_p": 0.13062312562479172,
+        "verdict": "方向不稳定（A弱正/C负），不支持A/C口径=视频占比；不并入主目标"
+      },
+      "gold_tier": {
+        "exact": 0.5833333333333334,
+        "adjacent": 0.8333333333333334,
+        "loo_threshold_exact": 0.5,
+        "pairwise": {
+          "acc_high>mid": 0.9375,
+          "acc_high>low": 0.875,
+          "acc_mid>low": 0.5625,
+          "acc_overall": 0.7916666666666666,
+          "n_ties": 1,
+          "n_pairs": 48
+        }
+      },
+      "model_comparison": [
+        {
+          "model": "final",
+          "L1_rho": 0.5361967226443783,
+          "L1_p": 0.030984507746126936,
+          "E_rho": 0.6631619770022662,
+          "E_p": 0.015992003998001,
+          "IORE_rho": 0.7928249671720918,
+          "IORE_p": 0.041979010494752625,
+          "ext_rho": -0.3,
+          "A_rho": 0.2727272727272727,
+          "A_p": 0.39080459770114945,
+          "C_rho": -0.8,
+          "E_pairwise": 0.7916666666666666
+        },
+        {
+          "model": "prior7",
+          "L1_rho": -0.10784313725490197,
+          "L1_p": 0.6851574212893553,
+          "E_rho": -0.23776223776223776,
+          "E_p": 0.4702648675662169,
+          "IORE_rho": -0.14285714285714285,
+          "IORE_p": 0.7896051974012993,
+          "ext_rho": -0.5,
+          "A_rho": 0.3916083916083916,
+          "A_p": 0.21239380309845077,
+          "C_rho": -1.0,
+          "E_pairwise": 0.4791666666666667
+        },
+        {
+          "model": "equal7",
+          "L1_rho": -0.19852941176470587,
+          "L1_p": 0.4272863568215892,
+          "E_rho": -0.32167832167832167,
+          "E_p": 0.3153423288355822,
+          "IORE_rho": -0.2857142857142857,
+          "IORE_p": 0.5807096451774113,
+          "ext_rho": -0.5,
+          "A_rho": 0.40559440559440557,
+          "A_p": 0.2048975512243878,
+          "C_rho": -1.0,
+          "E_pairwise": 0.4166666666666667
+        },
+        {
+          "model": "parsimonious4",
+          "L1_rho": -0.049019607843137254,
+          "L1_p": 0.8490754622688655,
+          "E_rho": -0.06993006993006994,
+          "E_p": 0.8435782108945528,
+          "IORE_rho": -0.2857142857142857,
+          "IORE_p": 0.559720139930035,
+          "ext_rho": -0.5,
+          "A_rho": 0.38178692524439867,
+          "A_p": 0.21189405297351324,
+          "C_rho": -1.0,
+          "E_pairwise": 0.5208333333333334
+        },
+        {
+          "model": "hook_only",
+          "L1_rho": 0.520298745254806,
+          "L1_p": 0.03948025987006497,
+          "E_rho": 0.6959674941561493,
+          "E_p": 0.01249375312343828,
+          "IORE_rho": 0.781947440012306,
+          "IORE_p": 0.047976011994003,
+          "ext_rho": -0.5,
+          "A_rho": 0.3380365512979193,
+          "A_p": 0.27786106946526734,
+          "C_rho": -0.8,
+          "E_pairwise": 0.8125
+        },
+        {
+          "model": "hook_visual_70_30",
+          "L1_rho": 0.5092028372938604,
+          "L1_p": 0.04297851074462768,
+          "E_rho": 0.6350916287693661,
+          "E_p": 0.020989505247376312,
+          "IORE_rho": 0.7207499701564472,
+          "IORE_p": 0.07846076961519241,
+          "ext_rho": -0.3,
+          "A_rho": 0.2727272727272727,
+          "A_p": 0.39080459770114945,
+          "C_rho": -0.8,
+          "E_pairwise": 0.7708333333333334
+        },
+        {
+          "model": "hook_visual_60_40",
+          "L1_rho": 0.5092028372938604,
+          "L1_p": 0.04297851074462768,
+          "E_rho": 0.6350916287693661,
+          "E_p": 0.020989505247376312,
+          "IORE_rho": 0.7207499701564472,
+          "IORE_p": 0.07846076961519241,
+          "ext_rho": -0.3,
+          "A_rho": 0.18181818181818182,
+          "A_p": 0.5647176411794103,
+          "C_rho": -0.8,
+          "E_pairwise": 0.7708333333333334
+        },
+        {
+          "model": "calibrated7_L1",
+          "L1_rho": 0.125,
+          "L1_p": 0.6316841579210395,
+          "E_rho": -0.03496503496503497,
+          "E_p": 0.9240379810094953,
+          "IORE_rho": 0.07142857142857142,
+          "IORE_p": 0.9090454772613693,
+          "ext_rho": 0.1,
+          "A_rho": 0.2867132867132867,
+          "A_p": 0.3548225887056472,
+          "C_rho": -0.9,
+          "E_pairwise": 0.5625
+        },
+        {
+          "model": "calibrated7_L1plusAC",
+          "L1_rho": 0.05392156862745098,
+          "L1_p": 0.8490754622688655,
+          "E_rho": 0.08391608391608392,
+          "E_p": 0.7906046976511744,
+          "IORE_rho": 0.14285714285714285,
+          "IORE_p": 0.7896051974012993,
+          "ext_rho": -0.9,
+          "A_rho": 0.36363636363636365,
+          "A_p": 0.2463768115942029,
+          "C_rho": -0.9,
+          "E_pairwise": 0.5416666666666666
+        }
+      ],
+      "grouped_cv": "主模型为固定权重评分卡（0 自由参数），不存在'训练折'，故 group-aware CV 仅适用于对照模型（calibrated / ridge / ordinal logit）；主模型用 cluster bootstrap + cluster jackknife + 留批 评估稳定性。",
+      "ordinal_logit": {
+        "n_train": 12,
+        "acc": 0.08333333333333333,
+        "within1": 0.9166666666666666,
+        "rho_latent": 0.6241602131916522,
+        "n_folds": 5
+      },
+      "coupling": {
+        "dim_coupling_L1_rho": {
+          "n": 17,
+          "rho": 0.24311076367896364,
+          "p": 0.33483258370814595,
+          "lo": -0.2602662932497394,
+          "hi": 0.6897369142374227
+        },
+        "partial_L1": {
+          "n": 17,
+          "rho": 0.3780950607826699,
+          "p": 0.1344327836081959
+        },
+        "partial_E": {
+          "n": 12,
+          "rho": 0.22011004017886918,
+          "p": 0.4662668665667166
+        },
+        "interactions": {
+          "cta_x_live_guide": {
+            "n": 17,
+            "rho": 0.25081609837782576,
+            "p": 0.3363318340829585
+          },
+          "proof_x_demo": {
+            "n": 17,
+            "rho": 0.32230450893676743,
+            "p": 0.19740129935032483
+          },
+          "hook_x_first3s": {
+            "n": 17,
+            "rho": -0.04577536633004723,
+            "p": 0.8665667166416792
+          }
+        },
+        "oof_rho_main": 0.5361967226443783,
+        "oof_rho_main_plus_coupling": 0.44049112912890587,
+        "delta": -0.09570559351547248,
+        "note": "耦合维度不进入主分数；增量不显著则如实报告 null。"
+      }
+    },
+    "notes": "分档阈值由 E 批 12 条人工三档一次性校准（非遍历搜索）；A/B=73.2 与 D=64.7 边界较可靠，B/C=67.4 可靠性低（中/低档不可分）；跨批（D/B）外推未通过；未观测投放混杂需披露。"
+  },
+  "category_override_supported": [
+    "grade_thresholds",
+    "advice_library",
+    "feature_extensions",
+    "text_lexicon_extend"
+  ],
+  "changelog": [
+    {
+      "version": "1.0",
+      "date": "2026-11-06",
+      "change": "Phase2：用 model_spec v1.0（冻结点版本）替换阶段1占位权重；总分=0.8×钩子力+0.2×画面说服力；8维度全部算分（5维仅诊断）；阈值 S≥80.3/A≥73.2/B≥67.4/C≥64.7/D<64.7。"
+    },
+    {
+      "version": "1.0-frozen",
+      "date": "2026-11-06",
+      "change": "Lead 审定冻结：版本号 1.0-frozen；status/notes 去除 placeholder 表述；验证见 VALIDATION.md。"
+    }
+  ]
+}

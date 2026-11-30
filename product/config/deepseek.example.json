@@ -1,0 +1,21 @@
+{
+  "_comment": "LIVEFLOW Quant Studio · DeepSeek 适配配置示例。复制为 config/deepseek.json 或直接在页面右上角设置中填写（仅存浏览器 localStorage，随请求头传递，不写入服务器磁盘）。",
+  "provider": "deepseek",
+  "base_url": "https://api.deepseek.com",
+  "model": "deepseek-chat",
+  "models": {
+    "chat": "deepseek-chat",
+    "reasoner": "deepseek-reasoner"
+  },
+  "api_key_env": "DEEPSEEK_API_KEY",
+  "timeout_sec": 60,
+  "max_tool_rounds": 4,
+  "temperature": 0.3,
+  "offline_fallback": true,
+  "privacy": {
+    "api_key_storage": "browser localStorage only; sent per request via X-DeepSeek-Key header; never written to server logs or disk",
+    "message_storage": "conversation kept in browser memory only (no server persistence)",
+    "content_sharing": "only the messages the user sends and tool call arguments are sent to DeepSeek API; uploaded videos are processed locally and never uploaded to DeepSeek"
+  },
+  "system_prompt_hint": "你是 LIVEFLOW Quant Studio 的导流短视频量化助手：内置 daoliu-quant v2 skill 与多因子 DEI 模型（指标 I1-I9 → 4 维 → 三层权重 → DEI）。回答须基于内置模型/skill 结果，标注数据来源与置信度；不承诺成交/ROI；跨批需校准；非底妆品类只给扩展指引。"
+}

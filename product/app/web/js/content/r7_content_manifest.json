@@ -1,0 +1,90 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at": "2026-11-06T19:51:57.925Z",
+  "source": "deliverables/product/app/web/js/content/glossary_v3_1.js",
+  "validate_ok": true,
+  "counts": {
+    "cards": 40,
+    "indicators": 9,
+    "dimensions": 4,
+    "effectDimensions": 4,
+    "factors": 5,
+    "charts": 5,
+    "aliases": 158,
+    "scoreCards": {
+      "percentile": 8,
+      "dei": 2,
+      "none": 29,
+      "confidence": 1
+    },
+    "adviceRules": 4
+  },
+  "outputs": {
+    "glossary_v3_1": {
+      "path": "work/product_content/glossary_v3_1.json",
+      "cards": 40,
+      "indicators": 9
+    }
+  },
+  "field_contract": {
+    "card": [
+      "id",
+      "term",
+      "short",
+      "how",
+      "for_value",
+      "avoid_internal",
+      "aliases",
+      "related",
+      "used_in",
+      "score_kind"
+    ],
+    "indicator": [
+      "id",
+      "term",
+      "short",
+      "high",
+      "low",
+      "example"
+    ],
+    "chart": [
+      "title",
+      "subtitle",
+      "how_to_read",
+      "hover_hint",
+      "empty_text",
+      "axis_note"
+    ],
+    "advice": [
+      "fields",
+      "required",
+      "banned_phrases",
+      "banned_internal_refs",
+      "good_example",
+      "bad_example"
+    ]
+  },
+  "usage_for_backend": {
+    "diagnosis_glossary": "GET /api/diagnosis 的 glossary 字段可直接返回本项目 JSON 的 cards/indicators/dimensions/effect_dimensions/factors 子集；glossary_ids（如 I1/D-A/S2/dei）由 aliases 或 forIds 规则映射到 card.id。",
+    "customer_rule": "客户可见字段只取 term/short/how/for_value；avoid_internal/internal_terms 不得下发客户或只用于服务端校验。",
+    "advice": "segment_advice 使用 advice.good_example 的结构：{time_range,transcript,issue,before,after,visual_fix,expected}；生成后跑 checkAdviceText/validateAdviceCard 等价规则去套路句。"
+  },
+  "usage_for_frontend": {
+    "hover_card": "术语 hover 卡：tip(id/item) 返回 {id,term,short,how,for_value}；诊断响应 glossary_ids → forIds(ids)。",
+    "chart_tooltip": "指标/维度 tooltip：tip(I1/D-A/...) + explain(id,value)；图表标题/读法 chartCopy(type)。",
+    "advice_card": "建议卡：字段 time_range/transcript/issue/before/after/visual_fix/expected；用 formatAdviceCard 生成自然语言。"
+  },
+  "prohibited": [
+    "权重",
+    "熵权",
+    "AHP",
+    "skill",
+    "decompose",
+    "brief",
+    "案例库",
+    "K1–K6 类名",
+    "模型版本",
+    "内部文件名",
+    "套路句（利益机制型补证明等）"
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://daoliu-quant.local/schemas/decomposition.schema.json",
+  "title": "daoliu-quant 视频拆解（decomposition）",
+  "description": "decompose_video.py 输出：视频元信息 + 镜头列表 + 口播四阶段对齐 + 画面统计 + 关键帧路径；配套 semantic_coding_template.json 供 agent 语义编码。",
+  "type": "object",
+  "required": ["schema_version", "video_id", "source", "duration_s", "fps", "n_frames", "frames_dir", "scene_detection", "shots", "segments", "stage_timeline", "stage_stats", "visual_stats", "keyframes", "no_transcript", "generated_at"],
+  "properties": {
+    "schema_version": {"type": "string", "const": "2.0.0"},
+    "video_id": {"type": "string"},
+    "source": {
+      "type": "object",
+      "required": ["video"],
+      "properties": {"video": {"type": "string"}, "transcript": {"type": ["string", "null"]}}
+    },
+    "duration_s": {"type": "number", "minimum": 0.1},
+    "fps": {"type": "number", "minimum": 0.01},
+    "n_frames": {"type": "integer", "minimum": 1},
+    "frames_dir": {"type": "string"},
+    "scene_detection": {
+      "type": "object",
+      "required": ["method", "threshold", "scene_times", "n_shots"],
+      "properties": {
+        "method": {"type": "string", "enum": ["ffmpeg_scene", "frame_diff_fallback"]},
+        "threshold": {"type": "number"},
+        "scene_times": {"type": "array", "items": {"type": "number"}},
+        "n_shots": {"type": "integer", "minimum": 0}
+      }
+    },
+    "shots": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["index", "start", "end", "duration", "keyframe"],
+        "properties": {
+          "index": {"type": "integer", "minimum": 1},
+          "start": {"type": "number", "minimum": 0},
+          "end": {"type": "number", "minimum": 0},
+          "duration": {"type": "number", "minimum": 0},
+          "keyframe": {"type": "string"},
+          "stats": {"type": "object"}
+        }
+      }
+    },
+    "segments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["start", "end", "text", "stage"],
+        "properties": {
+          "start": {"type": "number", "minimum": 0},
+          "end": {"type": "number", "minimum": 0},
+          "text": {"type": "string"},
+          "stage": {"type": "string", "enum": ["S1", "S2", "S3", "S4"]},
+          "estimated": {"type": "boolean"}
+        }
+      }
+    },
+    "stage_timeline": {"type": "array", "items": {"type": "object"}},
+    "stage_stats": {"type": "array", "items": {"type": "object"}},
+    "visual_stats": {
+      "type": "object",
+      "required": ["overall"],
+      "properties": {"overall": {"type": "object"}, "per_shot": {"type": "array", "items": {"type": "object"}}}
+    },
+    "keyframes": {"type": "array", "items": {"type": "string"}},
+    "no_transcript": {"type": "boolean"},
+    "notes": {"type": "array", "items": {"type": "string"}},
+    "generated_at": {"type": "string"}
+  }
+}

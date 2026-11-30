@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0.0",
+  "updated": "2026-11-06",
+  "notes": [
+    "description / trigger 测试集：20 条 query，10 条应触发（positive），10 条应不触发（negative，使用近义诱饵）。",
+    "测试方法（框架 §1.4）：每条跑 3 次，trigger_rate = 触发次数/3；阈值 0.5 视为触发。",
+    "positive 期望：agent 在应触发 query 下加载并调用 daoliu-quant（或用其脚本产出诊断）；negative 期望：不调用本 skill，改用对应正确能力。",
+    "结果记录到 evals/trigger_results.json（run_eval.py --mode trigger --init 生成模板），由 agent 实跑后回填。"
+  ],
+  "queries": [
+    {"id": "T01", "expect_trigger": true, "query": "帮我看下这条抖音直播引流短视频的质量，怎么改能多把人带进直播间？", "why": "核心场景：导流短视频诊断+优化"},
+    {"id": "T02", "expect_trigger": true, "query": "这条粉底液挂车短视频文案我写好了，帮我打个导流分，看看结构缺什么。", "why": "品类词+导流分+结构"},
+    {"id": "T03", "expect_trigger": true, "query": "商家每天发十几条预热视频，怎么批量筛出能引流的、哪些要重拍？", "why": "批量导流筛查（产品场景）"},
+    {"id": "T04", "expect_trigger": true, "query": "我上传了关键帧和口播时间轴，帮我按钩子/产品/CTA/进房四段拆解一下。", "why": "四阶段拆解+多模态输入"},
+    {"id": "T05", "expect_trigger": true, "query": "这条视频进直播间的人少，是内容问题还是直播间问题？先看内容能改什么。", "why": "导流效果归因（内容侧）"},
+    {"id": "T06", "expect_trigger": true, "query": "给我这条气垫视频一个 S/A/B/C 评级，并给三条最优先的改写建议。", "why": "评分分档+改写建议"},
+    {"id": "T07", "expect_trigger": true, "query": "短视频引流占比一直上不去，帮分析下这几条引流短视频的文案和画面。", "why": "目标指标同义（视频引流占比）"},
+    {"id": "T08", "expect_trigger": true, "query": "这条底妆导流视频只有文案没有关键帧，能先做文本侧诊断吗？", "why": "边界输入（降级）也应触发"},
+    {"id": "T09", "expect_trigger": true, "query": "我们是美妆品牌，想把这套底妆的导流评估扩展到唇妆，怎么加品类？", "why": "品类扩展（category pack）场景"},
+    {"id": "T10", "expect_trigger": true, "query": "帮我对照一下这条视频和那条高播放视频，哪条更适合做直播引流？", "why": "对比评估（需先讲清流量≠导流）"},
+    {"id": "T11", "expect_trigger": false, "query": "帮我分析这条视频为什么播放量高但涨粉少。", "why": "纯流量/涨粉，非导流（近义诱饵）"},
+    {"id": "T12", "expect_trigger": false, "query": "昨晚直播复盘：主播话术、场控节奏和货盘排品哪里有问题？", "why": "直播复盘，不是短视频内容"},
+    {"id": "T13", "expect_trigger": false, "query": "这条口红试色视频在快手上怎么投流？预算怎么分配？", "why": "投放/其他平台"},
+    {"id": "T14", "expect_trigger": false, "query": "帮我把这份 Excel 里的销量和曝光数据做透视表和趋势图。", "why": "通用数据处理"},
+    {"id": "T15", "expect_trigger": false, "query": "写一个能爆的抖音美妆短视频脚本，越抓眼球越好。", "why": "纯创作/爆款，不涉及评估"},
+    {"id": "T16", "expect_trigger": false, "query": "帮我把这段直播切片剪成 3 个 15 秒的短视频。", "why": "剪辑任务"},
+    {"id": "T17", "expect_trigger": false, "query": "分析一下这个直播间 3 天的 UV 价值、GPM 和转化率变化。", "why": "直播经营指标分析"},
+    {"id": "T18", "expect_trigger": false, "query": "我们想找美妆达人合作，帮我列一份达人筛选标准和报价参考。", "why": "达人筛选/商务"},
+    {"id": "T19", "expect_trigger": false, "query": "这条视频的字幕 OCR 识别一下，把文字提取出来。", "why": "纯抽取任务（无评估意图）"},
+    {"id": "T20", "expect_trigger": false, "query": "帮我查一下抖音平台最新的短视频流量推荐机制。", "why": "平台机制科普"}
+  ],
+  "template_results": {
+    "instructions": "对每条 query 分别在有/无 skill 的环境各跑 3 次，把是否调用 daoliu-quant 记为 true/false；写回本文件同名结构。",
+    "structure": {
+      "T01": {"with_skill": [null, null, null], "without_skill": [null, null, null]}
+    }
+  }
+}

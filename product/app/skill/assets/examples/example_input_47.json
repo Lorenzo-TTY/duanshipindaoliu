@@ -1,0 +1,176 @@
+{
+  "schema_version": "1.0.0",
+  "video_id": "47",
+  "category": {
+    "category_id": "beauty_base",
+    "subcategory": "粉底液",
+    "price_band": "129-149元",
+    "claim_confidence": 1.0
+  },
+  "duration_s": 54.27,
+  "transcript": {
+    "language": "zh",
+    "quality": 3,
+    "source": "asr+manual",
+    "has_timestamps": true,
+    "segments": [
+      {
+        "start": 3.12,
+        "end": 6.06,
+        "text": "这次不拍佳丽马虾青素粉底液，你就真的亏大了。"
+      },
+      {
+        "start": 6.06,
+        "end": 18.58,
+        "text": "拍一瓶粉底液直接带走这么多，承包你一年的清透底妆，现在下单送10ml粉底液，中样送嘎嘎大粉扑，送全色号是色卡送来直播间活动，下周可就没有了，赶码持妆36个小时啊，直接给你用。"
+      },
+      {
+        "start": 18.58,
+        "end": 24.53,
+        "text": "在包装上是真的有点东西的，延展性很好推，一开感觉立马就融进皮肤，在脸上也很好铺开。"
+      },
+      {
+        "start": 24.53,
+        "end": 29.55,
+        "text": "拍开之后遮瑕力一层就可以达到七八成拉近看一下粉质妆感很细腻很服帖。"
+      },
+      {
+        "start": 29.55,
+        "end": 35.41,
+        "text": "想要过年的时候，持妆一整天又不会化妆，懒得化妆的，就用这款爆火的嘉丽玛虾青素粉底液。"
+      },
+      {
+        "start": 35.41,
+        "end": 47.879,
+        "text": "它比粉膏更轻薄，比气垫更遮瑕，出门涂一层就能搞定，水润透亮肌，里面添加了大半瓶精华，遮瑕提亮的同时还能滋养皮肤，就算大油皮也能拍出无瑕水光肌成模块，还防水，防汗不脱妆。"
+      },
+      {
+        "start": 47.879,
+        "end": 51.16,
+        "text": "想要不脱妆，不氧化不暗沉的姐妹，真的可以试试。"
+      },
+      {
+        "start": 51.16,
+        "end": 54.175,
+        "text": "现在直播间还有拍一发六的活动，姐妹们还不冲吗？"
+      }
+    ],
+    "coded_features": {
+      "has_transcript": 1,
+      "duration_s": 54.27,
+      "word_count": 355,
+      "speech_rate": 6.54,
+      "transcript_quality": 3,
+      "hook_type": "优惠稀缺前置",
+      "hook_strength": 2,
+      "audience_callout": 1,
+      "pain_point": 1,
+      "product_intro_type": "效果实测对比",
+      "has_demo_proof": 1,
+      "has_ingredient_tech": 1,
+      "has_specific_number": 1,
+      "has_comparison": 1,
+      "self_use_evidence": 0,
+      "shade_or_fit": 1,
+      "proof_strength": 3,
+      "has_gift_bundle": 1,
+      "has_price_anchor": 0,
+      "has_capacity_value": 0,
+      "has_urgency": 1,
+      "has_trial_guarantee": 1,
+      "has_experience_recommend": 0,
+      "mechanism_strength": 2,
+      "cta_live_instruction": 1,
+      "cta_time_info": 0,
+      "cta_urgency": 1,
+      "cta_exclusive": 0,
+      "cta_strength": 2,
+      "first_product_time_s": 3.12,
+      "first_cta_time_s": 13,
+      "stage_completeness": 4,
+      "hook_share": 0.112,
+      "intro_share": 0.54,
+      "cta_share": 0.348,
+      "benefit_led_weak_product": 0,
+      "info_focus": 1,
+      "colloquial_style": 1,
+      "repetition_emphasis": 1,
+      "coding_confidence": 0.75
+    },
+    "coded_note": "transcript.coded_features = 人工 rubric 编码（text_features.csv），用于 overrides 规则法初值；agent 复核后的真实值。"
+  },
+  "keyframes": {
+    "mode": "semantic",
+    "features": {
+      "first3s_visual": "纯文字/标题卡",
+      "first3s_face": 0,
+      "first3s_product": 0,
+      "face_presence": 2,
+      "face_frame_ratio": 0.5,
+      "person_demo": 1,
+      "product_visibility": 3,
+      "demo_type": "上妆过程",
+      "demo_presence": 1,
+      "before_after": 0,
+      "scene": "其他",
+      "subtitle_presence": 1,
+      "subtitle_density": 2,
+      "price_offer_sticker": 1,
+      "title_card": 1,
+      "countdown_or_urgency": 0,
+      "live_guide_visual": 0,
+      "brand_logo_visual": 1,
+      "cut_rate": 0.516,
+      "visual_pace": 3,
+      "brightness": 0.542,
+      "colorfulness": 0.389,
+      "sharpness": 0.308,
+      "closeup_ratio": 0.67,
+      "visual_quality_score": 2,
+      "v_text_consistency": 2,
+      "proof_moment_visual": 1,
+      "live_room_visual_cue": 0,
+      "visual_cta_strength": 2
+    },
+    "evidence": {
+      "frames": [],
+      "notes": "特效大字\"嘉利玛五折\"开场(无真人无产品)→粉扑上妆→产品+全色号试色卡→妆后",
+      "source": "work/coding/visual/visual_features_a/b.csv（人工编码）"
+    }
+  },
+  "client": {
+    "account_type": "品牌自播",
+    "baseline": {
+      "live_viewers_per_session": 15000.0
+    }
+  },
+  "live_context": {
+    "live_viewers": 15000.0,
+    "video_exposure": 462.0,
+    "platform_penetration": 0.10241257604606882,
+    "paid_ratio": 0.21280000000000002
+  },
+  "assumptions": {
+    "note": "来自本项目 54 条样本中的真实文案与人工编码特征；仅用于 skill 演示与回归，不代表真实投放结论。",
+    "frame_source": "未随包分发视频/帧，画面语义来自人工编码表"
+  },
+  "meta": {
+    "dataset": "E 批",
+    "reference": {
+      "y_share": 0.2082,
+      "e_group": "中",
+      "modeler_score": 62.7,
+      "modeler_tier": "D",
+      "note": "Y 来自模型目标表；modeler_score/tier 来自 per_video_scores.csv（对拍基准）"
+    },
+    "privacy": "仅含商业广告口播文案与特征，不含个人信息/视频文件。"
+  },
+  "indicator_scores": {
+    "I1": 35.2941,
+    "I2": 80.5556,
+    "I4": 8.8235,
+    "I6": 7.4074,
+    "I9": 83.3333
+  },
+  "measurement_source": "modeler indicator_scores.csv 的 P_I*（全局百分位子分；仅样例演示用）"
+}

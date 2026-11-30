@@ -1,0 +1,183 @@
+{
+  "project": "抖音导流短视频 · 多因子效果量化模型 v2（Round2）",
+  "generated_at": "2026-11-06",
+  "model_version": "v2.0.0-frozen",
+  "design_system": {
+    "dpi": 200,
+    "pixels": [
+      1920,
+      1080
+    ],
+    "themes": {
+      "dark": {
+        "purpose": "视频 / PPT（深色场景）",
+        "bg": "#0B1220",
+        "accents": [
+          "#35E0D0",
+          "#FF7A45"
+        ],
+        "font": "Microsoft YaHei"
+      },
+      "light": {
+        "purpose": "报告 / 打印（浅色场景）",
+        "bg": "#F5F7FB",
+        "accents": [
+          "#0E9A8D",
+          "#E4572E"
+        ],
+        "font": "Microsoft YaHei"
+      }
+    },
+    "note": "每个图均有 _dark / _light 两版；1920×1080 @ dpi=200；中文使用 msyh；无个人信息。"
+  },
+  "data_sources": [
+    "work/model/round2/indicator_table.csv（54 样本指标宽表，Lead）",
+    "work/model/round2/indicator_scores.csv（冻结版 DEI / Z_d / 类别权重）",
+    "work/model/round2/model_spec_v2.json（v2.0.0-frozen：三层权重 / CI / 阈值 / 验证）",
+    "work/model/round2/weight_sensitivity.csv（16 情景敏感性）",
+    "work/coding/text/text_features.json（fid43 文本特征与阶段）",
+    "work/coding/visual/visual_features_b.csv（fid43 画面语义）",
+    "work/dataset/auto_visual_metrics_wide.csv + frames/43（自动画面指标 / 关键帧）"
+  ],
+  "figures": [
+    {
+      "name": "f01_audit_flow",
+      "title": "数据审计：一条 xlsx 列混用 3 种指标 → L1=17",
+      "purpose": "说明为什么主目标只有 17 条：54 条样本的 xlsx 同一列实际混用视频引流占比/平台穿透率/付费feed占比三种口径，逐条截图核对后修正。适用于报告审计章节、PPT 数据页、视频审计段。",
+      "sources": [
+        "work/model/round2/indicator_table.csv（train_set / y_share / archetype / intent）",
+        "work/rubrics/target_definition_v0.2.md（口径核对证据）",
+        "work/coding/visual/screenshots_data_a/b.csv（截图核对）"
+      ],
+      "files": [
+        "f01_audit_flow_dark.png",
+        "f01_audit_flow_light.png"
+      ]
+    },
+    {
+      "name": "f02_indicator_structure",
+      "title": "指标池 → 4 效果维度 → DEI 结构图",
+      "purpose": "信息图风格展示多因子模型结构：9 个指标归入 4 个构成性维度，维度分 Z_d 为 0-100 分位，DEI 为维度加权综合；附覆盖×批次矩阵解释各维度可用样本。适用于报告模型章节、PPT 模型结构页、视频多因子段。",
+      "sources": [
+        "work/model/round2/indicator_table.csv",
+        "work/model/round2/model_spec_v2.json（权重）",
+        "work/rubrics/round2_multi_factor_framework.md（维度定义）"
+      ],
+      "files": [
+        "f02_indicator_structure_dark.png",
+        "f02_indicator_structure_light.png"
+      ]
+    },
+    {
+      "name": "f03_indicator_weights",
+      "title": "指标层权重：AHP 先验 vs 熵权/CRITIC 客观赋权 vs 组合",
+      "purpose": "展示每个维度内各指标的四种权重：AHP 主观先验、熵权、CRITIC、以及 α 混合后的组合权重。说明只有共同覆盖≥8 的维度才启用客观赋权；I2 受 ≤0.10 硬约束。适用于报告权重推导节、PPT 权重页、视频赋权段。",
+      "sources": [
+        "work/model/round2/model_spec_v2.json（indicator_weight_method.per_dimension）"
+      ],
+      "files": [
+        "f03_indicator_weights_dark.png",
+        "f03_indicator_weights_light.png"
+      ]
+    },
+    {
+      "name": "f04_dimension_weights",
+      "title": "维度层权重：先验 vs 贝叶斯校准（含 bootstrap CI）",
+      "purpose": "展示 DEI 的 4 个维度权重如何从业务先验经经验贝叶斯收缩校准到最终值，并给出簇级 bootstrap 95% CI 与调整方向。适用于报告权重节、PPT 权重页、视频赋权段。",
+      "sources": [
+        "work/model/round2/model_spec_v2.json（dimension_weight_method / dimensions[].weight_ci95）"
+      ],
+      "files": [
+        "f04_dimension_weights_dark.png",
+        "f04_dimension_weights_light.png"
+      ]
+    },
+    {
+      "name": "f05_class_weights",
+      "title": "类别层权重：K1-K6 × A/B/C × 4 维度（分组热力图）",
+      "purpose": "展示统一框架下的类内差异化权重：18 行 = 6 类内容形态 × 3 类导流意图，4 列为 4 个效果维度；每类标注校准状态（K1/K2 数据方向校准；K3-K6 先验设定、未校准），另配意图调节小热图与诚实边界。适用于报告分类章节、PPT 类内权重页、视频分类段。",
+      "sources": [
+        "work/model/round2/model_spec_v2.json（class_framework.class_weight_matrix / intent_adjust / class_prior）",
+        "work/model/round2/archetypes_lead.csv（类别判定）",
+        "work/rubrics/round2_multi_factor_framework.md §3.2（类内先验）"
+      ],
+      "files": [
+        "f05_class_weights_dark.png",
+        "f05_class_weights_light.png"
+      ]
+    },
+    {
+      "name": "f06_dei_ranking",
+      "title": "DEI 综合排行榜：排序、分档与真实份额对照",
+      "purpose": "54 条样本按 DEI 降序排列（双栏），标注内容类别与真实份额 Y（有则显示）；展示参考百分位分档阈值与有效性（n=33）、E 三档一致性、去掉份额维度后的对照。适用于报告结果章、PPT 排名页、视频结果段。",
+      "sources": [
+        "work/model/round2/indicator_scores.csv（DEI/DEI_tier/DEI_coverage）",
+        "work/model/round2/model_spec_v2.json（thresholds / validation）"
+      ],
+      "files": [
+        "f06_dei_ranking_dark.png",
+        "f06_dei_ranking_light.png"
+      ]
+    },
+    {
+      "name": "f07_weight_sensitivity",
+      "title": "权重敏感性：±20% 扰动与 Dirichlet 重采样下的排序稳定性",
+      "purpose": "检验 DEI 排序对权重设定的稳健性：16 组情景（modeler：各维度 ±20%、指标层/维度层替代方案、剔除低权重指标、类内条件化）+ 自算 2000 次 Dirichlet 权重重采样与 ±20% 独立扰动，报告 Kendall τ 分布与 Top 样本的排名带。适用于报告稳健性小节、PPT 局限页。",
+      "sources": [
+        "work/model/round2/weight_sensitivity.csv（16 情景）",
+        "work/model/round2/indicator_scores.csv（Z_d / DEI / DEI_valid）",
+        "work/model/round2/model_spec_v2.json（最终维度权重）"
+      ],
+      "files": [
+        "f07_weight_sensitivity_dark.png",
+        "f07_weight_sensitivity_light.png"
+      ]
+    },
+    {
+      "name": "f08_text_eval",
+      "title": "文本评价示例：fid43 四阶段时间轴与结构化特征",
+      "purpose": "以真实样本 fid43 展示口播文案如何被拆成 S1 钩子/S3 CTA 机制/S2 产品介绍/S4 引导四阶段，并抽取钩子类型与强度、证明/机制/赠品/CTA、结构完整度等结构化特征，映射到 0-100 内容维度分。适用于视频文本评价段、报告方法示例、PPT 示例页。",
+      "sources": [
+        "work/coding/text/text_features.json（fid43 stage_timeline / 特征）",
+        "work/model/round2/per_video_scores_v2.csv（content_* 维度分）"
+      ],
+      "files": [
+        "f08_text_eval_dark.png",
+        "f08_text_eval_light.png"
+      ]
+    },
+    {
+      "name": "f09_visual_eval",
+      "title": "画面评价示例：fid43 关键帧 × 画面语义 × 自动指标",
+      "purpose": "以 fid43 展示画面如何被评价：6 个关键帧对齐四阶段，人工/规则编码画面语义（前3s类型/演示/产品可见度/视觉CTA/图文一致性），并叠加自动指标（亮度/饱和度/切换率/肤色/近景）；用于视频画面评价段、报告示例、PPT 示例页。",
+      "sources": [
+        "work/dataset/frames/43/*.jpg（1fps 抽帧）",
+        "work/coding/visual/visual_features_b.csv（fid43 画面语义）",
+        "work/dataset/auto_visual_metrics_wide.csv（fid43 自动指标）"
+      ],
+      "files": [
+        "f09_visual_eval_dark.png",
+        "f09_visual_eval_light.png"
+      ]
+    }
+  ],
+  "captions_file": "deliverables/figures/v2/viz_captions.md",
+  "captions_note": "图注清单：每张图的建议图注（可直接引用）、关键数字、用途与引用纪律；报告 02/PPT/视频请按此逐字对齐。",
+  "usage_guide": {
+    "video": "f01（审计）· f02（结构）· f03/f04（赋权）· f08（文本）· f09（画面）· f05（类别）· f07（稳健）；建议 dark 版，16:9 直接可用。",
+    "report": "全部 9 张 light 版；f06 排行榜与 f07 敏感性用于结果与局限章节。",
+    "ppt": "f02（模型结构页）· f04（权重页）· f05（类内权重页）· f06（排名页）· f07（局限页）dark 版。"
+  },
+  "caveats": [
+    "DEI 是多因子综合测量，不是份额（I1）预测；金标=份额口径，去掉份额维度后 pairwise 仅 37.5%（权重 {0,.35,.45,.20} 重算，冻结值）。",
+    "L1=17 为高置信主目标；A/C 批为弱标签，B/D 部分口径混用已在审计图标注。",
+    "K1/K2 类内权重做数据方向校验（Δ 不显著）；K3-K6 为框架先验、未校准。",
+    "权重与阈值仅校准于本数据（n=54、单一品类/平台），跨品类/跨批次需重新校准。"
+  ],
+  "upstream_notes": [
+    "双标签口径（modeler 权威定稿）：打分/图表以 indicator_scores.dual_label = 24/54（44.4%）为准（K2>K1 12、K4>K2 6、K1>K2 4、K5>K2 2）；其中 K1/K2 双强 21 条（38.9%）为 spec 触发口径子集（机制≥2 且证明≥2），两数不矛盾、用途不同；双标签按 primary 0.7 + secondary 0.3 加权。",
+    "advanced 复核（主图注口径）：与 advanced 独立实现 DEI 排序 τ=0.989 / Spearman=0.999（n=33）；同 Z 仅换 advanced 维度权重的稳健性口径 τ=0.953 / Spearman=0.994（n=35，作脚注）。",
+    "DEI 列语义：indicator_scores.DEI = 类别/意图条件化权重版（= DEI_class，max|Δ|=0，Lead 冻结口径，E 三档 pairwise 85.4%、相邻 100%（官方 5→3 映射；严格映射 S/A→高、B→中、C/D→低为 91.7%），高>中 56.2%）；DEI_global = 全局维度权重版（max|Δ|=6.4574，E 三档 pairwise 83.3%）；冻结阈值与 valid n=35 均按 DEI（类别条件化）口径。",
+    "去份额 pairwise 与敏感性口径（QA 对拍）：以 weight_sensitivity.csv + model_results_v2.md 冻结重算为准——去份额 pairwise=37.5%（{0,.35,.45,.20} 权重，子项 18.8/31.2/62.5）；16 情景 Kendall τ∈[0.751,1.000]（中位 0.916；等权 0.751、纯客观 0.916），单维 ±20% OAT τ∈[0.892,0.950]。model_spec_v2 已于 post_freeze_alignment（14:16）把这些字段全部对齐并备份旧版至 _cache/model_spec_v2.pre_stale_align.json；若见到 0.727/0.3333/0.981 即为 pre-freeze 旧值，勿引用。"
+  ]
+}

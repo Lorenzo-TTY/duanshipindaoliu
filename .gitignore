@@ -1,0 +1,24 @@
+# runtime / user data
+product/userdata/
+.run/
+__pycache__/
+*.py[cod]
+*.log
+*.tmp
+
+# secrets
+.env
+.env.*
+!.env.example
+*.pem
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+node_modules/
+
+# packaged deliverables / temp
+deliverables_*.zip
+*.zip.tmp

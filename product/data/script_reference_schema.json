@@ -1,0 +1,173 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "script_reference.json",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "updated",
+    "note",
+    "timeline_structures",
+    "hook_patterns",
+    "proof_patterns",
+    "mechanism_patterns",
+    "cta_patterns",
+    "material_alternatives",
+    "limitation_playbook",
+    "category_playbooks",
+    "compliance_blacklist",
+    "data_insights"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "updated": {
+      "type": "string",
+      "minLength": 8
+    },
+    "note": {
+      "type": "string",
+      "minLength": 10
+    },
+    "source": {
+      "type": "object"
+    },
+    "timeline_structures": {
+      "type": "object",
+      "required": [
+        "30s",
+        "60s"
+      ],
+      "properties": {
+        "30s": {
+          "type": "array",
+          "minItems": 5,
+          "items": {
+            "type": "object",
+            "required": [
+              "stage",
+              "label",
+              "start",
+              "end"
+            ]
+          }
+        },
+        "60s": {
+          "type": "array",
+          "minItems": 8,
+          "items": {
+            "type": "object",
+            "required": [
+              "stage",
+              "label",
+              "start",
+              "end"
+            ]
+          }
+        }
+      }
+    },
+    "hook_patterns": {
+      "type": "array",
+      "minItems": 8,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "label",
+          "template"
+        ]
+      }
+    },
+    "proof_patterns": {
+      "type": "array",
+      "minItems": 6,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "label",
+          "requirement"
+        ]
+      }
+    },
+    "mechanism_patterns": {
+      "type": "array",
+      "minItems": 6,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "label",
+          "template"
+        ]
+      }
+    },
+    "cta_patterns": {
+      "type": "array",
+      "minItems": 5,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "mode",
+          "template"
+        ]
+      }
+    },
+    "material_alternatives": {
+      "type": "array",
+      "minItems": 8,
+      "items": {
+        "type": "object",
+        "required": [
+          "need",
+          "if_missing",
+          "alternative"
+        ]
+      }
+    },
+    "limitation_playbook": {
+      "type": "array",
+      "minItems": 6,
+      "items": {
+        "type": "object",
+        "required": [
+          "limitation",
+          "workaround"
+        ]
+      }
+    },
+    "category_playbooks": {
+      "type": "object",
+      "required": [
+        "foundation",
+        "cushion",
+        "powder",
+        "primer",
+        "concealer"
+      ]
+    },
+    "compliance_blacklist": {
+      "type": "object",
+      "required": [
+        "absolute_terms",
+        "medical_terms",
+        "forbidden_claims",
+        "replacements"
+      ]
+    },
+    "data_insights": {
+      "type": "array",
+      "minItems": 6,
+      "items": {
+        "type": "object",
+        "required": [
+          "insight",
+          "action"
+        ]
+      }
+    }
+  }
+}

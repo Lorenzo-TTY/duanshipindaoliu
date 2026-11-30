@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0.0",
+  "video_id": "eval_wrong_category",
+  "category": {
+    "category_id": "lip_makeup",
+    "subcategory": "lipstick",
+    "claim_confidence": 0.9
+  },
+  "duration_s": 30.0,
+  "transcript": {
+    "quality": 2,
+    "segments": [
+      {
+        "start": 0.0,
+        "end": 30.0,
+        "text": "this lipstick color is great, very flattering."
+      }
+    ]
+  },
+  "meta": {
+    "eval_note": "lip category is out of beauty_base applicability, must refuse"
+  }
+}

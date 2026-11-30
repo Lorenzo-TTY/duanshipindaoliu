@@ -1,0 +1,91 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://daoliu-quant.local/schemas/input_video.schema.json",
+  "title": "daoliu-quant 输入契约：单条导流短视频",
+  "description": "输入 = 视频文案时间轴（transcript.segments）和/或关键帧（keyframes.features 语义表 或 frames_dir/frame_table 自动计算）+ 品类 + 客户基础信息；transcript 与 keyframes 至少提供一项，两者都缺由 validate_input.py 拒绝（MISSING_BOTH_MODALITIES）。",
+  "type": "object",
+  "required": ["schema_version", "video_id", "category"],
+  "anyOf": [
+    {"required": ["transcript"]},
+    {"required": ["keyframes"]}
+  ],
+  "properties": {
+    "schema_version": {"type": "string", "const": "1.0.0"},
+    "video_id": {"type": "string", "minLength": 1, "maxLength": 80, "description": "样本/视频唯一标识，如 fid 或平台视频 ID。"},
+    "category": {
+      "type": "object",
+      "required": ["category_id"],
+      "properties": {
+        "category_id": {"type": "string", "minLength": 2, "maxLength": 64, "description": "品类包 id，如 beauty_base（底妆）。"},
+        "subcategory": {"type": "string", "description": "细分品类，如 粉底液/气垫。"},
+        "price_band": {"type": "string", "description": "价格带，如 89-119元。"},
+        "claim_confidence": {"type": "number", "minimum": 0, "maximum": 1, "description": "调用方对品类判断的置信度，<1 时 validate 会提示人工确认。"}
+      }
+    },
+    "duration_s": {"type": "number", "minimum": 1, "maximum": 600, "description": "视频时长（秒）。无时间戳文案时必须提供。"},
+    "transcript": {
+      "type": "object",
+      "required": ["segments"],
+      "properties": {
+        "language": {"type": "string", "default": "zh"},
+        "quality": {"type": "integer", "minimum": 1, "maximum": 3, "description": "1 差 2 中 3 好（人工核过时间轴）。"},
+        "source": {"type": "string", "description": "asr | manual | platform_subtitle | mixed"},
+        "has_timestamps": {"type": "boolean"},
+        "segments": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 400,
+          "items": {
+            "type": "object",
+            "required": ["text"],
+            "properties": {
+              "start": {"type": "number", "minimum": 0},
+              "end": {"type": "number", "minimum": 0},
+              "text": {"type": "string", "minLength": 1, "maxLength": 2000}
+            }
+          }
+        }
+      }
+    },
+    "keyframes": {
+      "type": "object",
+      "properties": {
+        "mode": {"type": "string", "enum": ["semantic", "frames_dir", "frame_table", "mixed", "none"]},
+        "features": {"type": "object", "description": "按 visual_rubric 填好的画面语义特征（key = feature_registry 中的 visual 特征 id）。"},
+        "frames_dir": {"type": "string", "description": "关键帧目录（jpg/png），脚本自动计算亮度/色彩/清晰度/切换率/近景占比。"},
+        "frame_files": {"type": "array", "items": {"type": "string"}},
+        "frame_table_csv": {"type": "string", "description": "已算好的帧指标 CSV（列名见 config/visual_auto_norms.json frame_table_aliases）。"},
+        "sampling_interval_s": {"type": "number", "minimum": 0.1, "maximum": 30, "description": "抽帧间隔（秒），默认 1s。"},
+        "evidence": {"type": "object", "description": "证据帧路径/时间戳，供报告引用。"}
+      }
+    },
+    "client": {
+      "type": "object",
+      "properties": {
+        "account_type": {"type": "string"},
+        "account_name": {"type": "string"},
+        "baseline": {
+          "type": "object",
+          "properties": {
+            "live_viewers_per_session": {"type": "number", "minimum": 0},
+            "conversion_rate": {"type": "number", "minimum": 0, "maximum": 1},
+            "avg_price": {"type": "number", "minimum": 0}
+          }
+        }
+      }
+    },
+    "live_context": {
+      "type": "object",
+      "properties": {
+        "platform_penetration": {"type": "number", "minimum": 0, "maximum": 1, "description": "平台主穿透率（直播观看/直播曝光），协变量，不是 Y。"},
+        "paid_ratio": {"type": "number", "minimum": 0, "maximum": 1, "description": "场次付费流量占比，混杂披露用。"},
+        "live_viewers": {"type": "number", "minimum": 0},
+        "video_exposure": {"type": "number", "minimum": 0},
+        "live_time": {"type": "string"},
+        "live_date": {"type": "string"}
+      }
+    },
+    "assumptions": {"type": "object", "description": "调用方声明的假设，如无时间轴按文本均分、品类由文件名推断等。"},
+    "meta": {"type": "object"}
+  }
+}

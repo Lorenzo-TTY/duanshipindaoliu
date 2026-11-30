@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0.0",
+  "video_id": "47",
+  "category": {
+    "category_id": "beauty_base",
+    "subcategory": "foundation",
+    "price_band": "129-149",
+    "claim_confidence": 1.0
+  },
+  "duration_s": 54.2,
+  "transcript": {
+    "language": "zh",
+    "quality": 3,
+    "source": "manual_timeline",
+    "has_timestamps": true,
+    "segments": [
+      {
+        "start": 3.12,
+        "end": 6.06,
+        "text": "这次不拍佳丽马虾青素粉底液，你就真的亏大了。"
+      },
+      {
+        "start": 6.06,
+        "end": 18.58,
+        "text": "拍一瓶粉底液直接带走这么多，承包你一年的清透底妆，现在下单送10ml粉底液，中样送嘎嘎大粉扑，送全色号是色卡送来直播间活动，下周可就没有了，赶码持妆36个小时啊，直接给你用。"
+      },
+      {
+        "start": 18.58,
+        "end": 24.53,
+        "text": "在包装上是真的有点东西的，延展性很好推，一开感觉立马就融进皮肤，在脸上也很好铺开。"
+      },
+      {
+        "start": 24.53,
+        "end": 29.55,
+        "text": "拍开之后遮瑕力一层就可以达到七八成拉近看一下粉质妆感很细腻很服帖。"
+      },
+      {
+        "start": 29.55,
+        "end": 35.41,
+        "text": "想要过年的时候，持妆一整天又不会化妆，懒得化妆的，就用这款爆火的嘉丽玛虾青素粉底液。"
+      },
+      {
+        "start": 35.41,
+        "end": 47.879,
+        "text": "它比粉膏更轻薄，比气垫更遮瑕，出门涂一层就能搞定，水润透亮肌，里面添加了大半瓶精华，遮瑕提亮的同时还能滋养皮肤，就算大油皮也能拍出无瑕水光肌成模块，还防水，防汗不脱妆。"
+      },
+      {
+        "start": 47.879,
+        "end": 51.16,
+        "text": "想要不脱妆，不氧化不暗沉的姐妹，真的可以试试。"
+      },
+      {
+        "start": 51.16,
+        "end": 54.175,
+        "text": "现在直播间还有拍一发六的活动，姐妹们还不冲吗？"
+      }
+    ]
+  },
+  "live_context": {
+    "live_time": "20:00"
+  },
+  "meta": {
+    "eval_note": "sample 47 text only, expect degrade text_only with score and advice"
+  }
+}

@@ -1,0 +1,526 @@
+{
+  "schema_version": "1.0.0",
+  "video_id": "53",
+  "category_id": "beauty_base",
+  "extractor": "text",
+  "extracted_at": "2026-11-06T14:03:25+08:00",
+  "mode": {
+    "text": "full",
+    "visual": "none"
+  },
+  "features": {
+    "has_transcript": {
+      "value": 1,
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "duration_s": {
+      "value": 107.18,
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "word_count": {
+      "value": 774,
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "speech_rate": {
+      "value": 7.22,
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "transcript_quality": {
+      "value": 3,
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "hook_type": {
+      "value": "真人体验背书",
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "hook_strength": {
+      "value": 1,
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "audience_callout": {
+      "value": 1,
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "pain_point": {
+      "value": 2,
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "product_intro_type": {
+      "value": "使用经历背书",
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "has_demo_proof": {
+      "value": 0,
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "has_ingredient_tech": {
+      "value": 0,
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "has_specific_number": {
+      "value": 0,
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "has_comparison": {
+      "value": 1,
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "self_use_evidence": {
+      "value": 1,
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "shade_or_fit": {
+      "value": 1,
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "proof_strength": {
+      "value": 3,
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "has_gift_bundle": {
+      "value": 1,
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "has_price_anchor": {
+      "value": 0,
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "has_capacity_value": {
+      "value": 0,
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "has_urgency": {
+      "value": 0,
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "has_trial_guarantee": {
+      "value": 0,
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "has_experience_recommend": {
+      "value": 1,
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "mechanism_strength": {
+      "value": 2,
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "cta_live_instruction": {
+      "value": 1,
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "cta_time_info": {
+      "value": 0,
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "cta_urgency": {
+      "value": 1,
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "cta_exclusive": {
+      "value": 0,
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "cta_strength": {
+      "value": 2,
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "first_cta_time_s": {
+      "value": 103.73,
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "first_product_time_s": {
+      "value": 11.56,
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "first_price_time_s": {
+      "value": 0.0,
+      "status": "observed",
+      "confidence": 0.8,
+      "source": "script",
+      "evidence": "价格带/价格出现"
+    },
+    "stage_completeness": {
+      "value": 4,
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "hook_share": {
+      "value": 0.108,
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "intro_share": {
+      "value": 0.74,
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "cta_share": {
+      "value": 0.152,
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "info_focus": {
+      "value": 1,
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "colloquial_style": {
+      "value": 1,
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "repetition_emphasis": {
+      "value": 1,
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "benefit_led_weak_product": {
+      "value": 0,
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    }
+  },
+  "stage_timeline": [
+    {
+      "stage": "S1",
+      "start": 1.44,
+      "end": 9.1,
+      "subtype": "真人体验背书",
+      "text": "不好意思啊，这个二u二已已经小半年美国了，有一些姐妹等的已经不能再等了，已经等成这个样子了。 说的已经在外面开始买小样了，就等着在我这儿买。",
+      "estimated": false
+    },
+    {
+      "stage": "S3",
+      "start": 9.1,
+      "end": 11.56,
+      "subtype": "转化机制",
+      "text": "因为确实我这机制好，并且新疆包邮。",
+      "estimated": false
+    },
+    {
+      "stage": "S2",
+      "start": 11.56,
+      "end": 81.08,
+      "subtype": "使用经历背书",
+      "text": "这个实打实的是我的一个爱用粉底液啊。 我是去年夏天开始用他们家的这个粉底液，冬天在干燥的新疆也好，还是刚刚到杭州这个适应环境的时候也好，全程都是他在陪我去游泳池测评的。 那个也是他在婚礼上哭的不成样子，也不脱妆的。 还是他从那时候开始就一直",
+      "estimated": false
+    },
+    {
+      "stage": "S3",
+      "start": 81.08,
+      "end": 100.55,
+      "subtype": "转化机制",
+      "text": "你无论用什么雷霆手法，最后你拿它给你赠的粉扑，给它拍开拍匀秒变那种上千块钱的粉霜，才能给你带来的那种贵妇奶油肌。 秋冬换季的时候，真的一定要用这种滋润。 但是持妆八脸的底妆，这次啊我准备出发去ioe的总部去给咱播专场，一直在等我播底妆去给i",
+      "estimated": false
+    },
+    {
+      "stage": "S2",
+      "start": 100.57,
+      "end": 103.729,
+      "subtype": "使用经历背书",
+      "text": "大家秋冬想换一款粉底液的姐妹，一定别错过。",
+      "estimated": false
+    },
+    {
+      "stage": "S4",
+      "start": 103.729,
+      "end": 106.994,
+      "subtype": "行动引导",
+      "text": "蹲好直播，蹲好视频，这几天给新朋友们好好的种草一波。",
+      "estimated": false
+    }
+  ],
+  "derived": {
+    "stage_durations": {
+      "S1": 7.66,
+      "S3": 21.93,
+      "S2": 72.68,
+      "S4": 3.27
+    },
+    "proof_item_count": 5,
+    "mechanism_item_count": 5,
+    "sell_point_count": 6,
+    "hook_window": "不好意思啊，这个二u二已已经小半年美国了，有一些姐妹等的已经不能再等了，已经等成这个样子了。"
+  },
+  "raw": {
+    "segments": [
+      {
+        "start": 1.44,
+        "end": 6.68,
+        "text": "不好意思啊，这个二u二已已经小半年美国了，有一些姐妹等的已经不能再等了，已经等成这个样子了。",
+        "estimated": false
+      },
+      {
+        "start": 6.68,
+        "end": 9.1,
+        "text": "说的已经在外面开始买小样了，就等着在我这儿买。",
+        "estimated": false
+      },
+      {
+        "start": 9.1,
+        "end": 11.56,
+        "text": "因为确实我这机制好，并且新疆包邮。",
+        "estimated": false
+      },
+      {
+        "start": 11.56,
+        "end": 14.0,
+        "text": "这个实打实的是我的一个爱用粉底液啊。",
+        "estimated": false
+      },
+      {
+        "start": 14.0,
+        "end": 22.49,
+        "text": "我是去年夏天开始用他们家的这个粉底液，冬天在干燥的新疆也好，还是刚刚到杭州这个适应环境的时候也好，全程都是他在陪我去游泳池测评的。",
+        "estimated": false
+      },
+      {
+        "start": 22.49,
+        "end": 24.89,
+        "text": "那个也是他在婚礼上哭的不成样子，也不脱妆的。",
+        "estimated": false
+      },
+      {
+        "start": 24.89,
+        "end": 27.849,
+        "text": "还是他从那时候开始就一直在给朋友推荐，也给你们推荐。",
+        "estimated": false
+      },
+      {
+        "start": 27.849,
+        "end": 32.39,
+        "text": "之前我觉得一个带货博主，你一年半快2年不换粉底液，实在是有点不好意思了吧。",
+        "estimated": false
+      },
+      {
+        "start": 32.39,
+        "end": 36.129,
+        "text": "所以来来回回试了好多其他牌子的粉底液呀，气垫啊，上回回新疆带了没有？",
+        "estimated": false
+      },
+      {
+        "start": 36.129,
+        "end": 47.66,
+        "text": "78瓶有56瓶了，但是之前因为在滋润的杭州，让我的皮肤有了一种，哎，我用啥都特别好的感觉，就这次回新疆待了一个多月，哎，老实了，又啥都不得劲儿整东西，然后我就把我妈买了玩，一又拿回来用。",
+        "estimated": false
+      },
+      {
+        "start": 47.7,
+        "end": 53.4,
+        "text": "果然一到秋冬一到干燥的地方还得对，因为它就是那种奶油肌的感觉。",
+        "estimated": false
+      },
+      {
+        "start": 53.4,
+        "end": 59.66,
+        "text": "润但是不水不会因为润就不遮，同时不会因为遮和持妆又搞得特别特别干。",
+        "estimated": false
+      },
+      {
+        "start": 59.66,
+        "end": 62.41,
+        "text": "因为我从去年播到现在，好多姐妹也已经爱上它了。",
+        "estimated": false
+      },
+      {
+        "start": 62.41,
+        "end": 73.47,
+        "text": "油皮姐妹给我的形容就是啥特别像那个两个字母，但是比它好伺候，不需要那种上妆手法呀，快速呀着急忙慌的干皮姐妹，那就不用说了，尤其是沙漠干皮简直遇到天才了。",
+        "estimated": false
+      },
+      {
+        "start": 73.47,
+        "end": 81.08,
+        "text": "因为我妈，我妹就是服帖扒脸，关键不假，面粉质特别细，而且不挑上妆手法，甚至有些姐妹把它跟bb霜这样去涂。",
+        "estimated": false
+      },
+      {
+        "start": 81.08,
+        "end": 88.24,
+        "text": "你无论用什么雷霆手法，最后你拿它给你赠的粉扑，给它拍开拍匀秒变那种上千块钱的粉霜，才能给你带来的那种贵妇奶油肌。",
+        "estimated": false
+      },
+      {
+        "start": 88.24,
+        "end": 90.92,
+        "text": "秋冬换季的时候，真的一定要用这种滋润。",
+        "estimated": false
+      },
+      {
+        "start": 90.92,
+        "end": 100.55,
+        "text": "但是持妆八脸的底妆，这次啊我准备出发去ioe的总部去给咱播专场，一直在等我播底妆去给iore，或者是还没用过它。",
+        "estimated": false
+      },
+      {
+        "start": 100.57,
+        "end": 103.729,
+        "text": "大家秋冬想换一款粉底液的姐妹，一定别错过。",
+        "estimated": false
+      },
+      {
+        "start": 103.729,
+        "end": 106.994,
+        "text": "蹲好直播，蹲好视频，这几天给新朋友们好好的种草一波。",
+        "estimated": false
+      }
+    ],
+    "timeline": [
+      {
+        "stage": "S1",
+        "start": 1.44,
+        "end": 9.1,
+        "text": "不好意思啊，这个二u二已已经小半年美国了，有一些姐妹等的已经不能再等了，已经等成这个样子了。 说的已经在外面开始买小样了，就等着在我这儿买。"
+      },
+      {
+        "stage": "S3",
+        "start": 9.1,
+        "end": 11.56,
+        "text": "因为确实我这机制好，并且新疆包邮。"
+      },
+      {
+        "stage": "S2",
+        "start": 11.56,
+        "end": 81.08,
+        "text": "这个实打实的是我的一个爱用粉底液啊。 我是去年夏天开始用他们家的这个粉底液，冬天在干燥的新疆也好，还是刚刚到杭州这个适应环境的时候也好，全程都是他在陪我去游泳池测评的。 那个也是他在婚礼上哭的不成样子，也不脱妆的。 还是他从那时候开始就一直在给朋友推荐，也给你们推荐。 之前我觉得一个带货博主，你一年半快2年不换粉底液，实在是有点不好意思了吧。 所以来来回回试了好多其他牌子的粉底液呀，气垫啊，上回回"
+      },
+      {
+        "stage": "S3",
+        "start": 81.08,
+        "end": 100.55,
+        "text": "你无论用什么雷霆手法，最后你拿它给你赠的粉扑，给它拍开拍匀秒变那种上千块钱的粉霜，才能给你带来的那种贵妇奶油肌。 秋冬换季的时候，真的一定要用这种滋润。 但是持妆八脸的底妆，这次啊我准备出发去ioe的总部去给咱播专场，一直在等我播底妆去给iore，或者是还没用过它。"
+      },
+      {
+        "stage": "S2",
+        "start": 100.57,
+        "end": 103.729,
+        "text": "大家秋冬想换一款粉底液的姐妹，一定别错过。"
+      },
+      {
+        "stage": "S4",
+        "start": 103.729,
+        "end": 106.994,
+        "text": "蹲好直播，蹲好视频，这几天给新朋友们好好的种草一波。"
+      }
+    ]
+  },
+  "quality": {
+    "coverage": 1.0,
+    "missing": [],
+    "warnings": [
+      "coded_features 覆盖了 39 个规则初值（source=agent）"
+    ],
+    "text_coverage": 1.0,
+    "visual_coverage": 0.0
+  }
+}

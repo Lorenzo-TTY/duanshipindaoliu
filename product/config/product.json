@@ -1,0 +1,89 @@
+{
+  "app": {
+    "name": "LIVEFLOW Quant Studio",
+    "version": "3.2.0"
+  },
+  "server": {
+    "host": "127.0.0.1",
+    "port": 8787,
+    "port_retries": 10,
+    "open_browser": true,
+    "max_json_mb": 4,
+    "max_upload_mb": 300
+  },
+  "skill": {
+    "python": "",
+    "timeout_s": 120,
+    "decompose_timeout_s": 300,
+    "category_id": "beauty_base",
+    "probe_numpy_pillow": true
+  },
+  "ffmpeg": "",
+  "mode": "customer",
+  "provider": {
+    "enabled": true,
+    "token": "",
+    "query_flag": "provider"
+  },
+  "survey": {
+    "max_questions": 14,
+    "max_follow_ups": 6,
+    "max_follow_ups_per_module": 2,
+    "max_depth": 2,
+    "max_ai_followups": 1
+  },
+  "script": {
+    "engine_path": "app/web/js/content/script/script_engine.py",
+    "templates_path": "app/web/js/content/script/script_templates.json",
+    "default_duration": 30
+  },
+  "userdata": {
+    "root": "userdata",
+    "max_upload_mb": 300,
+    "max_project_mb": 2000,
+    "cleanup_days": 30
+  },
+  "workspace": {
+    "enabled": true,
+    "max_upload_mb": 300,
+    "zip_max_mb": 200,
+    "zip_max_files": 2000,
+    "zip_max_uncompressed_mb": 200
+  },
+  "deepseek": {
+    "base_url": "https://api.deepseek.com",
+    "model": "deepseek-flash",
+    "models": [
+      "deepseek-flash",
+      "deepseek-v4-pro",
+      "deepseek-chat",
+      "deepseek-reasoner"
+    ],
+    "timeout_s": 60,
+    "api_key": ""
+  },
+  "features": {
+    "chat": true,
+    "decompose": true,
+    "indicators": true
+  },
+  "asr": {
+    "enabled": true,
+    "python": "C:\\Users\\TT\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+    "models": [
+      "small",
+      "base",
+      "tiny"
+    ],
+    "language": "zh",
+    "timeout_s": 300
+  },
+  "index": {
+    "auto": true,
+    "keyframes_per_segment": 2,
+    "max_segments": 24,
+    "decompose_timeout_s": 300
+  },
+  "model": "deepseek-flash",
+  "base_url": "https://api.deepseek.com"
+}

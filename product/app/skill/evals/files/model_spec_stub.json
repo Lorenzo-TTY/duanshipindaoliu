@@ -1,0 +1,19 @@
+{
+  "model_version": "0.1.1-stub",
+  "calibration_status": "provisional",
+  "dimension_weights": {
+    "D1_hook": 0.2,
+    "D2_proof": 0.24,
+    "D3_mechanism": 0.18,
+    "D4_cta": 0.15,
+    "D5_visual": 0.12,
+    "D6_structure": 0.11
+  },
+  "grade_thresholds": {
+    "S": 82,
+    "A": 70,
+    "B": 56,
+    "C": 43
+  },
+  "notes": "eval stub only, not a calibrated spec"
+}

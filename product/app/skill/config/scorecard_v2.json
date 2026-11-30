@@ -1,0 +1,1531 @@
+{
+  "schema_version": "2.0.0",
+  "scorecard_engine": "multi_factor_v2",
+  "model_id": "daoliu-quant",
+  "model_version": "2.0.0-frozen",
+  "status": "frozen",
+  "status_note": "model_spec_v2 v2.0.0-frozen（Lead 2026-11-06 冻结）：指标层/维度层/类别层权重与 DEI 阈值按冻结公式；valid n=35/54（coverage≥0.75）；E 批三档 pairwise 85.4%/相邻 100%。",
+  "updated": "2026-11-06",
+  "target": {
+    "id": "DEI",
+    "name": "导流效果指数（DEI, 0-100）",
+    "definition": "DEI = 100 × Σ_d W_{d|k,intent} × Z_d / Σ W_{d|k,intent}；Z_d 为 4 个效果维度的潜变量得分（指标实测或内容因子代理）",
+    "unit": "0-100",
+    "not_point_prediction": true,
+    "note": "DEI 是综合展示/排序指标，不作为唯一验证目标；验证仍以可观测指标（I1 份额 / I2 穿透率 / I5-I6 承接）为准。"
+  },
+  "indicator_weights_file": "config/weights/indicator_weights.yaml",
+  "dimension_weights_file": "config/weights/dimension_weights.yaml",
+  "class_weights_file": "config/weights/class_weights.yaml",
+  "archetypes_file": "config/archetypes.yaml",
+  "effect_dimensions": [
+    {
+      "id": "D-A",
+      "name": "导流份额",
+      "prior_weight": 0.402463,
+      "indicators": [
+        "I1",
+        "I9"
+      ],
+      "role": "主目标构念"
+    },
+    {
+      "id": "D-B",
+      "name": "引流效率",
+      "prior_weight": 0.266981,
+      "indicators": [
+        "I2",
+        "I3"
+      ],
+      "role": "承接效率（与 D-A 构念相反，显式张力）"
+    },
+    {
+      "id": "D-C",
+      "name": "规模与承接",
+      "prior_weight": 0.220935,
+      "indicators": [
+        "I4",
+        "I5",
+        "I6",
+        "I8"
+      ],
+      "role": "规模/停留/成交效率"
+    },
+    {
+      "id": "D-D",
+      "name": "内容流量能力",
+      "prior_weight": 0.109621,
+      "indicators": [
+        "I7"
+      ],
+      "role": "控制/低权重（曝光能力，不作导流 Y）"
+    }
+  ],
+  "indicators": [
+    {
+      "id": "I1",
+      "name": "短视频引流占比",
+      "dimension": "D-A",
+      "source": "metrics.video_share",
+      "transform": "linear",
+      "min": 0.0,
+      "max": 0.6,
+      "direction": "positive",
+      "weight_ahp": 0.832,
+      "coverage_n": 34,
+      "missing": "drop",
+      "coverage_scope": "全样本非空（n=54 中非空计数；L1 覆盖见 model_method_v2 §5）"
+    },
+    {
+      "id": "I9",
+      "name": "自然流量占比",
+      "dimension": "D-A",
+      "source": "live_context.paid_ratio",
+      "transform": "inverse_linear",
+      "min": 0.0,
+      "max": 1.0,
+      "direction": "positive",
+      "weight_ahp": 0.168,
+      "coverage_n": 12,
+      "missing": "drop",
+      "coverage_scope": "全样本非空（n=54 中非空计数；L1 覆盖见 model_method_v2 §5）"
+    },
+    {
+      "id": "I2",
+      "name": "平台穿透率",
+      "dimension": "D-B",
+      "source": "live_context.platform_penetration",
+      "transform": "linear",
+      "min": 0.0,
+      "max": 0.2,
+      "direction": "positive",
+      "weight_ahp": 0.314,
+      "coverage_n": 36,
+      "missing": "drop",
+      "coverage_scope": "全样本非空（n=54 中非空计数；L1 覆盖见 model_method_v2 §5）"
+    },
+    {
+      "id": "I3",
+      "name": "曝光进房效率",
+      "dimension": "D-B",
+      "source": "metrics.entry_rate",
+      "transform": "linear",
+      "min": 0.0,
+      "max": 0.15,
+      "direction": "positive",
+      "weight_ahp": 0.686,
+      "coverage_n": 31,
+      "missing": "drop",
+      "coverage_scope": "全样本非空（n=54 中非空计数；L1 覆盖见 model_method_v2 §5）"
+    },
+    {
+      "id": "I4",
+      "name": "引流观看人次(log)",
+      "dimension": "D-C",
+      "source": "metrics.attributed_views",
+      "transform": "log10",
+      "min": 2.0,
+      "max": 6.0,
+      "direction": "positive",
+      "weight_ahp": 0.451,
+      "coverage_n": 34,
+      "missing": "drop",
+      "coverage_scope": "全样本非空（n=54 中非空计数；L1 覆盖见 model_method_v2 §5）"
+    },
+    {
+      "id": "I5",
+      "name": "承接质量",
+      "dimension": "D-C",
+      "source": "metrics.engagement_index",
+      "transform": "linear",
+      "min": 0.0,
+      "max": 1.0,
+      "direction": "positive",
+      "weight_ahp": 0.242,
+      "coverage_n": 24,
+      "missing": "drop",
+      "coverage_scope": "全样本非空（n=54 中非空计数；L1 覆盖见 model_method_v2 §5）"
+    },
+    {
+      "id": "I6",
+      "name": "成交效率",
+      "dimension": "D-C",
+      "source": "metrics.conversion_rate",
+      "transform": "linear",
+      "min": 0.0,
+      "max": 0.1,
+      "direction": "positive",
+      "weight_ahp": 0.242,
+      "coverage_n": 54,
+      "missing": "drop",
+      "coverage_scope": "全样本非空（n=54 中非空计数；L1 覆盖见 model_method_v2 §5）"
+    },
+    {
+      "id": "I8",
+      "name": "视频引导销量增量",
+      "dimension": "D-C",
+      "source": "metrics.sales_lift",
+      "transform": "linear",
+      "min": 0.0,
+      "max": 1.0,
+      "direction": "positive",
+      "weight_ahp": 0.065,
+      "coverage_n": 12,
+      "missing": "drop",
+      "coverage_scope": "全样本非空（n=54 中非空计数；L1 覆盖见 model_method_v2 §5）"
+    },
+    {
+      "id": "I7",
+      "name": "视频曝光量(log)",
+      "dimension": "D-D",
+      "source": "live_context.video_exposure",
+      "transform": "log10",
+      "min": 2.0,
+      "max": 7.0,
+      "direction": "positive",
+      "weight_ahp": 1.0,
+      "coverage_n": 48,
+      "missing": "drop",
+      "coverage_scope": "全样本非空（n=54 中非空计数；L1 覆盖见 model_method_v2 §5）"
+    }
+  ],
+  "content_factors": [
+    {
+      "id": "F1_hook",
+      "name": "钩子力",
+      "features": [
+        {
+          "source_feature": "hook_strength",
+          "type": "linear",
+          "min": 0,
+          "max": 3,
+          "weight": 0.6
+        },
+        {
+          "source_feature": "hook_type",
+          "type": "enum_map",
+          "weight": 0.4,
+          "map": {
+            "痛点直击": 1.0,
+            "优惠稀缺前置": 0.9,
+            "悬念反转": 0.9,
+            "效果展示": 0.85,
+            "真人体验背书": 0.8,
+            "剧情场景": 0.6,
+            "其他弱关联": 0.3,
+            "无文案": 0.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "F2_proof",
+      "name": "证明力",
+      "features": [
+        {
+          "source_feature": "proof_strength",
+          "type": "linear",
+          "min": 0,
+          "max": 3,
+          "weight": 0.5
+        },
+        {
+          "source_feature": "has_demo_proof",
+          "type": "binary",
+          "weight": 0.2
+        },
+        {
+          "source_feature": "has_comparison",
+          "type": "binary",
+          "weight": 0.15
+        },
+        {
+          "source_feature": "has_specific_number",
+          "type": "binary",
+          "weight": 0.15
+        }
+      ]
+    },
+    {
+      "id": "F3_mechanism",
+      "name": "机制力",
+      "features": [
+        {
+          "source_feature": "mechanism_strength",
+          "type": "linear",
+          "min": 0,
+          "max": 3,
+          "weight": 0.5
+        },
+        {
+          "source_feature": "has_gift_bundle",
+          "type": "binary",
+          "weight": 0.2
+        },
+        {
+          "source_feature": "has_price_anchor",
+          "type": "binary",
+          "weight": 0.2
+        },
+        {
+          "source_feature": "has_urgency",
+          "type": "binary",
+          "weight": 0.1
+        }
+      ]
+    },
+    {
+      "id": "F4_visual",
+      "name": "画面力",
+      "features": [
+        {
+          "source_feature": "visual_quality_score",
+          "type": "linear",
+          "min": 1,
+          "max": 3,
+          "weight": 0.35
+        },
+        {
+          "source_feature": "product_visibility",
+          "type": "linear",
+          "min": 0,
+          "max": 3,
+          "weight": 0.3
+        },
+        {
+          "source_feature": "face_presence",
+          "type": "linear",
+          "min": 0,
+          "max": 2,
+          "weight": 0.2
+        },
+        {
+          "source_feature": "subtitle_presence",
+          "type": "binary",
+          "weight": 0.15
+        }
+      ]
+    },
+    {
+      "id": "F5_structure",
+      "name": "结构力",
+      "features": [
+        {
+          "source_feature": "stage_completeness",
+          "type": "linear",
+          "min": 0,
+          "max": 4,
+          "weight": 0.45
+        },
+        {
+          "source_feature": "v_text_consistency",
+          "type": "linear",
+          "min": 0,
+          "max": 3,
+          "weight": 0.3
+        },
+        {
+          "source_feature": "info_focus",
+          "type": "linear",
+          "min": 0,
+          "max": 2,
+          "weight": 0.25
+        }
+      ]
+    }
+  ],
+  "dei": {
+    "formula": "DEI = 100 × Σ_d W_{d|k,intent} × Z_d / Σ W_{d|k,intent}",
+    "tier_thresholds": {
+      "S": 67.04,
+      "A": 54.9,
+      "B": 46.02,
+      "C": 38.52
+    },
+    "tier_label_map": {
+      "S": "S-标杆",
+      "A": "A-优秀",
+      "B": "B-合格",
+      "C": "C-偏弱",
+      "D": "D-待优化"
+    },
+    "tier_note": "冻结参考分布阈值 S≥67.04/A≥54.90/B≥46.02/C≥38.52（valid n=35）；D<38.52。",
+    "sensitivity": {
+      "perturbation": 0.2,
+      "method": "每个可用维度权重 ±20%（其余按比例重归一化）网格，报 DEI 区间与最大偏移"
+    },
+    "proxy_warning": "在没有 I1/I2/I4-I8 实测指标时，DEI 由内容因子代理构成（source=proxy），只能解释为「内容导流潜力」，不是实测效果。",
+    "coverage_valid_threshold": 0.75,
+    "coverage_note": "DEI_coverage = 实测可用维度权重和；<0.75 不给有效 DEI（输出 diagnostic + flag DEI_LOW_COVERAGE）。",
+    "dual_label": {
+      "primary_weight": 0.7,
+      "secondary_weight": 0.3,
+      "note": "K1/K2 双强（mech>=2 & proof>=2）类内权重按 primary+secondary 0.7/0.3 混合"
+    },
+    "reference_distribution": [],
+    "tier_percentile_cutoffs": {
+      "S": 80,
+      "A": 60,
+      "B": 40,
+      "C": 20
+    },
+    "tier_basis": "DEI_class 在参考分布（33 条有效样本）中的百分位；对应 modeler reference_percentile（P80/P60/P40/P20）",
+    "reference_tiers": {
+      "basis": "frozen_explicit_thresholds",
+      "valid_n": 35,
+      "dist_range": [
+        14.8665,
+        80.3578
+      ]
+    },
+    "valid_n": 35
+  },
+  "confidence": {
+    "coverage_based": {
+      "high_min": 0.95,
+      "medium_min": 0.6
+    },
+    "proxy_penalty": 0.65,
+    "missing_penalty_per_dim": 0.08,
+    "note": "coverage=可用维度权重和；全代理时乘 proxy_penalty；缺失维度每个再降 0.08。"
+  },
+  "metric_scope": {
+    "target": "DEI（4 维加权综合：份额/效率/规模承接/流量能力）",
+    "target_batches": "指标覆盖：I1 n=17、I2 n=36、I4 n=17、I5/I6 n=24、I7 n=54、I9 n=12",
+    "not_targets": [
+      "DEI 不是成交额/ROI 预测",
+      "I7 曝光量不作导流 Y",
+      "I2 穿透率与 I1 份额构念相反不得直接相加"
+    ],
+    "population": "底妆类抖音直播导流短视频；E 批同口径为主要校准集",
+    "conditional_distribution_warning": "L1 中 D/B 5 条为「视频为最大来源」子集，属条件分布；跨批外推未通过（Round1 已验证）。"
+  },
+  "caveats": [
+    "n=54（真正可验证的份额样本 L1=17）；任何 ρ 的簇 bootstrap CI 都很宽，不给点预测。",
+    "I1 与 I2 构念相反（L1 内 ρ≈-0.76）且 I2 的跨批口径可能不同；DEI 中 I2 总权重被硬约束 ≤0.10，并作'份额高但穿透低=大场稀释'的情境解释。",
+    "I6（RPM/UV/转化率）覆盖 54 但主要来自同批 RPM 分位，RPM=考古加分钟产出、受直播时长/账号体量混淆 → 权重 0.235×0.25≈0.06，且做 drop 敏感性。",
+    "I8（视频引导成交增量）仅 12 条且语义弱（列表↗数据，口径未完全核实）→ 权重 0.082×0.25≈0.02。",
+    "I7 曝光仅作'流量能力'控制维度（权重 0.10），不是导流目标；曝光<1000 的 6 条无效值已剔除。",
+    "D-A 的 I9（自然流量占比）仅 E 批 12 条，其余样本 D-A 实为 I1 单指标；I9 的调节方向为正但证据弱。",
+    "DEI 对金标三档的 83.3% pairwise 一致性包含 I1 成分（构成性效度），不是独立预测验证；去掉份额维度后 pairwise 仅 33%，说明金标本身是份额口径。",
+    "非份额维度（效率/规模承接/流量能力）缺少独立外部结果锚点（成交/增量样本 <12 且与指标重叠），其增量效度无法在本数据中验证。",
+    "内容→效果的结构模型只有'钩子力+画面说服力'两个杠杆；只能弱预测份额（OOF ρ≈0.39~0.44）与效率（≈0.31）；I4/I5/I6/I7/I8/I9 不可预测。",
+    "付费占比是未观测混杂：钩子力与自然流量占比 ρ=-0.63（n=12）→ 强钩子素材可能更多来自投放；不得声称内容因果。",
+    "类别权重：类内先验 + EB 收缩后与全局 τ≈0.95，E 三档 pairwise Δ 不显著 → '类内差异化'目前先验主导，待扩样验证。",
+    "单一品类（底妆）、单一平台、2025 双11 时点；跨品类/跨季节外推未验证。"
+  ],
+  "generated_from": "work/rubrics/round2_multi_factor_framework.md §2-3（占位；TODO model_spec_v2）",
+  "changelog": [
+    {
+      "version": "2.0-placeholder",
+      "date": "2026-11-06",
+      "change": "Round2 多因子框架接口冻结：4 效果维度 + 9 指标 + 5 内容因子 + 类别条件化权重 + DEI + 敏感性；权重全部配置化。"
+    },
+    {
+      "version": "2.0.0-rc",
+      "date": "2026-11-06",
+      "change": "接入 model_spec_v2 v0.9：EB 维度权重 0.4025/0.2670/0.2209/0.1096；指标层组合权重；18 行类别矩阵；DEI reference_percentile 阈值 S67.7/A54.7/B47.3/C41.0；coverage<0.75 无效；双标签 0.7/0.3。"
+    },
+    {
+      "version": "2.0.0-rc",
+      "date": "2026-11-06",
+      "change": "接入 model_spec_v2 v0.9：EB 维度权重 0.4025/0.2670/0.2209/0.1096；指标层组合权重；18 行类别矩阵；DEI reference_percentile 阈值 S67.7/A54.7/B47.3/C41.0；coverage<0.75 无效；双标签 0.7/0.3。"
+    }
+  ],
+  "fallback": {
+    "to_engine": "v1",
+    "min_measured_dimensions": 2,
+    "measured_source_in": [
+      "measured",
+      "blend"
+    ],
+    "reason_template": "实测维度 {n} < {min}（DEI 需要 I1/I2/I5 等至少 2 个维度有实测指标），自动回退 v1 两维评分卡并标注原因",
+    "note": "内容代理充足不等于指标覆盖充足：v2 DEI 的对外解读必须在实测维度≥2 时进行；否则回退 v1（engine=v1）并在报告/摘要中标注 FALLBACK_TO_V1。"
+  },
+  "geometric_variant": {
+    "enabled": true,
+    "formula": "DEI_geo = 100 × Π_d (Z_d/100)^{W_d}",
+    "note": "researcher 建议：份额与穿透率在 E 批内 r≈-0.83，线性加权存在补偿悖论；几何/乘法漏斗作为稳健性对照输出（dei.geometric），不替代线性主口径。"
+  },
+  "source_spec": "work/model/round2/model_spec_v2.json",
+  "content_structural_model": {
+    "feature_contract": {
+      "features": [
+        "v1_dim_hook",
+        "v1_dim_pain",
+        "v1_dim_proof",
+        "v1_dim_mech",
+        "v1_dim_cta",
+        "v1_dim_struct",
+        "v1_dim_visual"
+      ],
+      "gated": [
+        "v1_dim_hook",
+        "v1_dim_visual"
+      ],
+      "gated_names": [
+        "钩子力",
+        "画面说服力"
+      ],
+      "source": "v1 frozen per_video_scores.csv 的 dim_hook / dim_visual（0-100）",
+      "note": "只使用 v1 证据门槛通过的两个内容维度；其余 5 维（痛点/证明/机制/CTA/结构）在 v1 判为 D_contradictory，禁止进入结构模型。"
+    },
+    "model": "shared-feature multi-task ridge（同一 2 维特征集分别拟合各指标，逐任务内层留簇 CV 选 α）",
+    "reliability_rule": "r_j = max(0, OOF ρ_j)；预测指标 = mean_j + r_j·(pred_j − mean_j)。未通过验证的信号（r=0）不进入内容 DEI，避免噪声/负相关污染。",
+    "indicator_predictability": [
+      {
+        "indicator": "I1",
+        "n": 34,
+        "alpha": 30.0,
+        "oof_rho": 0.388629948317525,
+        "p": 0.02798600699650175,
+        "ci_lo": 0.014115148275770472,
+        "ci_hi": 0.6468684365805082,
+        "reliability": 0.388629948317525
+      },
+      {
+        "indicator": "I2",
+        "n": 36,
+        "alpha": 100.0,
+        "oof_rho": 0.12910284570843683,
+        "p": 0.45177411294352826,
+        "ci_lo": -0.18239085806473956,
+        "ci_hi": 0.42666509363309263,
+        "reliability": 0.12910284570843683
+      },
+      {
+        "indicator": "I3",
+        "n": 31,
+        "alpha": 30.0,
+        "oof_rho": -0.03307452001695086,
+        "p": 0.8600699650174912,
+        "ci_lo": -0.38053876668928743,
+        "ci_hi": 0.33800862292926853,
+        "reliability": 0.0
+      },
+      {
+        "indicator": "I4",
+        "n": 34,
+        "alpha": 300.0,
+        "oof_rho": -0.2814458232473482,
+        "p": 0.11344327836081959,
+        "ci_lo": -0.6037760163067073,
+        "ci_hi": 0.027285861442379197,
+        "reliability": 0.0
+      },
+      {
+        "indicator": "I5",
+        "n": 24,
+        "alpha": 300.0,
+        "oof_rho": -0.6433232448515519,
+        "p": 0.0004997501249375312,
+        "ci_lo": -0.8743095213355296,
+        "ci_hi": -0.2422780766990879,
+        "reliability": 0.0
+      },
+      {
+        "indicator": "I6",
+        "n": 54,
+        "alpha": 300.0,
+        "oof_rho": -0.025521207263648402,
+        "p": 0.8430784607696152,
+        "ci_lo": -0.3126142024678092,
+        "ci_hi": 0.2565873617081619,
+        "reliability": 0.0
+      },
+      {
+        "indicator": "I7",
+        "n": 48,
+        "alpha": 300.0,
+        "oof_rho": -0.05080881562148657,
+        "p": 0.7396301849075462,
+        "ci_lo": -0.3656981146129537,
+        "ci_hi": 0.27264195623008625,
+        "reliability": 0.0
+      },
+      {
+        "indicator": "I8",
+        "n": 12,
+        "alpha": 300.0,
+        "oof_rho": -0.2937062937062937,
+        "p": 0.36281859070464767,
+        "ci_lo": -0.81996833060194,
+        "ci_hi": 0.30595553592461683,
+        "reliability": 0.0
+      },
+      {
+        "indicator": "I9",
+        "n": 12,
+        "alpha": 1.0,
+        "oof_rho": 0.3719321140859271,
+        "p": 0.24187906046976512,
+        "ci_lo": -0.5957299859031611,
+        "ci_hi": 0.7545913154773374,
+        "reliability": 0.3719321140859271
+      }
+    ],
+    "dimension_predictability": [
+      {
+        "dimension": "share",
+        "n": 34,
+        "alpha": 30.0,
+        "oof_rho": 0.38098877748941795,
+        "p": 0.02948525737131434
+      },
+      {
+        "dimension": "efficiency",
+        "n": 52,
+        "alpha": 30.0,
+        "oof_rho": 0.3069435853376366,
+        "p": 0.025987006496751622
+      },
+      {
+        "dimension": "scale_capacity",
+        "n": 54,
+        "alpha": 300.0,
+        "oof_rho": -0.11355709321553714,
+        "p": 0.40429785107446276
+      },
+      {
+        "dimension": "traffic_ability",
+        "n": 48,
+        "alpha": 300.0,
+        "oof_rho": -0.05080881562148657,
+        "p": 0.7396301849075462
+      }
+    ],
+    "dei_predictability": {
+      "n": 54,
+      "rho": -0.007433243765367486,
+      "p": 0.9625187406296851
+    },
+    "content_dei": {
+      "rho_vs_observed_dei": {
+        "n": 33,
+        "rho": -0.16096949941831498,
+        "p": 0.36231884057971014
+      },
+      "rho_vs_share_valid": {
+        "n": 33,
+        "rho": 0.1638111209033735,
+        "p": 0.3423288355822089
+      },
+      "rho_vs_share_L1": {
+        "n": 17,
+        "rho": 0.2515339316752805,
+        "p": 0.30884557721139433
+      },
+      "class_tau": 0.9419604644395025
+    },
+    "predicted_share": {
+      "rho_vs_share_L1": {
+        "n": 17,
+        "rho": 0.4944788998299416,
+        "p": 0.051974012993503245
+      },
+      "rho_vs_share_valid": {
+        "n": 33,
+        "rho": 0.4623485310395215,
+        "p": 0.0074962518740629685
+      }
+    },
+    "baselines": {
+      "v1_score_L1": {
+        "n": 17,
+        "rho": 0.5361967226443783,
+        "p": 0.030984507746126936
+      },
+      "v1_score_valid": {
+        "n": 33,
+        "rho": 0.49251864203185164,
+        "p": 0.005497251374312844
+      },
+      "v1_score_E": {
+        "n": 12,
+        "rho": 0.6631619770022662,
+        "p": 0.015992003998001
+      }
+    },
+    "leave_batch_out": [
+      {
+        "batch": "A",
+        "n_train": 22,
+        "n_test": 12,
+        "rho": 0.3356643356643357,
+        "note": ""
+      },
+      {
+        "batch": "B",
+        "n_train": 33,
+        "n_test": 1,
+        "rho": null,
+        "note": "insufficient"
+      },
+      {
+        "batch": "C",
+        "n_train": 29,
+        "n_test": 5,
+        "rho": -0.7999999999999999,
+        "note": ""
+      },
+      {
+        "batch": "D",
+        "n_train": 30,
+        "n_test": 4,
+        "rho": 0.0,
+        "note": ""
+      },
+      {
+        "batch": "E",
+        "n_train": 22,
+        "n_test": 12,
+        "rho": 0.6912323252351664,
+        "note": ""
+      }
+    ],
+    "content_tier": {
+      "content_DEI": {
+        "ok": true,
+        "thresholds": {
+          "t_SA": 51.2,
+          "t_AB": 50.7,
+          "t_BC": 50.6,
+          "t_CD": 50.1
+        },
+        "exact": 0.5,
+        "adjacent": 0.8333333333333334,
+        "pairwise": {
+          "acc_high>mid": 0.9375,
+          "acc_high>low": 0.75,
+          "acc_mid>low": 0.5625,
+          "acc_overall": 0.75,
+          "n_ties": 1.0
+        },
+        "confusion": {
+          "中->低": 3,
+          "中->高": 1,
+          "低->低": 3,
+          "低->高": 1,
+          "高->低": 1,
+          "高->高": 3
+        }
+      },
+      "content_DEI_class": {
+        "ok": true,
+        "thresholds": {
+          "t_SA": 51.2,
+          "t_AB": 50.7,
+          "t_BC": 50.5,
+          "t_CD": 50.0
+        },
+        "exact": 0.5,
+        "adjacent": 0.9166666666666666,
+        "pairwise": {
+          "acc_high>mid": 0.9375,
+          "acc_high>low": 0.8125,
+          "acc_mid>low": 0.5625,
+          "acc_overall": 0.7708333333333334,
+          "n_ties": 0.0
+        },
+        "confusion": {
+          "中->中": 0,
+          "中->低": 3,
+          "中->高": 1,
+          "低->中": 0,
+          "低->低": 3,
+          "低->高": 1,
+          "高->中": 1,
+          "高->低": 0,
+          "高->高": 3
+        }
+      },
+      "pred_share": {
+        "ok": true,
+        "thresholds": {
+          "t_SA": 52.0,
+          "t_AB": 50.5,
+          "t_BC": 49.6,
+          "t_CD": 48.9
+        },
+        "exact": 0.5,
+        "adjacent": 0.9166666666666666,
+        "pairwise": {
+          "acc_high>mid": 0.9375,
+          "acc_high>low": 0.875,
+          "acc_mid>low": 0.5625,
+          "acc_overall": 0.7916666666666666,
+          "n_ties": 1.0
+        },
+        "confusion": {
+          "中->中": 1,
+          "中->低": 2,
+          "中->高": 1,
+          "低->中": 1,
+          "低->低": 2,
+          "低->高": 1,
+          "高->中": 1,
+          "高->低": 0,
+          "高->高": 3
+        }
+      },
+      "v1_score": {
+        "ok": true,
+        "thresholds": {
+          "t_SA": 80.3,
+          "t_AB": 73.2,
+          "t_BC": 67.4,
+          "t_CD": 64.7
+        },
+        "exact": 0.5833333333333334,
+        "adjacent": 0.8333333333333334,
+        "pairwise": {
+          "acc_high>mid": 0.9375,
+          "acc_high>low": 0.875,
+          "acc_mid>low": 0.5625,
+          "acc_overall": 0.7916666666666666,
+          "n_ties": 1.0
+        },
+        "confusion": {
+          "中->中": 1,
+          "中->低": 2,
+          "中->高": 1,
+          "低->中": 0,
+          "低->低": 2,
+          "低->高": 2,
+          "高->中": 0,
+          "高->低": 0,
+          "高->高": 4
+        }
+      }
+    },
+    "prediction_formula": "pred_dim = Σ_j w_{d,j}·pred_P(I_j)；pred_P(I_j)=mean_j+r_j·(raw_pred_j−mean_j)，r_j=max(0, OOF ρ_j)（未验证信号不进入）。"
+  },
+  "validation": {
+    "measurement_model": {
+      "dei_E_gold": {
+        "ok": true,
+        "thresholds": {
+          "t_SA": 50.7,
+          "t_AB": 49.4,
+          "t_BC": 44.9,
+          "t_CD": 40.6
+        },
+        "exact": 0.5833333333333334,
+        "adjacent": 0.9166666666666666,
+        "pairwise": {
+          "acc_high>mid": 0.5,
+          "acc_high>low": 1.0,
+          "acc_mid>low": 1.0,
+          "acc_overall": 0.8333333333333334,
+          "n_ties": 0.0
+        },
+        "confusion": {
+          "中->中": 2,
+          "中->低": 0,
+          "中->高": 2,
+          "低->中": 0,
+          "低->低": 4,
+          "低->高": 0,
+          "高->中": 2,
+          "高->低": 1,
+          "高->高": 1
+        }
+      },
+      "variants": {
+        "DEI_EB": {
+          "exact": 0.5833333333333334,
+          "adjacent": 0.9166666666666666,
+          "pairwise_overall": 0.8333333333333334,
+          "thresholds": {
+            "t_SA": 50.7,
+            "t_AB": 49.4,
+            "t_BC": 44.9,
+            "t_CD": 40.6
+          }
+        },
+        "DEI_prior": {
+          "exact": 0.5833333333333334,
+          "adjacent": 0.9166666666666666,
+          "pairwise_overall": 0.8333333333333334,
+          "thresholds": {
+            "t_SA": 50.5,
+            "t_AB": 49.4,
+            "t_BC": 44.0,
+            "t_CD": 39.9
+          }
+        },
+        "DEI_equal": {
+          "exact": 0.4166666666666667,
+          "adjacent": 0.9166666666666666,
+          "pairwise_overall": 0.7083333333333334,
+          "thresholds": {
+            "t_SA": 49.4,
+            "t_AB": 48.9,
+            "t_BC": 44.6,
+            "t_CD": 42.2
+          }
+        },
+        "DEI_no_share": {
+          "exact": 0.25,
+          "adjacent": 0.5833333333333334,
+          "pairwise_overall": 0.3333333333333333,
+          "thresholds": {
+            "t_SA": 47.3,
+            "t_AB": 46.8,
+            "t_BC": 44.7,
+            "t_CD": 43.1
+          }
+        },
+        "DEI_class": {
+          "exact": 0.4166666666666667,
+          "adjacent": 1.0,
+          "pairwise_overall": 0.8333333333333334,
+          "thresholds": {
+            "t_SA": 50.9,
+            "t_AB": 49.5,
+            "t_BC": 43.0,
+            "t_CD": 39.3
+          }
+        },
+        "DEI_geometric": {
+          "exact": 0.3333333333333333,
+          "adjacent": 1.0,
+          "pairwise_overall": 0.7291666666666666,
+          "thresholds": {
+            "t_SA": 47.4,
+            "t_AB": 46.9,
+            "t_BC": 38.7,
+            "t_CD": 36.3
+          }
+        },
+        "DEI_pca1": {
+          "exact": 0.3333333333333333,
+          "adjacent": 0.6666666666666666,
+          "pairwise_overall": 0.4375,
+          "thresholds": {
+            "t_SA": 49.6,
+            "t_AB": 49.1,
+            "t_BC": 52.8,
+            "t_CD": 51.4
+          }
+        }
+      },
+      "construct_note": "DEI 与 E 批人工三档的 pairwise 一致性 83.3%，但该准确性主要来自份额成分（去掉份额维度后 pairwise 仅 33.3%）——金标本身是'份额'口径。",
+      "no_share_variant": {
+        "pairwise": 0.3333333333333333
+      }
+    },
+    "structural_model": {
+      "indicator_predictability": [
+        {
+          "indicator": "I1",
+          "n": 34,
+          "alpha": 30.0,
+          "oof_rho": 0.388629948317525,
+          "p": 0.02798600699650175,
+          "ci_lo": 0.014115148275770472,
+          "ci_hi": 0.6468684365805082,
+          "reliability": 0.388629948317525
+        },
+        {
+          "indicator": "I2",
+          "n": 36,
+          "alpha": 100.0,
+          "oof_rho": 0.12910284570843683,
+          "p": 0.45177411294352826,
+          "ci_lo": -0.18239085806473956,
+          "ci_hi": 0.42666509363309263,
+          "reliability": 0.12910284570843683
+        },
+        {
+          "indicator": "I3",
+          "n": 31,
+          "alpha": 30.0,
+          "oof_rho": -0.03307452001695086,
+          "p": 0.8600699650174912,
+          "ci_lo": -0.38053876668928743,
+          "ci_hi": 0.33800862292926853,
+          "reliability": 0.0
+        },
+        {
+          "indicator": "I4",
+          "n": 34,
+          "alpha": 300.0,
+          "oof_rho": -0.2814458232473482,
+          "p": 0.11344327836081959,
+          "ci_lo": -0.6037760163067073,
+          "ci_hi": 0.027285861442379197,
+          "reliability": 0.0
+        },
+        {
+          "indicator": "I5",
+          "n": 24,
+          "alpha": 300.0,
+          "oof_rho": -0.6433232448515519,
+          "p": 0.0004997501249375312,
+          "ci_lo": -0.8743095213355296,
+          "ci_hi": -0.2422780766990879,
+          "reliability": 0.0
+        },
+        {
+          "indicator": "I6",
+          "n": 54,
+          "alpha": 300.0,
+          "oof_rho": -0.025521207263648402,
+          "p": 0.8430784607696152,
+          "ci_lo": -0.3126142024678092,
+          "ci_hi": 0.2565873617081619,
+          "reliability": 0.0
+        },
+        {
+          "indicator": "I7",
+          "n": 48,
+          "alpha": 300.0,
+          "oof_rho": -0.05080881562148657,
+          "p": 0.7396301849075462,
+          "ci_lo": -0.3656981146129537,
+          "ci_hi": 0.27264195623008625,
+          "reliability": 0.0
+        },
+        {
+          "indicator": "I8",
+          "n": 12,
+          "alpha": 300.0,
+          "oof_rho": -0.2937062937062937,
+          "p": 0.36281859070464767,
+          "ci_lo": -0.81996833060194,
+          "ci_hi": 0.30595553592461683,
+          "reliability": 0.0
+        },
+        {
+          "indicator": "I9",
+          "n": 12,
+          "alpha": 1.0,
+          "oof_rho": 0.3719321140859271,
+          "p": 0.24187906046976512,
+          "ci_lo": -0.5957299859031611,
+          "ci_hi": 0.7545913154773374,
+          "reliability": 0.3719321140859271
+        }
+      ],
+      "dimension_predictability": [
+        {
+          "dimension": "share",
+          "n": 34,
+          "alpha": 30.0,
+          "oof_rho": 0.38098877748941795,
+          "p": 0.02948525737131434
+        },
+        {
+          "dimension": "efficiency",
+          "n": 52,
+          "alpha": 30.0,
+          "oof_rho": 0.3069435853376366,
+          "p": 0.025987006496751622
+        },
+        {
+          "dimension": "scale_capacity",
+          "n": 54,
+          "alpha": 300.0,
+          "oof_rho": -0.11355709321553714,
+          "p": 0.40429785107446276
+        },
+        {
+          "dimension": "traffic_ability",
+          "n": 48,
+          "alpha": 300.0,
+          "oof_rho": -0.05080881562148657,
+          "p": 0.7396301849075462
+        }
+      ],
+      "content_dei": {
+        "rho_vs_observed_dei": {
+          "n": 33,
+          "rho": -0.16096949941831498,
+          "p": 0.36231884057971014
+        },
+        "rho_vs_share_valid": {
+          "n": 33,
+          "rho": 0.1638111209033735,
+          "p": 0.3423288355822089
+        },
+        "rho_vs_share_L1": {
+          "n": 17,
+          "rho": 0.2515339316752805,
+          "p": 0.30884557721139433
+        },
+        "class_tau": 0.9419604644395025
+      },
+      "predicted_share": {
+        "rho_vs_share_L1": {
+          "n": 17,
+          "rho": 0.4944788998299416,
+          "p": 0.051974012993503245
+        },
+        "rho_vs_share_valid": {
+          "n": 33,
+          "rho": 0.4623485310395215,
+          "p": 0.0074962518740629685
+        }
+      },
+      "baselines": {
+        "v1_score_L1": {
+          "n": 17,
+          "rho": 0.5361967226443783,
+          "p": 0.030984507746126936
+        },
+        "v1_score_valid": {
+          "n": 33,
+          "rho": 0.49251864203185164,
+          "p": 0.005497251374312844
+        },
+        "v1_score_E": {
+          "n": 12,
+          "rho": 0.6631619770022662,
+          "p": 0.015992003998001
+        }
+      },
+      "content_tier": {
+        "content_DEI": {
+          "ok": true,
+          "thresholds": {
+            "t_SA": 51.2,
+            "t_AB": 50.7,
+            "t_BC": 50.6,
+            "t_CD": 50.1
+          },
+          "exact": 0.5,
+          "adjacent": 0.8333333333333334,
+          "pairwise": {
+            "acc_high>mid": 0.9375,
+            "acc_high>low": 0.75,
+            "acc_mid>low": 0.5625,
+            "acc_overall": 0.75,
+            "n_ties": 1.0
+          },
+          "confusion": {
+            "中->低": 3,
+            "中->高": 1,
+            "低->低": 3,
+            "低->高": 1,
+            "高->低": 1,
+            "高->高": 3
+          }
+        },
+        "content_DEI_class": {
+          "ok": true,
+          "thresholds": {
+            "t_SA": 51.2,
+            "t_AB": 50.7,
+            "t_BC": 50.5,
+            "t_CD": 50.0
+          },
+          "exact": 0.5,
+          "adjacent": 0.9166666666666666,
+          "pairwise": {
+            "acc_high>mid": 0.9375,
+            "acc_high>low": 0.8125,
+            "acc_mid>low": 0.5625,
+            "acc_overall": 0.7708333333333334,
+            "n_ties": 0.0
+          },
+          "confusion": {
+            "中->中": 0,
+            "中->低": 3,
+            "中->高": 1,
+            "低->中": 0,
+            "低->低": 3,
+            "低->高": 1,
+            "高->中": 1,
+            "高->低": 0,
+            "高->高": 3
+          }
+        },
+        "pred_share": {
+          "ok": true,
+          "thresholds": {
+            "t_SA": 52.0,
+            "t_AB": 50.5,
+            "t_BC": 49.6,
+            "t_CD": 48.9
+          },
+          "exact": 0.5,
+          "adjacent": 0.9166666666666666,
+          "pairwise": {
+            "acc_high>mid": 0.9375,
+            "acc_high>low": 0.875,
+            "acc_mid>low": 0.5625,
+            "acc_overall": 0.7916666666666666,
+            "n_ties": 1.0
+          },
+          "confusion": {
+            "中->中": 1,
+            "中->低": 2,
+            "中->高": 1,
+            "低->中": 1,
+            "低->低": 2,
+            "低->高": 1,
+            "高->中": 1,
+            "高->低": 0,
+            "高->高": 3
+          }
+        },
+        "v1_score": {
+          "ok": true,
+          "thresholds": {
+            "t_SA": 80.3,
+            "t_AB": 73.2,
+            "t_BC": 67.4,
+            "t_CD": 64.7
+          },
+          "exact": 0.5833333333333334,
+          "adjacent": 0.8333333333333334,
+          "pairwise": {
+            "acc_high>mid": 0.9375,
+            "acc_high>low": 0.875,
+            "acc_mid>low": 0.5625,
+            "acc_overall": 0.7916666666666666,
+            "n_ties": 1.0
+          },
+          "confusion": {
+            "中->中": 1,
+            "中->低": 2,
+            "中->高": 1,
+            "低->中": 0,
+            "低->低": 2,
+            "低->高": 2,
+            "高->中": 0,
+            "高->低": 0,
+            "高->高": 4
+          }
+        }
+      },
+      "leave_batch_out": [
+        {
+          "batch": "A",
+          "n_train": 22,
+          "n_test": 12,
+          "rho": 0.3356643356643357,
+          "note": ""
+        },
+        {
+          "batch": "B",
+          "n_train": 33,
+          "n_test": 1,
+          "rho": null,
+          "note": "insufficient"
+        },
+        {
+          "batch": "C",
+          "n_train": 29,
+          "n_test": 5,
+          "rho": -0.7999999999999999,
+          "note": ""
+        },
+        {
+          "batch": "D",
+          "n_train": 30,
+          "n_test": 4,
+          "rho": 0.0,
+          "note": ""
+        },
+        {
+          "batch": "E",
+          "n_train": 22,
+          "n_test": 12,
+          "rho": 0.6912323252351664,
+          "note": ""
+        }
+      ]
+    },
+    "class_conditioning": {
+      "tau_global_vs_class_valid": 0.9166666666666666,
+      "tau_global_vs_class_L1": 0.926470588235294,
+      "tau_global_vs_class_primary_L1": 0.9558823529411764,
+      "tau_mixed_vs_primary_L1": 0.9705882352941175,
+      "e_tier": {
+        "global_pairwise": 0.8333333333333334,
+        "class_pairwise": 0.8333333333333334,
+        "delta": 0.0,
+        "ci95": [
+          -0.0888888888888889,
+          0.09090909090909094
+        ],
+        "p_delta_le_0": 0.76,
+        "n_boot": 2000
+      },
+      "e_tier_primary": {
+        "global_pairwise": 0.8333333333333334,
+        "class_pairwise": 0.8541666666666666,
+        "delta": 0.02083333333333326,
+        "ci95": [
+          0.0,
+          0.12202743902438982
+        ],
+        "p_delta_le_0": 0.5795,
+        "n_boot": 2000
+      },
+      "tau_arith_vs_geometric": 0.8484848484848484,
+      "geometric_note": "研究建议的'乘法漏斗 DEI'稳健性对照：几何 DEI 与算术 DEI 排序 τ 见上，用于检验'份额高补偿效率低'的线性补偿悖论是否影响排序。",
+      "note": "类内 Δ 先验主导；bootstrap p 值不显著则如实报告；双标签（K1/K2 双强）按 0.7/0.3 加权。"
+    },
+    "weight_sensitivity": {
+      "min_tau": 0.7272727272727273,
+      "median_tau": 0.946969696969697,
+      "max_tau": 1.0,
+      "n_scenarios": 16
+    },
+    "weight_sensitivity_rows": [
+      {
+        "scenario": "share_+20%",
+        "family": "dimension_weight",
+        "kendall_tau": 0.9772727272727273,
+        "spearman": 0.9966577540106952,
+        "e_pairwise": 0.8333333333333334,
+        "note": "W_share x1.2"
+      },
+      {
+        "scenario": "share_-20%",
+        "family": "dimension_weight",
+        "kendall_tau": 0.9356060606060606,
+        "spearman": 0.991644385026738,
+        "e_pairwise": 0.75,
+        "note": "W_share x0.8"
+      },
+      {
+        "scenario": "efficiency_+20%",
+        "family": "dimension_weight",
+        "kendall_tau": 0.9431818181818182,
+        "spearman": 0.991644385026738,
+        "e_pairwise": 0.7291666666666666,
+        "note": "W_efficiency x1.2"
+      },
+      {
+        "scenario": "efficiency_-20%",
+        "family": "dimension_weight",
+        "kendall_tau": 0.9356060606060606,
+        "spearman": 0.9919786096256685,
+        "e_pairwise": 0.8541666666666666,
+        "note": "W_efficiency x0.8"
+      },
+      {
+        "scenario": "scale_capacity_+20%",
+        "family": "dimension_weight",
+        "kendall_tau": 0.9507575757575757,
+        "spearman": 0.9939839572192513,
+        "e_pairwise": 0.8125,
+        "note": "W_scale_capacity x1.2"
+      },
+      {
+        "scenario": "scale_capacity_-20%",
+        "family": "dimension_weight",
+        "kendall_tau": 0.9810606060606061,
+        "spearman": 0.9979946524064173,
+        "e_pairwise": 0.8333333333333334,
+        "note": "W_scale_capacity x0.8"
+      },
+      {
+        "scenario": "traffic_ability_+20%",
+        "family": "dimension_weight",
+        "kendall_tau": 0.9696969696969698,
+        "spearman": 0.9973262032085563,
+        "e_pairwise": 0.8333333333333334,
+        "note": "W_traffic_ability x1.2"
+      },
+      {
+        "scenario": "traffic_ability_-20%",
+        "family": "dimension_weight",
+        "kendall_tau": 0.9810606060606061,
+        "spearman": 0.9979946524064173,
+        "e_pairwise": 0.8125,
+        "note": "W_traffic_ability x0.8"
+      },
+      {
+        "scenario": "drop_I2",
+        "family": "low_weight_indicator",
+        "kendall_tau": 0.8446969696969698,
+        "spearman": 0.9542112299465241,
+        "e_pairwise": 0.8541666666666666,
+        "note": "I2 zeroed within efficiency (low-weight indicator sensitivity)"
+      },
+      {
+        "scenario": "drop_I6",
+        "family": "low_weight_indicator",
+        "kendall_tau": 0.8901515151515151,
+        "spearman": 0.9786096256684492,
+        "e_pairwise": 0.8541666666666666,
+        "note": "I6 zeroed within scale_capacity (low-weight indicator sensitivity)"
+      },
+      {
+        "scenario": "drop_I8",
+        "family": "low_weight_indicator",
+        "kendall_tau": 1.0,
+        "spearman": 1.0,
+        "e_pairwise": 0.8333333333333334,
+        "note": "I8 zeroed within scale_capacity (low-weight indicator sensitivity)"
+      },
+      {
+        "scenario": "indicator_AHP_only",
+        "family": "indicator_weight",
+        "kendall_tau": 0.9734848484848484,
+        "spearman": 0.9973262032085563,
+        "e_pairwise": 0.8541666666666666,
+        "note": "ahp_only"
+      },
+      {
+        "scenario": "indicator_entropy_CRITIC",
+        "family": "indicator_weight",
+        "kendall_tau": 0.7916666666666666,
+        "spearman": 0.9067513368983958,
+        "e_pairwise": 0.3541666666666667,
+        "note": "objective_only"
+      },
+      {
+        "scenario": "dimension_prior_only",
+        "family": "dimension_weight",
+        "kendall_tau": 0.9810606060606061,
+        "spearman": 0.9983288770053477,
+        "e_pairwise": 0.8333333333333334,
+        "note": "W = prior (no evidence calibration)"
+      },
+      {
+        "scenario": "dimension_equal",
+        "family": "dimension_weight",
+        "kendall_tau": 0.7272727272727273,
+        "spearman": 0.8940508021390374,
+        "e_pairwise": 0.7083333333333334,
+        "note": "equal dimension weights"
+      },
+      {
+        "scenario": "class_conditioned",
+        "family": "class_weight",
+        "kendall_tau": 0.9166666666666666,
+        "spearman": 0.9866310160427808,
+        "e_pairwise": 0.8333333333333334,
+        "note": "class/intent-conditioned weights"
+      }
+    ],
+    "archetype_rule_check": {
+      "n": 54,
+      "archetype_agree": 54,
+      "intent_agree": 54,
+      "disagreements": [],
+      "examples": [
+        {
+          "fid": 1,
+          "archetype_pred": "K2",
+          "intent_pred": "B",
+          "evidence": "demo=0; proof=2.0; cmp=0; ing=1.0",
+          "archetype_lead": "K2",
+          "intent_lead": "B"
+        },
+        {
+          "fid": 2,
+          "archetype_pred": "K2",
+          "intent_pred": "C",
+          "evidence": "demo=1.0; proof=2.0; cmp=0; ing=0",
+          "archetype_lead": "K2",
+          "intent_lead": "C"
+        },
+        {
+          "fid": 3,
+          "archetype_pred": "K2",
+          "intent_pred": "C",
+          "evidence": "demo=1.0; proof=2.0; cmp=0; ing=0",
+          "archetype_lead": "K2",
+          "intent_lead": "C"
+        },
+        {
+          "fid": 4,
+          "archetype_pred": "K1",
+          "intent_pred": "B",
+          "evidence": "mechanism=2.0; proof=1.0; benefit_led=1.0",
+          "archetype_lead": "K1",
+          "intent_lead": "B"
+        },
+        {
+          "fid": 5,
+          "archetype_pred": "K2",
+          "intent_pred": "C",
+          "evidence": "demo=1.0; proof=3.0; cmp=1.0; ing=0",
+          "archetype_lead": "K2",
+          "intent_lead": "C"
+        },
+        {
+          "fid": 6,
+          "archetype_pred": "K2",
+          "intent_pred": "C",
+          "evidence": "demo=0; proof=2.0; cmp=1.0; ing=1.0",
+          "archetype_lead": "K2",
+          "intent_lead": "C"
+        },
+        {
+          "fid": 7,
+          "archetype_pred": "K1",
+          "intent_pred": "A",
+          "evidence": "mechanism=3.0; proof=1.0; benefit_led=0",
+          "archetype_lead": "K1",
+          "intent_lead": "A"
+        },
+        {
+          "fid": 8,
+          "archetype_pred": "K3",
+          "intent_pred": "C",
+          "evidence": "product_intro=教程演示; demo_type=教程步骤",
+          "archetype_lead": "K3",
+          "intent_lead": "C"
+        },
+        {
+          "fid": 9,
+          "archetype_pred": "K4",
+          "intent_pred": "C",
+          "evidence": "hook=悬念反转; face=2; scene=居家",
+          "archetype_lead": "K4",
+          "intent_lead": "C"
+        },
+        {
+          "fid": 10,
+          "archetype_pred": "K2",
+          "intent_pred": "A",
+          "evidence": "demo=0; proof=2.0; cmp=0; ing=1.0",
+          "archetype_lead": "K2",
+          "intent_lead": "A"
+        },
+        {
+          "fid": 11,
+          "archetype_pred": "K2",
+          "intent_pred": "A",
+          "evidence": "demo=0; proof=2.0; cmp=1.0; ing=1.0",
+          "archetype_lead": "K2",
+          "intent_lead": "A"
+        },
+        {
+          "fid": 12,
+          "archetype_pred": "K1",
+          "intent_pred": "B",
+          "evidence": "mechanism=2.0; proof=1.0; benefit_led=0",
+          "archetype_lead": "K1",
+          "intent_lead": "B"
+        }
+      ]
+    },
+    "key_numbers": {
+      "DEI_valid_n": 33,
+      "DEI_E_pairwise": 0.8333333333333334,
+      "DEI_E_exact": 0.5833333333333334,
+      "content_share_L1_rho": 0.4944788998299416,
+      "content_share_L1_p": 0.051974012993503245,
+      "v1_share_L1_rho": 0.5361967226443783,
+      "I2_overall_weight": 0.09550916227309046
+    }
+  },
+  "invalid_conditions": [
+    "非底妆/美妆品类（未校准）→ 拒绝或仅低置信参考。",
+    "缺少 I1 视频引流占比的可比数据 → 只能给局部指标参考，不能给 DEI 总分（DEI 有效性要求份额维度可用）。",
+    "I2 穿透率单独作为'导流好坏'结论（构念不同，且与份额负相关）→ 禁止。",
+    "I6 RPM 用作导流目标或内容效果 KPI（受直播时长/账号体量混淆）→ 禁止，仅作低权重维度成分。",
+    "直播间付费占比>40% 或明显以千川投放为主 → DEI 高估内容贡献，需声明/降级。",
+    "预期视频引流占比<8%（训练区间下界约13.7%）→ 外推未验证。",
+    "类内权重用于个体级强结论（样本量不足，先验主导）→ 只能作为配置展示与建议排序参考。"
+  ]
+}

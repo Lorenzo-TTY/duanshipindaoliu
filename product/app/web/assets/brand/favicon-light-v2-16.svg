@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="LIVEFLOW Quant Studio"><title>LIVEFLOW Quant Studio</title>
+  <defs>
+    <linearGradient id="tile-flv216" x1="6" y1="2" x2="58" y2="62" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#FDF1EC"/><stop offset="1" stop-color="#FBEAE6"/>
+    </linearGradient>
+    <linearGradient id="hexs-flv216" x1="13" y1="10" x2="51" y2="54" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#A8556A"/><stop offset=".55" stop-color="#96505F"/><stop offset="1" stop-color="#B7657A"/>
+    </linearGradient>
+  </defs>
+  <rect x="0" y="0" width="64" height="64" rx="14" fill="url(#tile-flv216)" stroke="#EADFD8" stroke-width="1"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M32 10 51 21v22L32 54 13 43V21L32 10Z" stroke="url(#hexs-flv216)" stroke-width="5.0"/>
+    <path d="M24 22v18h15" stroke="#3E2B33" stroke-width="8.4"/>
+    <circle cx="46.5" cy="21" r="3.2" fill="#C8A24A" stroke="none"/>
+  </g>
+</svg>

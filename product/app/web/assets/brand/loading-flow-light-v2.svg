@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" role="img" aria-label="加载中 · 浅色版"><title>加载中 · 浅色版</title>
+  <defs>
+    <linearGradient id="ldl-ring" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#E39BA6" stop-opacity="0"/><stop offset=".5" stop-color="#96505F"/><stop offset="1" stop-color="#C8A24A"/>
+    </linearGradient>
+    <linearGradient id="ldl-hex" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#C8A24A"/><stop offset="1" stop-color="#A8556A"/>
+    </linearGradient>
+  </defs>
+  <polygon points="60,36 80.8,48 80.8,72 60,84 39.2,72 39.2,48" fill="none" stroke="url(#ldl-hex)" stroke-width="1.5" opacity=".55"/>
+  <g transform="translate(60.0 60.0)">
+    <g><animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="1.5s" repeatCount="indefinite"/>
+      <circle r="34" fill="none" stroke="url(#ldl-ring)" stroke-width="3" stroke-linecap="round" stroke-dasharray="150 214"/></g>
+  </g>
+  <circle cx="60.0" cy="60.0" r="4" fill="#96505F">
+    <animate attributeName="opacity" values="1;.35;1" dur="1.5s" repeatCount="indefinite"/>
+  </circle>
+  <circle cx="60.0" cy="26.0" r="2.4" fill="#C8A24A">
+    <animate attributeName="opacity" values=".25;1;.25" dur="1.2s" repeatCount="indefinite"/>
+  </circle>
+</svg>

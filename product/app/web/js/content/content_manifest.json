@@ -1,0 +1,124 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at": "2026-11-06T11:35:04.491Z",
+  "generated_by": "work/product_content/export_json.js",
+  "model_version": "2.0.0-frozen",
+  "source_modules": [
+    "deliverables/product/app/web/js/content/glossary.js",
+    "deliverables/product/app/web/js/content/plain_language.js",
+    "deliverables/product/app/web/js/content/advice_library.js"
+  ],
+  "outputs": {
+    "glossary": {
+      "path": "work/product_content/glossary.json",
+      "count": 92,
+      "validate_ok": true
+    },
+    "plain_language": {
+      "path": "work/product_content/plain_language.json",
+      "conclusions": 38,
+      "disclaimers": 10,
+      "validate_ok": true
+    },
+    "advice_library": {
+      "path": "work/product_content/advice_library.json",
+      "count": 65,
+      "validate_ok": true
+    }
+  },
+  "narrate_rule_map": {
+    "note": "product-ai narrate 用：把「分析自带建议」映射到本建议库条目，仅用于补全 rewrite/expected_gain，不替换逐条分析建议。",
+    "policy": "优先保留本次分析自带的逐条建议；仅当该条缺少 rewrite 或 expected_gain 时，按以下规则取库条目补全，并在输出标注 library_id。禁止用库文案覆盖分析中的具体时间窗/证据。",
+    "by_rule_prefix": {
+      "dim:D-A": "DIM-DA",
+      "dim:D-B": "DIM-DB",
+      "dim:D-C": "DIM-DC",
+      "dim:D-D": "DIM-DD",
+      "class:K1": "ARCH-K1",
+      "class:K2": "ARCH-K2",
+      "class:K3": "ARCH-K3",
+      "class:K4": "ARCH-K4",
+      "class:K5": "ARCH-K5",
+      "class:K6": "ARCH-K6"
+    },
+    "by_stage_default": {
+      "S1": "S1-01",
+      "S2": "S2-01",
+      "S3": "S3-01",
+      "S4": "S4-01",
+      "VIS": "VIS-02",
+      "ALL": "ALL-01"
+    },
+    "intent_default": {
+      "A": "S4-07",
+      "B1": "S4-04",
+      "B2": "S4-05",
+      "C": "S4-03"
+    },
+    "fallback_generic": [
+      "F-01",
+      "F-02",
+      "F-03",
+      "F-04",
+      "F-09",
+      "F-10"
+    ],
+    "example": "分析建议 rule_id=dim:D-B → 取 DIM-DB（问题/改法/why/expected_gain_text）；rule_id=class:K1:K1 → 取 ARCH-K1；无 rule_id 且 stage=S3 → 取 S3-01。"
+  },
+  "field_contract": {
+    "glossary_term": [
+      "id",
+      "model_ids",
+      "term",
+      "aliases",
+      "level",
+      "category",
+      "short",
+      "judgement",
+      "analogy",
+      "professional",
+      "related",
+      "dims"
+    ],
+    "tier_plain": [
+      "label",
+      "model_label",
+      "range",
+      "one_liner",
+      "meaning",
+      "advice",
+      "caution",
+      "not_say"
+    ],
+    "advice_item": [
+      "id",
+      "stage",
+      "category",
+      "priority",
+      "priority_label",
+      "title",
+      "issue_plain",
+      "issue_pro",
+      "how_to",
+      "rewrite",
+      "why_plain",
+      "why_pro",
+      "expected_gain",
+      "expected_gain_text",
+      "applies",
+      "reference",
+      "effort",
+      "gloss_ids"
+    ]
+  },
+  "usage_for_ai": {
+    "narrate_context": "优先用 plain_language.tier_plain + disclaimers + glossary.terms（按 model_ids 查）生成通俗叙述；禁用词见 disclaimers 中 id=no_absolute。",
+    "explain_metric": "用 glossary.terms 的 short/judgement/analogy/professional 做 tooltip 文本；用 plain_language.benchmark 做同类对比。",
+    "suggestion_texts": "用 advice_library.items 的 title/issue_plain/how_to/rewrite/expected_gain_text；fallback=true 的条目标注「通用建议」。",
+    "prohibited": [
+      "预测 GMV/ROI/成交",
+      "保证/100%/必爆/稳赚",
+      "把穿透率/付费曝光当导流效果"
+    ]
+  }
+}

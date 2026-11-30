@@ -1,0 +1,57 @@
+schema_version: "2.1.0"
+updated: "2026-11-06"
+status: provisional
+source: "model_spec_v2.class_framework.class_weight_matrix（权威，Lead 冻结；18 行 K1-K6×A/B/C 直接查表，双标签 0.7/0.3 + |w−W_global|≤0.15 投影）"
+notes:
+  - "W_{d|k,intent} 直接取 modeler 矩阵（已含 gamma 校准与偏移上限 ±0.15）；K1/K2=data_direction_check，K3-K6=prior_only。"
+  - "双标签：W = 0.7×primary + 0.3×secondary（taxonomy_v2 / modeler dual_label_rule）。"
+dimension_weights:
+  "K1|A": {D-A: 0.455, D-B: 0.1916, D-C: 0.2784, D-D: 0.0751}
+  "K1|B": {D-A: 0.425, D-B: 0.2116, D-C: 0.2584, D-D: 0.1051}
+  "K1|C": {D-A: 0.395, D-B: 0.2316, D-C: 0.2584, D-D: 0.1151}
+  "K2|A": {D-A: 0.38, D-B: 0.2639, D-C: 0.2814, D-D: 0.0747}
+  "K2|B": {D-A: 0.35, D-B: 0.2839, D-C: 0.2614, D-D: 0.1047}
+  "K2|C": {D-A: 0.32, D-B: 0.3039, D-C: 0.2614, D-D: 0.1147}
+  "K3|A": {D-A: 0.28, D-B: 0.33, D-C: 0.32, D-D: 0.07}
+  "K3|B": {D-A: 0.25, D-B: 0.35, D-C: 0.3, D-D: 0.1}
+  "K3|C": {D-A: 0.22, D-B: 0.37, D-C: 0.3, D-D: 0.11}
+  "K4|A": {D-A: 0.38, D-B: 0.18, D-C: 0.37, D-D: 0.07}
+  "K4|B": {D-A: 0.35, D-B: 0.2, D-C: 0.35, D-D: 0.1}
+  "K4|C": {D-A: 0.32, D-B: 0.22, D-C: 0.35, D-D: 0.11}
+  "K5|A": {D-A: 0.38, D-B: 0.23, D-C: 0.32, D-D: 0.07}
+  "K5|B": {D-A: 0.35, D-B: 0.25, D-C: 0.3, D-D: 0.1}
+  "K5|C": {D-A: 0.32, D-B: 0.27, D-C: 0.3, D-D: 0.11}
+  "K6|A": {D-A: 0.33, D-B: 0.28, D-C: 0.32, D-D: 0.07}
+  "K6|B": {D-A: 0.3, D-B: 0.3, D-C: 0.3, D-D: 0.1}
+  "K6|C": {D-A: 0.27, D-B: 0.32, D-C: 0.3, D-D: 0.11}
+class_weights_by_class:
+  K1: {D-A: 0.425, D-B: 0.2116, D-C: 0.265, D-D: 0.0984}
+  K2: {D-A: 0.35, D-B: 0.2839, D-C: 0.2681, D-D: 0.098}
+  K3: {D-A: 0.4025, D-B: 0.267, D-C: 0.2276, D-D: 0.1029}
+  K4: {D-A: 0.4025, D-B: 0.267, D-C: 0.2276, D-D: 0.1029}
+  K5: {D-A: 0.4025, D-B: 0.267, D-C: 0.2276, D-D: 0.1029}
+  K6: {D-A: 0.4025, D-B: 0.267, D-C: 0.2276, D-D: 0.1029}
+UNKNOWN: {D-A: 0.4025, D-B: 0.2670, D-C: 0.2209, D-D: 0.1096}
+dual_label:
+  primary_weight: 0.7
+  projection_cap: 0.15
+  secondary_weight: 0.3
+  cap: 0.15
+intent_adjust:
+  A: {D-A: 0.03, D-B: -0.02, D-C: 0.02, D-D: -0.03}
+  B: {D-A: 0.0, D-B: 0.0, D-C: 0.0, D-D: 0.0}
+  C: {D-A: -0.03, D-B: 0.02, D-C: 0.0, D-D: 0.01}
+calibration:
+  data_direction_check_classes: [K1, K2]
+  prior_only_classes: [K3, K4, K5, K6]
+  max_offset: 0.15
+factor_prior: {F1_hook: 0.28, F2_proof: 0.22, F3_mechanism: 0.18, F4_visual: 0.17, F5_structure: 0.15}
+factor_delta:
+  K1: {F1_hook: 0.02, F2_proof: -0.05, F3_mechanism: 0.15, F4_visual: -0.05, F5_structure: -0.07}
+  K2: {F1_hook: 0.02, F2_proof: 0.15, F3_mechanism: -0.10, F4_visual: -0.03, F5_structure: -0.04}
+  K3: {F1_hook: 0.00, F2_proof: -0.05, F3_mechanism: -0.10, F4_visual: 0.03, F5_structure: 0.12}
+  K4: {F1_hook: 0.15, F2_proof: -0.10, F3_mechanism: -0.05, F4_visual: -0.03, F5_structure: 0.03}
+  K5: {F1_hook: 0.03, F2_proof: 0.02, F3_mechanism: -0.02, F4_visual: 0.02, F5_structure: -0.05}
+  K6: {F1_hook: -0.05, F2_proof: -0.05, F3_mechanism: -0.10, F4_visual: 0.15, F5_structure: 0.05}
+  UNKNOWN: {F1_hook: 0.0, F2_proof: 0.0, F3_mechanism: 0.0, F4_visual: 0.0, F5_structure: 0.0}
+softmax: {method: "softmax(log(prior)+delta)", delta_cap: 0.15, temperature: 1.0}

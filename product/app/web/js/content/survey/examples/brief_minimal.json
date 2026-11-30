@@ -1,0 +1,517 @@
+{
+  "schema_version": "1.0.0",
+  "survey_version": "1.0.0",
+  "brief_id": "brief_20261106_194534_895",
+  "created_at": "2026-11-06T19:45:34+08:00",
+  "complete": true,
+  "answers": {
+    "m1_product": "unsure",
+    "m2_audience": "unsure",
+    "m3_selling": "unsure",
+    "m4_materials": [
+      "none"
+    ],
+    "m5_offer": [
+      "none"
+    ],
+    "m6_live_status": "unknown",
+    "m7_shooting": [
+      "no_limit"
+    ],
+    "m8_duration_style": "auto"
+  },
+  "followups": {},
+  "defaulted": [],
+  "skipped": [],
+  "branch_trace": [
+    {
+      "question": "m1_pick_product",
+      "module": "M1",
+      "shown": false,
+      "reason": "not_triggered",
+      "mode": "immediate",
+      "parent": "m1_product",
+      "depth": 1,
+      "priority": 90,
+      "trigger": "m1_product eq library"
+    },
+    {
+      "question": "m1_spec",
+      "module": "M1",
+      "shown": false,
+      "reason": "not_triggered",
+      "mode": "deferred",
+      "parent": "m1_pick_product",
+      "depth": 2,
+      "priority": 62,
+      "trigger": "m1_pick_product exists None 且 m1_pick_product neq __system_recommend__"
+    },
+    {
+      "question": "m1_custom_category",
+      "module": "M1",
+      "shown": false,
+      "reason": "not_triggered",
+      "mode": "immediate",
+      "parent": "m1_product",
+      "depth": 1,
+      "priority": 88,
+      "trigger": "m1_product eq custom"
+    },
+    {
+      "question": "m1_custom_price",
+      "module": "M1",
+      "shown": false,
+      "reason": "not_triggered",
+      "mode": "deferred",
+      "parent": "m1_custom_category",
+      "depth": 2,
+      "priority": 54,
+      "trigger": "m1_custom_category exists None"
+    },
+    {
+      "question": "m1_update_note",
+      "module": "M1",
+      "shown": false,
+      "reason": "not_triggered",
+      "mode": "immediate",
+      "parent": "m1_product",
+      "depth": 1,
+      "priority": 81,
+      "trigger": "m1_product eq update"
+    },
+    {
+      "question": "m2_persona",
+      "module": "M2",
+      "shown": false,
+      "reason": "not_triggered",
+      "mode": "immediate",
+      "parent": "m2_audience",
+      "depth": 1,
+      "priority": 90,
+      "trigger": "m2_audience eq specific"
+    },
+    {
+      "question": "m2_problem",
+      "module": "M2",
+      "shown": false,
+      "reason": "not_triggered",
+      "mode": "immediate",
+      "parent": "m2_persona",
+      "depth": 2,
+      "priority": 88,
+      "trigger": "m2_persona exists None"
+    },
+    {
+      "question": "m3_pick",
+      "module": "M3",
+      "shown": false,
+      "reason": "not_triggered",
+      "mode": "immediate",
+      "parent": "m3_selling",
+      "depth": 1,
+      "priority": 82,
+      "trigger": "m3_selling eq pick"
+    },
+    {
+      "question": "m3_emphasis",
+      "module": "M3",
+      "shown": false,
+      "reason": "not_triggered",
+      "mode": "immediate",
+      "parent": "m3_selling",
+      "depth": 1,
+      "priority": 83,
+      "trigger": "m3_selling eq emphasis"
+    },
+    {
+      "question": "m3_concern",
+      "module": "M3",
+      "shown": false,
+      "reason": "not_triggered",
+      "mode": "deferred",
+      "parent": "m3_emphasis",
+      "depth": 2,
+      "priority": 58,
+      "trigger": "m3_emphasis exists None"
+    },
+    {
+      "question": "m4_demo",
+      "module": "M4",
+      "shown": false,
+      "reason": "not_triggered",
+      "mode": "immediate",
+      "parent": "m4_materials",
+      "depth": 1,
+      "priority": 84,
+      "trigger": "m4_materials exists None 且 m4_materials not_contains none"
+    },
+    {
+      "question": "m5_confirm",
+      "module": "M5",
+      "shown": false,
+      "reason": "not_triggered",
+      "mode": "immediate",
+      "parent": "m5_offer",
+      "depth": 1,
+      "priority": 95,
+      "trigger": "m5_offer contains_any [price, gift, bundle, coupon, lottery]"
+    },
+    {
+      "question": "m5_details",
+      "module": "M5",
+      "shown": false,
+      "reason": "not_triggered",
+      "mode": "immediate",
+      "parent": "m5_confirm",
+      "depth": 2,
+      "priority": 92,
+      "trigger": "m5_confirm in [confirmed, draft]"
+    },
+    {
+      "question": "m6_start_time",
+      "module": "M6",
+      "shown": false,
+      "reason": "not_triggered",
+      "mode": "immediate",
+      "parent": "m6_live_status",
+      "depth": 1,
+      "priority": 86,
+      "trigger": "m6_live_status eq preview"
+    },
+    {
+      "question": "m7_noface_presentation",
+      "module": "M7",
+      "shown": false,
+      "reason": "not_triggered",
+      "mode": "immediate",
+      "parent": "m7_shooting",
+      "depth": 1,
+      "priority": 84,
+      "trigger": "m7_shooting contains face_no"
+    },
+    {
+      "question": "m8_custom_duration",
+      "module": "M8",
+      "shown": false,
+      "reason": "not_triggered",
+      "mode": "immediate",
+      "parent": "m8_duration_style",
+      "depth": 1,
+      "priority": 82,
+      "trigger": "m8_duration_style eq custom"
+    },
+    {
+      "question": "m8_custom_style",
+      "module": "M8",
+      "shown": false,
+      "reason": "not_triggered",
+      "mode": "deferred",
+      "parent": "m8_custom_duration",
+      "depth": 2,
+      "priority": 60,
+      "trigger": "m8_custom_duration exists None"
+    },
+    {
+      "question": "m8_notes",
+      "module": "M8",
+      "shown": false,
+      "reason": "not_triggered",
+      "mode": "immediate",
+      "parent": "m8_duration_style",
+      "depth": 1,
+      "priority": 90,
+      "trigger": "m8_duration_style eq notes"
+    }
+  ],
+  "budget": {
+    "screens": 8,
+    "screens_cap": 14,
+    "base_questions": 8,
+    "followups": 0,
+    "followups_cap": 6,
+    "per_module_cap": 2,
+    "depth_cap": 2,
+    "capped_followups": [],
+    "deferred_asked": [],
+    "llm_clarify_used": false
+  },
+  "facts": {
+    "product.source": "unsure",
+    "product.id": null,
+    "product.category": "base_makeup",
+    "product.category_label": "底妆通用",
+    "product.price_band": "unknown",
+    "product.spec": null,
+    "product.update_note": [],
+    "audience.type": "unsure",
+    "audience.persona": null,
+    "audience.problem": null,
+    "selling.mode": "unsure",
+    "selling.points": [
+      "long_wear",
+      "fit",
+      "value"
+    ],
+    "selling.concern": [
+      "none"
+    ],
+    "materials.available": [],
+    "materials.demo_actions": [
+      "apply_face"
+    ],
+    "offer.types": [],
+    "offer.confirm_state": "not_applicable",
+    "offer.details": "",
+    "live.status": "unknown",
+    "live.start_time": null,
+    "shooting.constraints": [],
+    "shooting.presentation": "auto",
+    "prefs.duration_style": "auto",
+    "prefs.duration": 30,
+    "prefs.style": "review"
+  },
+  "m1_product": {
+    "source": "unsure",
+    "source_label": "还没定，先用系统推荐",
+    "product_id": null,
+    "product_name": null,
+    "category": "base_makeup",
+    "category_label": "底妆通用",
+    "category_source": "default",
+    "spec": null,
+    "spec_label": null,
+    "spec_source": "default",
+    "price_band": "unknown",
+    "price_source": "default",
+    "has_update": false,
+    "update_types": [],
+    "update_note": ""
+  },
+  "m2_audience": {
+    "mode": "unsure",
+    "persona": null,
+    "persona_label": null,
+    "persona_source": "not_applicable",
+    "problem": "希望妆感自然、持妆久一点",
+    "problem_source": "not_applicable",
+    "scene_hint": ""
+  },
+  "m3_selling_point": {
+    "mode": "unsure",
+    "points": [
+      "long_wear",
+      "fit",
+      "value"
+    ],
+    "point_labels": [
+      "持妆久",
+      "服帖不卡粉",
+      "性价比高"
+    ],
+    "focus": "",
+    "concern": [
+      "none"
+    ],
+    "concern_labels": [
+      "没什么顾虑"
+    ],
+    "concern_source": "not_applicable",
+    "points_source": "profile_default"
+  },
+  "m4_materials": {
+    "items": [],
+    "item_labels": [],
+    "none": true,
+    "demo_actions": [
+      "apply_face"
+    ],
+    "demo_labels": [
+      "上脸推开的过程"
+    ],
+    "demo_source": "not_applicable",
+    "recommended_plan": true,
+    "missing": [
+      "apply_face"
+    ],
+    "checklist": [
+      {
+        "need": "apply_face",
+        "fallback": "没有就改用产品特写 + 字幕说明"
+      },
+      {
+        "need": "产品实拍",
+        "fallback": "用官方产品图 + 大字字幕 + 口播"
+      }
+    ]
+  },
+  "m5_activity": {
+    "mode": "undetermined",
+    "highlights": [],
+    "highlight_labels": [],
+    "emphasis": "",
+    "details": "",
+    "confirmed": false,
+    "number_allowed": false,
+    "missing_fields": [],
+    "compliance_note": "活动未确定：脚本不写具体价格/赠品数字，用通用进房理由。"
+  },
+  "m6_live": {
+    "status": "unknown",
+    "status_label": "还没定",
+    "start_time": "",
+    "start_time_source": "not_applicable",
+    "cta_mode": "generic",
+    "special": ""
+  },
+  "m7_shooting": {
+    "on_camera": false,
+    "face_mode": "unsure",
+    "presentation": "auto",
+    "presentation_label": "听系统推荐",
+    "presentation_source": "not_applicable",
+    "location": "unspecified",
+    "constraints": [],
+    "constraint_labels": [],
+    "reuse_last": false,
+    "props": []
+  },
+  "m8_other": {
+    "duration": 30,
+    "duration_pref": "auto",
+    "duration_source": "recommendation",
+    "style": "review",
+    "style_label": "真实测评风",
+    "style_source": "recommendation",
+    "must_include": [],
+    "never_include": [],
+    "notes": ""
+  },
+  "activity": {
+    "mode": "undetermined",
+    "highlights": [],
+    "highlight_labels": [],
+    "emphasis": "",
+    "details": "",
+    "confirmed": false,
+    "number_allowed": false,
+    "missing_fields": [],
+    "compliance_note": "活动未确定：脚本不写具体价格/赠品数字，用通用进房理由。"
+  },
+  "materials": [],
+  "limits": {
+    "shooting": [],
+    "shooting_labels": [],
+    "content_must": [],
+    "content_never": [],
+    "duration": {
+      "seconds": 30,
+      "pref": "auto",
+      "source": "recommendation"
+    }
+  },
+  "duration_pref": "auto",
+  "style_pref": "review",
+  "must": [],
+  "never": [],
+  "summary": [
+    {
+      "module": "M1",
+      "module_label": "主推产品",
+      "question_id": "m1_product",
+      "question_title": "这次主要推哪款产品？",
+      "value": "unsure",
+      "value_label": "还没定，先用系统推荐",
+      "is_default": false,
+      "can_edit": true
+    },
+    {
+      "module": "M2",
+      "module_label": "目标人群",
+      "question_id": "m2_audience",
+      "question_title": "这条视频主要拍给谁看？",
+      "value": "unsure",
+      "value_label": "还没想好，你帮我定",
+      "is_default": false,
+      "can_edit": true
+    },
+    {
+      "module": "M3",
+      "module_label": "核心卖点",
+      "question_id": "m3_selling",
+      "question_title": "核心卖点讲什么？",
+      "value": "unsure",
+      "value_label": "没想好，先系统推荐",
+      "is_default": false,
+      "can_edit": true
+    },
+    {
+      "module": "M4",
+      "module_label": "可拍素材",
+      "question_id": "m4_materials",
+      "question_title": "这次能拍到哪些素材？（可多选）",
+      "value": [
+        "none"
+      ],
+      "value_label": "暂无素材，只能纯口播或图文",
+      "is_default": false,
+      "can_edit": true
+    },
+    {
+      "module": "M5",
+      "module_label": "进房权益",
+      "question_id": "m5_offer",
+      "question_title": "进直播间能拿到什么？（可多选）",
+      "value": [
+        "none"
+      ],
+      "value_label": "暂未确定（先不写数字）",
+      "is_default": false,
+      "can_edit": true
+    },
+    {
+      "module": "M6",
+      "module_label": "直播衔接",
+      "question_id": "m6_live_status",
+      "question_title": "视频和直播怎么衔接？",
+      "value": "unknown",
+      "value_label": "还没定",
+      "is_default": false,
+      "can_edit": true
+    },
+    {
+      "module": "M7",
+      "module_label": "拍摄条件",
+      "question_id": "m7_shooting",
+      "question_title": "拍摄条件怎么样？（可多选）",
+      "value": [
+        "no_limit"
+      ],
+      "value_label": "没什么限制",
+      "is_default": false,
+      "can_edit": true
+    },
+    {
+      "module": "M8",
+      "module_label": "其他偏好",
+      "question_id": "m8_duration_style",
+      "question_title": "想要多长、什么风格？",
+      "value": "auto",
+      "value_label": "听系统推荐",
+      "is_default": false,
+      "can_edit": true
+    }
+  ],
+  "llm_clarify": {
+    "asked": false,
+    "question": null,
+    "answer": null,
+    "source": "none",
+    "counts_toward_followups": true
+  },
+  "privacy": {
+    "local_only": true,
+    "notice": "这些信息只保存在本机，用来生成你的脚本。",
+    "branch_trace_no_free_text": true
+  },
+  "description": "最小路径：8 个基础题全部选中立选项，全默认，8 屏"
+}

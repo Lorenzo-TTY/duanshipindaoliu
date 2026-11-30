@@ -1,0 +1,1007 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://liveflow.local/schemas/brief_schema.json",
+  "title": "LIVEFLOW 推广 brief v1（本次推广信息 → 可照拍脚本输入）",
+  "description": "由 survey_schema.json v1.0.0 的填写结果生成。模块对象（m1_product…m8_other）是唯一权威结构；activity/materials/duration_pref/style_pref/must/never/limits 是派生便利字段（与模块对象必须一致）。示例见同目录 examples/brief_full.json、brief_minimal.json、brief_no_activity.json、brief_no_face.json。隐私：仅本机存储，branch_trace 不含自由文本内容。",
+  "schema_version": "1.0.0",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "schema_version",
+    "survey_version",
+    "complete",
+    "answers",
+    "followups",
+    "defaulted",
+    "skipped",
+    "branch_trace",
+    "budget",
+    "facts",
+    "m1_product",
+    "m2_audience",
+    "m3_selling_point",
+    "m4_materials",
+    "m5_activity",
+    "m6_live",
+    "m7_shooting",
+    "m8_other",
+    "activity",
+    "materials",
+    "limits",
+    "duration_pref",
+    "style_pref",
+    "must",
+    "never",
+    "summary"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0",
+      "description": "brief 契约版本"
+    },
+    "survey_version": {
+      "const": "1.0.0",
+      "description": "survey_schema.json 版本"
+    },
+    "brief_id": {
+      "type": "string",
+      "description": "本机生成的 brief id，如 brief_20261106_1930_ab12"
+    },
+    "created_at": {
+      "type": "string",
+      "description": "ISO 8601 本地时间"
+    },
+    "complete": {
+      "type": "boolean",
+      "description": "8 个基础题是否全部作答"
+    },
+    "answers": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "基础题原始答案 {question_id: value}；单选=string，多选=array，文本=string"
+    },
+    "followups": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "追问原始答案 {question_id: value}"
+    },
+    "defaulted": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "使用系统默认值的题 id（总结页标“系统默认”）"
+    },
+    "skipped": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "用户主动跳过的题 id"
+    },
+    "branch_trace": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/branch_trace_item"
+      },
+      "description": "出题轨迹：哪些追问展示/未展示及原因；不含自由文本"
+    },
+    "budget": {
+      "$ref": "#/$defs/budget",
+      "description": "单路径屏幕/追问预算执行结果"
+    },
+    "facts": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "解析后的语义事实（product.category / materials.available / prefs.duration 等），供脚本引擎与个性化使用"
+    },
+    "m1_product": {
+      "$ref": "#/$defs/m1_product"
+    },
+    "m2_audience": {
+      "$ref": "#/$defs/m2_audience"
+    },
+    "m3_selling_point": {
+      "$ref": "#/$defs/m3_selling_point"
+    },
+    "m4_materials": {
+      "$ref": "#/$defs/m4_materials"
+    },
+    "m5_activity": {
+      "$ref": "#/$defs/m5_activity"
+    },
+    "m6_live": {
+      "$ref": "#/$defs/m6_live"
+    },
+    "m7_shooting": {
+      "$ref": "#/$defs/m7_shooting"
+    },
+    "m8_other": {
+      "$ref": "#/$defs/m8_other"
+    },
+    "activity": {
+      "$ref": "#/$defs/m5_activity",
+      "description": "派生别名 = m5_activity（供后端/脚本按 activity.confirmed 读取）"
+    },
+    "materials": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "派生别名 = m4_materials.items（可拍素材 id 列表）"
+    },
+    "limits": {
+      "$ref": "#/$defs/production_limits",
+      "description": "拍摄/内容限制（不是问卷上限；问卷上限见 budget）"
+    },
+    "duration_pref": {
+      "enum": [
+        "15s",
+        "30s",
+        "45s",
+        "60s",
+        "90s",
+        "auto",
+        "custom"
+      ],
+      "description": "派生别名 = m8_other.duration_pref"
+    },
+    "style_pref": {
+      "enum": [
+        "review",
+        "lecture",
+        "friend",
+        "compare",
+        "story",
+        "auto"
+      ],
+      "description": "派生别名 = m8_other.style"
+    },
+    "must": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "派生别名 = m8_other.must_include"
+    },
+    "never": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "派生别名 = m8_other.never_include"
+    },
+    "summary": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/summary_item"
+      },
+      "description": "总结页逐项（含默认/待确认标记，点击可回改）"
+    },
+    "llm_clarify": {
+      "$ref": "#/$defs/llm_clarify",
+      "description": "AI 补充澄清问（最多 1 个，计入追问预算；未用为 asked=false）"
+    },
+    "privacy": {
+      "$ref": "#/$defs/privacy"
+    }
+  },
+  "$defs": {
+    "branch_trace_item": {
+      "type": "object",
+      "required": [
+        "question",
+        "module",
+        "shown",
+        "reason"
+      ],
+      "properties": {
+        "question": {
+          "type": "string"
+        },
+        "module": {
+          "enum": [
+            "M1",
+            "M2",
+            "M3",
+            "M4",
+            "M5",
+            "M6",
+            "M7",
+            "M8"
+          ]
+        },
+        "parent": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "depth": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2
+        },
+        "priority": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "mode": {
+          "enum": [
+            "base",
+            "immediate",
+            "deferred",
+            "llm_clarify"
+          ]
+        },
+        "shown": {
+          "type": "boolean"
+        },
+        "reason": {
+          "enum": [
+            "asked",
+            "budget_cap",
+            "parent_skipped",
+            "not_triggered",
+            "llm_clarify",
+            "default_applied",
+            "skipped"
+          ]
+        },
+        "trigger": {
+          "type": "string",
+          "description": "可读触发说明，如 m2_audience=specific；不含自由文本"
+        }
+      }
+    },
+    "budget": {
+      "type": "object",
+      "required": [
+        "screens",
+        "screens_cap",
+        "base_questions",
+        "followups",
+        "followups_cap",
+        "per_module_cap",
+        "depth_cap"
+      ],
+      "properties": {
+        "screens": {
+          "type": "integer",
+          "minimum": 8,
+          "maximum": 14,
+          "description": "本次实际屏数（含追问，不含欢迎/总结）"
+        },
+        "screens_cap": {
+          "const": 14
+        },
+        "base_questions": {
+          "const": 8
+        },
+        "followups": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 6,
+          "description": "实际追问数（含 LLM 澄清问）"
+        },
+        "followups_cap": {
+          "const": 6
+        },
+        "per_module_cap": {
+          "const": 2
+        },
+        "depth_cap": {
+          "const": 2
+        },
+        "capped_followups": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "因预算被截断的追问 id（走默认，总结页可改）"
+        },
+        "deferred_asked": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "延迟队列里实际问到的追问 id"
+        },
+        "llm_clarify_used": {
+          "type": "boolean"
+        }
+      }
+    },
+    "m1_product": {
+      "type": "object",
+      "required": [
+        "source",
+        "category",
+        "category_label"
+      ],
+      "properties": {
+        "source": {
+          "enum": [
+            "library",
+            "custom",
+            "update",
+            "unsure"
+          ]
+        },
+        "source_label": {
+          "type": "string"
+        },
+        "product_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "product_name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "category": {
+          "enum": [
+            "foundation",
+            "cushion",
+            "powder",
+            "primer",
+            "concealer",
+            "other",
+            "base_makeup"
+          ]
+        },
+        "category_label": {
+          "type": "string"
+        },
+        "category_source": {
+          "enum": [
+            "user",
+            "product_meta",
+            "default"
+          ]
+        },
+        "spec": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "spec_label": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "spec_source": {
+          "enum": [
+            "user",
+            "product_meta",
+            "default"
+          ]
+        },
+        "price_band": {
+          "enum": [
+            "under_60",
+            "60_120",
+            "120_300",
+            "over_300",
+            "unknown"
+          ]
+        },
+        "price_source": {
+          "enum": [
+            "user",
+            "product_meta",
+            "default"
+          ]
+        },
+        "has_update": {
+          "type": "boolean"
+        },
+        "update_types": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "update_note": {
+          "type": "string"
+        }
+      }
+    },
+    "m2_audience": {
+      "type": "object",
+      "required": [
+        "mode",
+        "problem"
+      ],
+      "properties": {
+        "mode": {
+          "enum": [
+            "existing",
+            "specific",
+            "broad",
+            "unsure"
+          ]
+        },
+        "persona": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "persona_label": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "persona_source": {
+          "enum": [
+            "user",
+            "profile_default",
+            "skipped",
+            "not_applicable"
+          ]
+        },
+        "problem": {
+          "type": "string",
+          "description": "她最想解决的一个问题（可含场景）"
+        },
+        "problem_source": {
+          "enum": [
+            "user",
+            "profile_default",
+            "skipped",
+            "not_applicable"
+          ]
+        },
+        "scene_hint": {
+          "type": "string"
+        }
+      }
+    },
+    "m3_selling_point": {
+      "type": "object",
+      "required": [
+        "mode",
+        "points"
+      ],
+      "properties": {
+        "mode": {
+          "enum": [
+            "recommend",
+            "pick",
+            "emphasis",
+            "unsure"
+          ]
+        },
+        "points": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "point_labels": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "focus": {
+          "type": "string",
+          "description": "用户自己写的那一句（emphasis 分支）"
+        },
+        "concern": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "concern_labels": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "concern_source": {
+          "enum": [
+            "user",
+            "default",
+            "skipped",
+            "not_applicable"
+          ]
+        },
+        "points_source": {
+          "enum": [
+            "user",
+            "profile_default",
+            "default",
+            "skipped"
+          ]
+        }
+      }
+    },
+    "m4_materials": {
+      "type": "object",
+      "required": [
+        "items",
+        "none"
+      ],
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "product_shot",
+              "face_demo",
+              "before_after",
+              "wear_test",
+              "swatch",
+              "empty_bottle"
+            ]
+          }
+        },
+        "item_labels": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "none": {
+          "type": "boolean"
+        },
+        "demo_actions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "demo_labels": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "demo_source": {
+          "enum": [
+            "user",
+            "profile_default",
+            "default",
+            "skipped",
+            "not_applicable"
+          ]
+        },
+        "recommended_plan": {
+          "type": "boolean",
+          "description": "素材为 none 时启用“系统推荐可拍方案”"
+        },
+        "missing": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "checklist": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "need": {
+                "type": "string"
+              },
+              "fallback": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "m5_activity": {
+      "type": "object",
+      "required": [
+        "mode",
+        "confirmed",
+        "number_allowed"
+      ],
+      "properties": {
+        "mode": {
+          "enum": [
+            "confirmed",
+            "draft",
+            "undetermined"
+          ],
+          "description": "confirmed=可写死数字；draft=按大概写并标待确认；undetermined=不写数字"
+        },
+        "highlights": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "price",
+              "gift",
+              "bundle",
+              "coupon",
+              "lottery"
+            ]
+          }
+        },
+        "highlight_labels": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "emphasis": {
+          "type": "string",
+          "description": "最想强调的一项权益"
+        },
+        "details": {
+          "type": "string",
+          "description": "活动细节原文（价格/赠品/时间/限制）"
+        },
+        "confirmed": {
+          "type": "boolean",
+          "description": "仅 mode=confirmed 时为 true"
+        },
+        "number_allowed": {
+          "type": "boolean",
+          "description": "脚本是否允许写具体价格/赠品数字"
+        },
+        "missing_fields": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "compliance_note": {
+          "type": "string"
+        }
+      }
+    },
+    "m6_live": {
+      "type": "object",
+      "required": [
+        "status",
+        "cta_mode"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "live",
+            "preview",
+            "unknown"
+          ],
+          "description": "live=直播中/马上开播；preview=预告；unknown=未定"
+        },
+        "status_label": {
+          "type": "string"
+        },
+        "start_time": {
+          "type": "string"
+        },
+        "start_time_source": {
+          "enum": [
+            "user",
+            "default",
+            "skipped",
+            "not_applicable"
+          ]
+        },
+        "cta_mode": {
+          "enum": [
+            "live_now",
+            "preview_time",
+            "generic"
+          ]
+        },
+        "special": {
+          "type": "string"
+        }
+      }
+    },
+    "m7_shooting": {
+      "type": "object",
+      "required": [
+        "on_camera",
+        "face_mode"
+      ],
+      "properties": {
+        "on_camera": {
+          "type": "boolean",
+          "description": "是否真人出镜（face_yes 且非 face_no）"
+        },
+        "face_mode": {
+          "enum": [
+            "face",
+            "no_face",
+            "both",
+            "unsure"
+          ]
+        },
+        "presentation": {
+          "type": "string",
+          "description": "不露脸呈现方式 id"
+        },
+        "presentation_label": {
+          "type": "string"
+        },
+        "presentation_source": {
+          "enum": [
+            "user",
+            "default",
+            "skipped",
+            "not_applicable"
+          ]
+        },
+        "location": {
+          "enum": [
+            "home",
+            "fixed",
+            "unspecified"
+          ]
+        },
+        "constraints": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "constraint_labels": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "reuse_last": {
+          "type": "boolean"
+        },
+        "props": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "m8_other": {
+      "type": "object",
+      "required": [
+        "duration",
+        "duration_pref",
+        "style"
+      ],
+      "properties": {
+        "duration": {
+          "enum": [
+            15,
+            30,
+            45,
+            60,
+            90
+          ],
+          "description": "最终时长（秒）；auto/custom 已解析为具体值"
+        },
+        "duration_pref": {
+          "enum": [
+            "15s",
+            "30s",
+            "45s",
+            "60s",
+            "90s",
+            "auto",
+            "custom"
+          ]
+        },
+        "duration_source": {
+          "enum": [
+            "user",
+            "recommendation",
+            "default"
+          ]
+        },
+        "style": {
+          "enum": [
+            "review",
+            "lecture",
+            "friend",
+            "compare",
+            "story",
+            "auto"
+          ]
+        },
+        "style_label": {
+          "type": "string"
+        },
+        "style_source": {
+          "enum": [
+            "user",
+            "recommendation",
+            "default"
+          ]
+        },
+        "must_include": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "never_include": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "notes": {
+          "type": "string",
+          "description": "用户填写的必须/禁止内容原文"
+        }
+      }
+    },
+    "production_limits": {
+      "type": "object",
+      "properties": {
+        "shooting": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "拍摄限制 id：face_no / venue_home / venue_fixed / phone / time_short / reuse_last"
+        },
+        "shooting_labels": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "content_must": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "content_never": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "duration": {
+          "type": "object",
+          "properties": {
+            "seconds": {
+              "enum": [
+                15,
+                30,
+                45,
+                60,
+                90
+              ]
+            },
+            "pref": {
+              "enum": [
+                "15s",
+                "30s",
+                "45s",
+                "60s",
+                "90s",
+                "auto",
+                "custom"
+              ]
+            },
+            "source": {
+              "enum": [
+                "user",
+                "recommendation",
+                "default"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "summary_item": {
+      "type": "object",
+      "required": [
+        "module",
+        "module_label",
+        "question_id",
+        "value_label",
+        "is_default",
+        "can_edit"
+      ],
+      "properties": {
+        "module": {
+          "enum": [
+            "M1",
+            "M2",
+            "M3",
+            "M4",
+            "M5",
+            "M6",
+            "M7",
+            "M8"
+          ]
+        },
+        "module_label": {
+          "type": "string"
+        },
+        "question_id": {
+          "type": "string"
+        },
+        "question_title": {
+          "type": "string"
+        },
+        "value": {
+          "type": [
+            "string",
+            "array",
+            "null"
+          ]
+        },
+        "value_label": {
+          "type": "string"
+        },
+        "is_default": {
+          "type": "boolean"
+        },
+        "can_edit": {
+          "const": true
+        }
+      }
+    },
+    "llm_clarify": {
+      "type": "object",
+      "required": [
+        "asked"
+      ],
+      "properties": {
+        "asked": {
+          "type": "boolean"
+        },
+        "question": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "answer": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source": {
+          "enum": [
+            "none",
+            "rule",
+            "llm"
+          ]
+        },
+        "counts_toward_followups": {
+          "const": true
+        }
+      }
+    },
+    "privacy": {
+      "type": "object",
+      "properties": {
+        "local_only": {
+          "const": true
+        },
+        "notice": {
+          "type": "string"
+        },
+        "branch_trace_no_free_text": {
+          "const": true
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,1176 @@
+@import url("design-tokens-v2.css");
+
+/* =============================================================================
+   LIVEFLOW Quant Studio · Design Tokens v3.0 · Modern Minimal（客户版浅色）
+   =============================================================================
+   Round6 视觉 v3：字体明显变大、留白更多、卡片更少、观感「高级简约」。
+   参考目标：Linear / Notion / Vercel 的信息密度与克制感（不是照抄）。
+
+   与 v2 的关系
+   ------------
+   · v3 **不是**第二套色板，而是 v2 的「密度/排版/组件收敛」覆盖层：
+     文件首行 `@import url("design-tokens-v2.css")` 继承 v2 全部 token
+     （颜色体系、图表、provider 深色、app.css 兼容桥），随后在
+     `html[data-lf-theme="light"], html[data-theme="light"]` 作用域内覆盖
+     字号/行高/间距/圆角/阴影/容器/边框 + 组件基础层。
+   · 好处：① 可单独作为 v3 引用（自带你需要的 v2 底座）；
+     ② 若页面已引 v2，@import 命中缓存不会重复下载；
+     ③ provider 深色（`html[data-lf-theme="dark"]` / `.provider-theme`）完全不匹配
+        v3 的 light 作用域 → 内部模式保持 v2 深色，零回归。
+
+   加载顺序（前端接入）
+   --------------------
+     tokens.css → app.css → motion.css → workspace.css
+     → design-tokens-v2.css → theme-customer.css → **design-tokens-v3.css**（最后）
+   或直接：把 v2 的 <link> 换成 **design-tokens-v3.css**（v3 会 @import v2）。
+   theme-customer.css 现有的字面值/组件样式，v3 只覆盖「排版/密度/边框/阴影/
+   圆角/基础组件」；theme-customer 的浅色字面值继续生效，避免重复劳动。
+
+   字体阶梯（客户可见正文不得 <13px）
+   ----------------------------------
+     页面标题 32（小屏 28）  → --lf-fs-4xl / --lf-fs-3xl
+     区块标题 20             → --lf-fs-xl
+     数字大屏 56 / 48        → --lf-fs-7xl / --lf-fs-6xl
+     正文 16 / 1.65          → --lf-fs-base / --lf-lh-relaxed
+     次要 14                 → --lf-fs-sm
+     标注 13                 → --lf-fs-xs（客户可见最小值）
+     12（--lf-fs-2xs）仅限非客户可见（内部/图表刻度），不得用于客户正文。
+
+   反冗余（v3 设计规则，QA 可 grep/目检）
+   --------------------------------------
+     · 每屏主操作 ≤2；首页 ≤3 块（hero / 最近视频 / 一行说明）。
+     · 信息层级 ≤3 层（页面标题 / 区块标题 / 正文与次要）；不要第四层小标签。
+     · 默认无装饰：无循环动画、无发光、无玻璃叠层、无渐变堆叠；卡片用 1px 弱边框。
+     · 容器最大宽 1240（--lf-content-max），页边距 ≥32，卡片内边距 ≥24。
+
+   对比度（WCAG 2.1 AA）
+   ---------------------
+   正文/次要/标注全部 ≥4.5:1；图形/控件边界 ≥3:1。实测见
+   `work/product_beauty/contrast_report_v3.md`（tools/wcag_check.py --target v3）。
+   ========================================================================== */
+
+/* ==========================================================================
+   V3-TOKENS:BEGIN —— 客户浅色作用域（provider 不匹配，保持 v2 深色）
+   ========================================================================== */
+html[data-lf-theme="light"],
+html[data-theme="light"] {
+  color-scheme: light;
+
+  /* ---------- 01 背景：中性灰阶（单强调色 + 中性灰，去掉暖粉氛围） ---------- */
+  --lf-bg-0: #F3F1EF;              /* 页面外框 / 图像 mat 外沿 */
+  --lf-bg-1: #FAF9F7;              /* 页面主底（暖中性 off-white） */
+  --lf-bg-2: #FFFFFF;              /* 抬升层 / 顶栏 / 侧栏 */
+  --lf-bg-3: #F5F3F1;              /* hover / 次级面 */
+  --lf-bg-card: #FFFFFF;           /* 卡片（白卡） */
+  --lf-bg-card-hover: #FCFBFA;
+  --lf-bg-inset: #F6F4F2;          /* 输入/图表内衬 */
+  --lf-bg-topbar: rgba(250, 249, 247, .88);
+  --lf-bg-sidebar: #FCFBFA;
+  --lf-bg-overlay: rgba(36, 32, 31, .30);
+  --lf-bg-scrim: rgba(36, 32, 31, .18);
+  --lf-surface-glass: rgba(255, 255, 255, .78);
+  --lf-surface-glass-strong: rgba(255, 255, 255, .94);
+  --lf-bg-image-mat: #F0EDEB;
+
+  --lf-state-hover: rgba(142, 65, 82, .05);
+  --lf-state-active: rgba(142, 65, 82, .09);
+  --lf-state-selected: rgba(142, 65, 82, .07);
+  --lf-state-disabled: rgba(36, 32, 31, .04);
+  --lf-state-danger: rgba(166, 58, 70, .07);
+
+  /* ---------- 02 文字：近黑中性，全部正文级 ≥4.5:1 ---------- */
+  --lf-text-1: #24201F;            /* 主文字（15.34 / 16.14） */
+  --lf-text-2: #5A5351;            /* 次要 14px（7.15 / 7.52） */
+  --lf-text-3: #756C69;            /* 标注 13px（4.86 / 5.12，最差 4.62） */
+  --lf-text-4: #B3ABA8;            /* 禁用（不承载信息） */
+  --lf-text-inverse: #FFFFFF;
+  --lf-text-on-rose: #FFFFFF;      /* 强调底上的白字（6.94） */
+  --lf-text-on-gold: #24201F;
+  --lf-text-on-berry: #FFFFFF;
+  --lf-text-on-image: #FFFFFF;
+  --lf-text-on-image-shadow: 0 1px 3px rgba(0, 0, 0, .55);
+
+  /* ---------- 03 强调色：单一玫瑰/莓（保留 v2 旧名做兼容） ---------- */
+  --lf-rose: #A86E79;              /* 装饰/图表柔色 */
+  --lf-rose-bright: #C08E97;
+  --lf-rose-dark: #8E4152;         /* 图形/描边（白 6.94） */
+  --lf-rose-deep: #8E4152;
+  --lf-rose-ink: #7E3A49;          /* 文字/链接（白 8.11） */
+  --lf-rose-soft: rgba(142, 65, 82, .07);
+  --lf-rose-soft-2: rgba(142, 65, 82, .045);
+  --lf-rose-glow: rgba(142, 65, 82, .10);
+
+  /* 兼容 v2 的辅助色名：v3 收敛为中性/强调，不再大面积使用 */
+  --lf-apricot: #D8C3B8;
+  --lf-apricot-dark: #C4AB9E;
+  --lf-apricot-deep: #8A7166;
+  --lf-apricot-soft: rgba(216, 195, 184, .22);
+
+  --lf-gold: #A88C5A;
+  --lf-gold-bright: #C2A876;
+  --lf-gold-dark: #8A6A22;
+  --lf-gold-deep: #7A5C1A;
+  --lf-gold-ink: #6E5628;          /* 白 6.94 */
+  --lf-gold-soft: rgba(168, 140, 90, .10);
+
+  --lf-sage: #72827A;
+  --lf-sage-deep: #3F6B58;         /* 白 6.08 */
+  --lf-sage-soft: rgba(63, 107, 88, .08);
+
+  --lf-lilac: #8A7F9E;
+  --lf-lilac-deep: #5E5470;        /* 白 7.05 */
+  --lf-lilac-soft: rgba(138, 127, 158, .10);
+
+  --lf-berry: #24201F;
+  --lf-berry-mid: #4A4341;
+  --lf-berry-soft: rgba(36, 32, 31, .05);
+
+  --lf-blue: #4E5F78;
+  --lf-blue-soft: rgba(78, 95, 120, .08);
+  --lf-violet: #7A6E90;
+  --lf-violet-soft: rgba(122, 110, 144, .10);
+  --lf-yellow: #8A6A22;
+  --lf-yellow-soft: rgba(168, 140, 90, .10);
+  --lf-green: #3F6B58;
+  --lf-green-soft: rgba(63, 107, 88, .08);
+  --lf-pink: #9E5A6A;
+  --lf-pink-soft: rgba(158, 90, 106, .08);
+  --lf-red: #A63A46;
+  --lf-red-soft: rgba(166, 58, 70, .07);
+
+  --lf-success: var(--lf-sage-deep);
+  --lf-success-soft: var(--lf-sage-soft);
+  --lf-warning: #8A6A22;           /* 白 5.04 / 页面 4.79 */
+  --lf-warning-soft: var(--lf-gold-soft);
+  --lf-danger: #A63A46;            /* 白 6.33 */
+  --lf-danger-soft: var(--lf-red-soft);
+  --lf-info: var(--lf-lilac-deep);
+  --lf-info-soft: var(--lf-lilac-soft);
+  --lf-online: var(--lf-sage-deep);
+  --lf-offline: var(--lf-text-3);
+  --lf-live: var(--lf-danger);
+
+  /* ---------- 04 DEI 分档（单强调色下的深浅阶；必须带字母） ---------- */
+  --lf-tier-s: #77303F;  --lf-tier-s-soft: rgba(119, 48, 63, .10);  --lf-tier-s-ink: #77303F;
+  --lf-tier-a: #8E4152;  --lf-tier-a-soft: rgba(142, 65, 82, .08);   --lf-tier-a-ink: #7E3A49;
+  --lf-tier-b: #6F7F8A;  --lf-tier-b-soft: rgba(111, 127, 138, .10); --lf-tier-b-ink: #4F5C66;
+  --lf-tier-c: #8A7F9E;  --lf-tier-c-soft: rgba(138, 127, 158, .10); --lf-tier-c-ink: #5E5470;
+  --lf-tier-d: #9A918D;  --lf-tier-d-soft: rgba(154, 145, 141, .10); --lf-tier-d-ink: #6E6562;
+
+  /* ---------- 05 图表：单强调 + 中性阶（线条/标签用 -ink，≥3:1） ---------- */
+  --lf-chart-1: #8E4152;  --lf-chart-1-soft: rgba(142, 65, 82, .10);   --lf-chart-1-ink: #8E4152;
+  --lf-chart-2: #6F7F8A;  --lf-chart-2-soft: rgba(111, 127, 138, .10); --lf-chart-2-ink: #54636D;
+  --lf-chart-3: #8A7F9E;  --lf-chart-3-soft: rgba(138, 127, 158, .10); --lf-chart-3-ink: #5E5470;
+  --lf-chart-4: #A88C5A;  --lf-chart-4-soft: rgba(168, 140, 90, .10);  --lf-chart-4-ink: #7A6237;
+  --lf-chart-5: #72827A;  --lf-chart-5-soft: rgba(114, 130, 122, .10); --lf-chart-5-ink: #4F5C54;
+  --lf-chart-6: #6B5B60;  --lf-chart-6-soft: rgba(107, 91, 96, .08);   --lf-chart-6-ink: #52464A;
+  --lf-chart-7: #9A918D;  --lf-chart-8: #4E5F78;
+
+  --lf-chart-grid: #ECE9E6;
+  --lf-chart-grid-strong: #E0DCD8;
+  --lf-chart-axis: #DAD5D1;
+  --lf-chart-label: var(--lf-text-3);
+  --lf-chart-crosshair: rgba(36, 32, 31, .26);
+  --lf-chart-area: rgba(142, 65, 82, .07);
+  --lf-chart-area-warm: rgba(168, 140, 90, .09);
+  --lf-chart-threshold: #8E4152;
+  --lf-chart-ref: #9A918D;
+  --lf-chart-bar-track: #F0EDEB;
+  --lf-chart-bar-mine: var(--lf-rose-deep);
+  --lf-chart-bar-mean: #C9C2BE;
+
+  --lf-heat-0: #F7F3F1;
+  --lf-heat-1: #EFE3E5;
+  --lf-heat-2: #E3C9CD;
+  --lf-heat-3: #C99AA3;
+  --lf-heat-4: #A0505F;            /* 白字 5.52 */
+  --lf-heat-5: #7E3A49;            /* 白字 8.11 */
+  --lf-heat-text-dark: var(--lf-text-1);
+  --lf-heat-text-light: #FFFFFF;
+
+  /* ---------- 06 描边：弱边框（不使用重色/重阴影） ---------- */
+  --lf-border-1: #E8E4E1;          /* 卡片默认（1.26，装饰级） */
+  --lf-border-2: #D8D2CE;          /* 强描边 / 次按钮 */
+  --lf-border-3: #C7C0BC;
+  --lf-border-control: #8F8783;    /* 控件边界 ≥3:1（3.52/3.35/3.21） */
+  --lf-border-control-hover: #7E7572;
+  --lf-border-accent: rgba(142, 65, 82, .32);
+  --lf-border-accent-soft: rgba(142, 65, 82, .14);
+  --lf-border-warm: rgba(168, 140, 90, .32);
+  --lf-border-focus: #8E4152;
+  --lf-divider: #EFECEA;
+  --lf-divider-strong: #E4E0DD;
+  --lf-rule-line: rgba(36, 32, 31, .12);
+  --lf-hud-line: var(--lf-rule-line);
+
+  /* ---------- 07 渐变/阴影：v3 去装饰，只保留极弱层次 ---------- */
+  --lf-gradient-page: linear-gradient(180deg, #FAF9F7 0%, #F7F5F3 100%);
+  --lf-gradient-panel: linear-gradient(180deg, #FFFFFF 0%, #FFFFFF 100%);
+  --lf-gradient-hero: linear-gradient(180deg, #FFFFFF 0%, #FBFAF9 100%);
+  --lf-gradient-rose: linear-gradient(90deg, #8E4152 0%, #77303F 100%);
+  --lf-gradient-berry: linear-gradient(90deg, #8E4152 0%, #77303F 100%);
+  --lf-gradient-gold: linear-gradient(90deg, #A88C5A 0%, #8A6A22 100%);
+  --lf-gradient-flow: linear-gradient(90deg, rgba(142, 65, 82, 0) 0%, #8E4152 100%);
+  --lf-gradient-rule: linear-gradient(90deg, rgba(36, 32, 31, 0) 0%, rgba(36, 32, 31, .16) 50%, rgba(36, 32, 31, 0) 100%);
+  --lf-gradient-fade-bottom: linear-gradient(180deg, rgba(250, 249, 247, 0) 0%, rgba(250, 249, 247, .94) 100%);
+  --lf-gradient-image-mat: linear-gradient(180deg, #F7F4F2 0%, #F0EDEB 100%);
+  --lf-glow-rose: none;
+  --lf-glow-rose-strong: none;
+  --lf-glow-gold: none;
+  --lf-glow-text: none;
+
+  --lf-shadow-xs: 0 1px 2px rgba(36, 32, 31, .04);
+  --lf-shadow-sm: 0 1px 3px rgba(36, 32, 31, .05);
+  --lf-shadow-md: 0 4px 14px rgba(36, 32, 31, .05);
+  --lf-shadow-lg: 0 8px 24px rgba(36, 32, 31, .06);
+  --lf-shadow-xl: 0 12px 32px rgba(36, 32, 31, .08);
+  --lf-shadow-card: 0 1px 2px rgba(36, 32, 31, .03);      /* 卡片靠 1px 边框分层 */
+  --lf-shadow-card-hover: 0 2px 8px rgba(36, 32, 31, .05);
+  --lf-shadow-image: 0 4px 16px rgba(36, 32, 31, .06);
+  --lf-shadow-drawer: -16px 0 48px rgba(36, 32, 31, .08);
+  --lf-shadow-modal: 0 20px 60px rgba(36, 32, 31, .12);
+  --lf-shadow-focus: 0 0 0 2px #FFFFFF, 0 0 0 4px #8E4152;
+  --lf-shadow-focus-warm: 0 0 0 2px #FFFFFF, 0 0 0 4px #8A6A22;
+  --lf-shadow-inset: none;
+
+  /* ---------- 08 字体：现代无衬线（去 serif 装饰，标题用字重/字号分层） ---------- */
+  --lf-font-display: "Microsoft YaHei", "PingFang SC", "Noto Sans SC",
+    "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --lf-font-serif: Georgia, "Times New Roman", "Songti SC", serif;
+  --lf-font-num: "Segoe UI", "Helvetica Neue", "Microsoft YaHei", "PingFang SC",
+    system-ui, -apple-system, Arial, sans-serif;
+  --lf-font-ui-num: var(--lf-font-num);
+
+  /* ---------- 09 字号阶梯（客户正文 ≥16，次要 14，标注 13） ---------- */
+  --lf-fs-2xs: 12px;    /* 非客户可见：内部/图表刻度 */
+  --lf-fs-xs: 13px;     /* 标注（客户可见最小值） */
+  --lf-fs-sm: 14px;     /* 次要文字 */
+  --lf-fs-base: 16px;   /* 正文 */
+  --lf-fs-md: 17px;     /* 表单/强调正文 */
+  --lf-fs-lg: 18px;     /* 小标题 */
+  --lf-fs-xl: 20px;     /* 区块标题 */
+  --lf-fs-2xl: 24px;    /* 结论一句话 / 中标题 */
+  --lf-fs-3xl: 28px;    /* 页面标题（窄屏） */
+  --lf-fs-4xl: 32px;    /* 页面标题 */
+  --lf-fs-5xl: 40px;
+  --lf-fs-6xl: 48px;    /* 数字大屏（小） */
+  --lf-fs-7xl: 56px;    /* 数字大屏 */
+  --lf-fs-8xl: 64px;
+
+  --lf-lh-tight: 1.2;
+  --lf-lh-snug: 1.35;
+  --lf-lh-normal: 1.55;
+  --lf-lh-relaxed: 1.65;   /* 正文 v3 */
+  --lf-lh-loose: 1.75;
+
+  --lf-fw-regular: 400;
+  --lf-fw-medium: 500;
+  --lf-fw-semibold: 600;
+  --lf-fw-bold: 700;
+
+  --lf-ls-tight: -0.015em;   /* 大标题/数字 */
+  --lf-ls-normal: 0;
+  --lf-ls-cjk: 0;
+  --lf-ls-cjk-lg: 0;
+  --lf-ls-wide: 0.06em;
+  --lf-ls-wider: 0.12em;
+  --lf-ls-widest: 0.18em;
+
+  /* ---------- 10 间距：留白 > v2（页边距 40 / 卡片 24–32 / 区块 56） ---------- */
+  --lf-gap-inline: 8px;
+  --lf-gap-stack: 12px;
+  --lf-gap-card: 24px;
+  --lf-gap-section: 56px;
+  --lf-gap-page: 72px;
+  --lf-gap-hero: 96px;
+  --lf-pad-card: 24px;
+  --lf-pad-card-lg: 32px;
+  --lf-pad-page: 40px;
+  --lf-pad-page-sm: 24px;
+
+  /* ---------- 11 圆角：卡片 16 / 大卡 20 / 控件 10 ---------- */
+  --lf-radius-xs: 4px;
+  --lf-radius-sm: 6px;
+  --lf-radius-md: 8px;
+  --lf-radius-lg: 10px;
+  --lf-radius-xl: 12px;
+  --lf-radius-2xl: 16px;    /* 卡片默认 */
+  --lf-radius-3xl: 20px;    /* 大卡/弹窗 */
+  --lf-radius-4xl: 24px;
+  --lf-radius-pill: 999px;
+  --lf-radius-full: 50%;
+
+  /* ---------- 12 布局：容器 1240 / 侧栏 240 / 顶栏 64 ---------- */
+  --lf-topbar-h: 64px;
+  --lf-sidebar-w: 240px;
+  --lf-sidebar-w-collapsed: 64px;
+  --lf-container-max: 1320px;
+  --lf-content-max: 1240px;
+  --lf-page-pad: 40px;
+  --lf-page-pad-compact: 24px;
+  --lf-gutter: 24px;
+  --lf-gutter-compact: 16px;
+  --lf-chart-h-sm: 160px;
+  --lf-chart-h-md: 240px;
+  --lf-chart-h-lg: 320px;
+  --lf-image-ratio: 9 / 16;
+  --lf-image-radius: 12px;
+
+  /* ---------- 13 组件尺度：控件 44 / 行高 56（更大、更易点） ---------- */
+  --lf-control-h-sm: 32px;
+  --lf-control-h-md: 36px;
+  --lf-control-h-lg: 44px;
+  --lf-control-h-xl: 48px;
+  --lf-control-radius: 10px;
+  --lf-btn-radius: 10px;
+  --lf-btn-pad-x: 18px;
+  --lf-btn-font: 14px;
+  --lf-card-radius: 16px;
+  --lf-card-pad: 24px;
+  --lf-card-border: 1px solid var(--lf-border-1);
+  --lf-chip-h: 30px;
+  --lf-chip-radius: var(--lf-radius-pill);
+  --lf-badge-h: 26px;
+  --lf-badge-radius: var(--lf-radius-sm);
+  --lf-table-row-h: 56px;
+  --lf-table-header-h: 48px;
+  --lf-table-border: 1px solid var(--lf-divider);
+  --lf-input-h: 44px;
+  --lf-input-radius: 10px;
+  --lf-tooltip-radius: 8px;
+  --lf-focus-ring: var(--lf-shadow-focus);
+  --lf-scrollbar-size: 8px;
+  --lf-scrollbar-thumb: #D9D3CF;
+  --lf-scrollbar-thumb-hover: #C4BDB8;
+  --lf-scrollbar-track: rgba(250, 249, 247, .6);
+  --lf-skeleton-base: #F0EDEB;
+  --lf-skeleton-shine: rgba(255, 255, 255, .7);
+
+  /* ---------- 14 组件语义 token（按钮/卡片/输入/标签/列表/诊断/建议/对话） ---------- */
+  --lf-btn-primary-bg: #8E4152;
+  --lf-btn-primary-bg-hover: #7E3A49;
+  --lf-btn-primary-fg: #FFFFFF;
+  --lf-btn-primary-border: transparent;
+  --lf-btn-primary-shadow: none;
+  --lf-btn-secondary-bg: transparent;
+  --lf-btn-secondary-fg: var(--lf-text-1);
+  --lf-btn-secondary-border: var(--lf-border-2);
+  --lf-btn-secondary-bg-hover: var(--lf-bg-3);
+  --lf-btn-gold-bg: #8A6A22;
+  --lf-btn-gold-fg: #FFFFFF;
+  --lf-btn-ghost-fg: var(--lf-text-2);
+  --lf-btn-ghost-bg-hover: var(--lf-bg-3);
+  --lf-btn-danger-fg: var(--lf-danger);
+  --lf-btn-danger-bg: var(--lf-danger-soft);
+
+  --lf-link: var(--lf-rose-ink);
+  --lf-link-hover: #6F3240;
+  --lf-focus-visible: var(--lf-shadow-focus);
+
+  --lf-input-bg: #FFFFFF;
+  --lf-input-border: var(--lf-border-control);
+  --lf-input-fg: var(--lf-text-1);
+  --lf-input-placeholder: var(--lf-text-3);
+  --lf-input-bg-focus: #FFFFFF;
+  --lf-input-border-focus: #8E4152;
+
+  --lf-chip-bg: transparent;
+  --lf-chip-fg: var(--lf-text-2);
+  --lf-chip-border: var(--lf-border-2);
+  --lf-chip-active-bg: #8E4152;
+  --lf-chip-active-fg: #FFFFFF;
+
+  --lf-toast-bg: #FFFFFF;
+  --lf-toast-border: var(--lf-border-1);
+  --lf-toast-fg: var(--lf-text-1);
+  --lf-toast-shadow: var(--lf-shadow-lg);
+
+  --lf-tooltip-bg: #24201F;
+  --lf-tooltip-fg: #FFFFFF;
+  --lf-table-head-bg: #FAF9F7;
+  --lf-table-row-hover: rgba(142, 65, 82, .04);
+  --lf-table-row-selected: rgba(142, 65, 82, .06);
+  --lf-skeleton: var(--lf-skeleton-base);
+  --lf-scrim: var(--lf-bg-scrim);
+
+  /* 列表（我的视频 / 最近视频） */
+  --lf-list-row-h: 72px;
+  --lf-list-row-pad: 16px 20px;
+  --lf-list-row-gap: 8px;
+  --lf-list-radius: 12px;
+  --lf-list-border: 1px solid var(--lf-border-1);
+  --lf-list-hover: var(--lf-bg-3);
+
+  /* 诊断结论块（一句话结论 + 分数 + 3 原因） */
+  --lf-conclusion-radius: 16px;
+  --lf-conclusion-pad: 28px;
+  --lf-conclusion-border: 1px solid var(--lf-border-1);
+  --lf-conclusion-bg: #FFFFFF;
+  --lf-conclusion-fs: 24px;          /* 一句话结论 */
+  --lf-conclusion-lh: 1.45;
+  --lf-conclusion-score-fs: 56px;    /* 分数 */
+  --lf-conclusion-note-fs: 14px;     /* 口径/说明 */
+  --lf-reason-title-fs: 16px;
+  --lf-reason-text-fs: 14px;
+
+  /* 建议条（改前 → 改后 / P0-P2） */
+  --lf-advice-radius: 12px;
+  --lf-advice-pad: 20px;
+  --lf-advice-gap: 12px;
+  --lf-advice-border: 1px solid var(--lf-border-1);
+  --lf-advice-accent-w: 2px;
+  --lf-advice-title-fs: 16px;
+  --lf-advice-text-fs: 14px;
+  --lf-advice-before-bg: rgba(166, 58, 70, .045);
+  --lf-advice-after-bg: rgba(63, 107, 88, .05);
+  --lf-advice-before-fg: var(--lf-text-2);
+  --lf-advice-after-fg: var(--lf-text-1);
+
+  /* 聊天气泡 */
+  --lf-chat-radius: 12px;
+  --lf-chat-pad: 12px 16px;
+  --lf-chat-fs: 15px;
+  --lf-chat-lh: 1.7;
+  --lf-chat-bubble-bg: #FFFFFF;
+  --lf-chat-bubble-border: 1px solid var(--lf-border-1);
+  --lf-chat-user-bg: #8E4152;
+  --lf-chat-user-fg: #FFFFFF;
+  --lf-chat-max-w: 78%;
+
+  /* 工作区（我的视频列表/项目树/拖拽/进度）——v3 中性化 */
+  --lf-list-hover: var(--lf-bg-3);
+  --lf-tree-hover: var(--lf-state-hover);
+  --lf-tree-active: var(--lf-state-selected);
+  --lf-tree-active-border: var(--lf-rose-deep);
+  --lf-drag-bg: var(--lf-rose-soft);
+  --lf-drag-border: var(--lf-rose-deep);
+  --lf-progress-track: var(--lf-chart-bar-track);
+  --lf-progress-fill: var(--lf-gradient-berry);
+  --lf-progress-success: var(--lf-sage-deep);
+
+  /* 协作别名（v2 同义名，值随 v3 更新） */
+  --lf-surface-card: var(--lf-bg-card);
+  --lf-text-strong: var(--lf-text-1);
+  --lf-rose-strong: var(--lf-rose-deep);
+  --lf-ink-ring: var(--lf-rose-deep);
+}
+/* ==========================================================================
+   V3-TOKENS:END
+   ========================================================================== */
+
+/* ==========================================================================
+   V3-COMPONENTS:BEGIN —— 精简组件基础层（仅客户浅色；不改任何结构）
+   --------------------------------------------------------------------------
+   目标：把 app.css / theme-customer.css 的密度「收敛」到 v3：更大字号、更少
+   边框/阴影、统一圆角与间距。选择器与 theme-customer 同前缀、后加载覆盖。
+   ========================================================================== */
+
+/* ---------- 应用壳层 ---------- */
+html[data-lf-theme="light"] body,
+html[data-theme="light"] body {
+  background: var(--lf-bg-1);
+  color: var(--lf-text-1);
+  font-size: var(--lf-fs-base);
+  line-height: var(--lf-lh-relaxed);
+  -webkit-font-smoothing: antialiased;
+}
+html[data-lf-theme="light"] .bg-fx,
+html[data-lf-theme="light"] .bg-grid,
+html[data-lf-theme="light"] .bg-glow,
+html[data-theme="light"] .bg-fx,
+html[data-theme="light"] .bg-grid,
+html[data-theme="light"] .bg-glow { display: none !important; }
+
+html[data-lf-theme="light"] .app,
+html[data-theme="light"] .app { background: transparent; }
+
+html[data-lf-theme="light"] .sidebar,
+html[data-theme="light"] .sidebar {
+  width: var(--lf-sidebar-w);
+  background: var(--lf-bg-sidebar);
+  border-right: 1px solid var(--lf-border-1);
+  box-shadow: none;
+  backdrop-filter: none;
+  padding: 24px 16px 16px;
+}
+html[data-lf-theme="light"] .brand-sub,
+html[data-theme="light"] .brand-sub { display: none; }
+html[data-lf-theme="light"] .nav-label,
+html[data-theme="light"] .nav-label {
+  font-size: var(--lf-fs-xs);
+  letter-spacing: var(--lf-ls-wider);
+  color: var(--lf-text-3);
+  margin: 28px 12px 8px;
+}
+html[data-lf-theme="light"] .nav-item,
+html[data-theme="light"] .nav-item {
+  min-height: 44px;
+  padding: 10px 12px;
+  border-radius: var(--lf-radius-lg);
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--lf-text-2);
+  border: none;
+}
+html[data-lf-theme="light"] .nav-item:hover,
+html[data-theme="light"] .nav-item:hover { background: var(--lf-bg-3); color: var(--lf-text-1); }
+html[data-lf-theme="light"] .nav-item.active,
+html[data-theme="light"] .nav-item.active {
+  background: var(--lf-state-selected);
+  color: var(--lf-text-1);
+  border: none;
+  font-weight: 600;
+}
+html[data-lf-theme="light"] .nav-item.active::before,
+html[data-theme="light"] .nav-item.active::before {
+  left: 0; width: 2px; height: 20px; background: var(--lf-rose-deep); box-shadow: none;
+}
+html[data-lf-theme="light"] .nav-tag,
+html[data-theme="light"] .nav-tag {
+  background: var(--lf-rose-soft); color: var(--lf-rose-ink);
+  font-size: 11px; font-weight: 600; letter-spacing: 0; box-shadow: none;
+}
+html[data-lf-theme="light"] .status-card,
+html[data-theme="light"] .status-card {
+  background: transparent; border: none; padding: 0; gap: 8px;
+  font-size: var(--lf-fs-xs); color: var(--lf-text-3);
+}
+
+html[data-lf-theme="light"] .topbar,
+html[data-theme="light"] .topbar {
+  height: var(--lf-topbar-h);
+  background: var(--lf-bg-topbar);
+  border-bottom: 1px solid var(--lf-border-1);
+  backdrop-filter: blur(10px);
+  box-shadow: none;
+}
+html[data-lf-theme="light"] .topbar::after,
+html[data-theme="light"] .topbar::after { display: none; }
+html[data-lf-theme="light"] .crumb,
+html[data-theme="light"] .crumb { font-size: var(--lf-fs-xs); color: var(--lf-text-3); }
+html[data-lf-theme="light"] .crumb-root,
+html[data-theme="light"] .crumb-root { font-size: var(--lf-fs-xs); letter-spacing: var(--lf-ls-wide); color: var(--lf-text-3); font-weight: 600; }
+html[data-lf-theme="light"] .crumb-page,
+html[data-theme="light"] .crumb-page { font-size: var(--lf-fs-sm); color: var(--lf-text-1); font-weight: 600; }
+
+html[data-lf-theme="light"] .view,
+html[data-theme="light"] .view {
+  padding: var(--lf-page-pad) var(--lf-page-pad) 64px;
+}
+html[data-lf-theme="light"] .page,
+html[data-theme="light"] .page {
+  max-width: var(--lf-content-max);
+  margin: 0 auto;
+  width: 100%;
+}
+html[data-lf-theme="light"] .footer,
+html[data-theme="light"] .footer {
+  font-size: var(--lf-fs-xs);
+  color: var(--lf-text-3);
+  border-top: 1px solid var(--lf-divider);
+  background: transparent;
+  padding: 16px var(--lf-page-pad);
+}
+
+/* ---------- 页面标题层级（≤3 层） ---------- */
+html[data-lf-theme="light"] .page-head,
+html[data-theme="light"] .page-head { margin-bottom: 32px; align-items: flex-start; }
+html[data-lf-theme="light"] .page-title,
+html[data-theme="light"] .page-title {
+  font-family: var(--lf-font-display);
+  font-size: var(--lf-fs-4xl);
+  line-height: var(--lf-lh-tight);
+  font-weight: 600;
+  letter-spacing: var(--lf-ls-tight);
+  color: var(--lf-text-1);
+  margin-top: 0;
+}
+html[data-lf-theme="light"] .page-sub,
+html[data-theme="light"] .page-sub {
+  font-size: var(--lf-fs-base);
+  line-height: var(--lf-lh-relaxed);
+  color: var(--lf-text-2);
+  max-width: 68ch;
+  margin-top: 12px;
+}
+html[data-lf-theme="light"] .kicker,
+html[data-theme="light"] .kicker {
+  font-size: var(--lf-fs-xs);
+  letter-spacing: var(--lf-ls-wider);
+  color: var(--lf-text-3);
+  font-weight: 600;
+  text-transform: uppercase;
+}
+html[data-lf-theme="light"] .kicker::before,
+html[data-theme="light"] .kicker::before { width: 16px; height: 1px; background: var(--lf-border-3); }
+html[data-lf-theme="light"] .h2,
+html[data-lf-theme="light"] .section-title,
+html[data-theme="light"] .h2,
+html[data-theme="light"] .section-title {
+  font-size: var(--lf-fs-xl);
+  font-weight: 600;
+  letter-spacing: var(--lf-ls-tight);
+  color: var(--lf-text-1);
+}
+
+/* ---------- 卡片：白卡 + 1px 弱边框 + 无重阴影 ---------- */
+html[data-lf-theme="light"] .panel,
+html[data-lf-theme="light"] .card,
+html[data-theme="light"] .panel,
+html[data-theme="light"] .card {
+  background: var(--lf-bg-card);
+  border: var(--lf-card-border);
+  border-radius: var(--lf-card-radius);
+  box-shadow: none;
+  padding: var(--lf-card-pad);
+}
+html[data-lf-theme="light"] .panel:hover,
+html[data-theme="light"] .panel:hover { border-color: var(--lf-border-2); box-shadow: none; }
+html[data-lf-theme="light"] .panel-title,
+html[data-theme="light"] .panel-title { font-size: 18px; font-weight: 600; letter-spacing: var(--lf-ls-tight); }
+html[data-lf-theme="light"] .panel-sub,
+html[data-theme="light"] .panel-sub { font-size: var(--lf-fs-sm); color: var(--lf-text-3); margin-top: 6px; }
+html[data-lf-theme="light"] .panel-title .ico,
+html[data-theme="light"] .panel-title .ico {
+  background: var(--lf-bg-3); border: 1px solid var(--lf-border-1); color: var(--lf-text-2);
+  border-radius: var(--lf-radius-md);
+}
+html[data-lf-theme="light"] .grid,
+html[data-theme="light"] .grid { gap: var(--lf-gap-card); }
+html[data-lf-theme="light"] .divider,
+html[data-theme="light"] .divider { background: var(--lf-divider); margin: 24px 0; }
+
+/* ---------- 按钮：44 高 / 10 圆角 / 单强调 ---------- */
+html[data-lf-theme="light"] .btn,
+html[data-theme="light"] .btn {
+  min-height: var(--lf-control-h-lg);
+  padding: 0 var(--lf-btn-pad-x);
+  border-radius: var(--lf-btn-radius);
+  font-size: var(--lf-btn-font);
+  font-weight: 500;
+  border: 1px solid var(--lf-border-2);
+  background: transparent;
+  color: var(--lf-text-1);
+  box-shadow: none;
+  transform: none;
+  transition: background-color .18s ease, border-color .18s ease, color .18s ease;
+}
+html[data-lf-theme="light"] .btn:hover,
+html[data-theme="light"] .btn:hover { background: var(--lf-bg-3); border-color: var(--lf-border-3); color: var(--lf-text-1); transform: none; }
+html[data-lf-theme="light"] .btn:active,
+html[data-theme="light"] .btn:active { transform: none; background: var(--lf-bg-3); }
+html[data-lf-theme="light"] .btn-primary,
+html[data-theme="light"] .btn-primary {
+  background: var(--lf-btn-primary-bg);
+  border-color: transparent;
+  color: var(--lf-btn-primary-fg);
+  box-shadow: none;
+}
+html[data-lf-theme="light"] .btn-primary:hover,
+html[data-theme="light"] .btn-primary:hover { background: var(--lf-btn-primary-bg-hover); color: var(--lf-btn-primary-fg); }
+html[data-lf-theme="light"] .btn-ghost,
+html[data-theme="light"] .btn-ghost { border-color: transparent; background: transparent; color: var(--lf-text-2); }
+html[data-lf-theme="light"] .btn-ghost:hover,
+html[data-theme="light"] .btn-ghost:hover { background: var(--lf-bg-3); color: var(--lf-text-1); }
+html[data-lf-theme="light"] .btn-sm,
+html[data-theme="light"] .btn-sm { min-height: var(--lf-control-h-sm); padding: 0 12px; font-size: var(--lf-fs-xs); border-radius: var(--lf-radius-md); }
+html[data-lf-theme="light"] .btn-lg,
+html[data-theme="light"] .btn-lg { min-height: 48px; padding: 0 22px; font-size: var(--lf-fs-sm); }
+html[data-lf-theme="light"] .btn svg,
+html[data-theme="light"] .btn svg { width: 16px; height: 16px; }
+html[data-lf-theme="light"] .icon-btn,
+html[data-theme="light"] .icon-btn { width: 40px; height: 40px; border-radius: var(--lf-radius-lg); }
+html[data-lf-theme="light"] .icon-btn:hover,
+html[data-theme="light"] .icon-btn:hover { background: var(--lf-bg-3); border-color: transparent; color: var(--lf-text-1); }
+
+/* ---------- 输入/表单：44 高 / 16px 输入字号 / 弱边框 ---------- */
+html[data-lf-theme="light"] .lbl,
+html[data-lf-theme="light"] label.lbl,
+html[data-theme="light"] .lbl,
+html[data-theme="light"] label.lbl { font-size: var(--lf-fs-sm); color: var(--lf-text-2); font-weight: 500; }
+html[data-lf-theme="light"] .input,
+html[data-lf-theme="light"] .select,
+html[data-lf-theme="light"] .textarea,
+html[data-theme="light"] .input,
+html[data-theme="light"] .select,
+html[data-theme="light"] .textarea {
+  min-height: var(--lf-control-h-lg);
+  font-size: var(--lf-fs-base);
+  padding: 10px 14px;
+  border-radius: var(--lf-input-radius);
+  border: 1px solid var(--lf-input-border);
+  background: var(--lf-input-bg);
+  color: var(--lf-input-fg);
+  box-shadow: none;
+}
+html[data-lf-theme="light"] .textarea,
+html[data-theme="light"] .textarea { min-height: 112px; line-height: var(--lf-lh-relaxed); }
+html[data-lf-theme="light"] .input:focus,
+html[data-lf-theme="light"] .select:focus,
+html[data-lf-theme="light"] .textarea:focus,
+html[data-theme="light"] .input:focus,
+html[data-theme="light"] .select:focus,
+html[data-theme="light"] .textarea:focus {
+  border-color: var(--lf-input-border-focus);
+  box-shadow: 0 0 0 3px rgba(142, 65, 82, .12);
+}
+html[data-lf-theme="light"] .input::placeholder,
+html[data-theme="light"] .input::placeholder { color: var(--lf-input-placeholder); }
+html[data-lf-theme="light"] .hintline,
+html[data-theme="light"] .hintline { font-size: var(--lf-fs-xs); color: var(--lf-text-3); }
+html[data-lf-theme="light"] .seg,
+html[data-theme="light"] .seg { border: 1px solid var(--lf-border-1); background: var(--lf-bg-3); border-radius: var(--lf-radius-lg); padding: 3px; }
+html[data-lf-theme="light"] .seg button,
+html[data-theme="light"] .seg button { min-height: 32px; font-size: var(--lf-fs-sm); border-radius: var(--lf-radius-md); color: var(--lf-text-2); }
+html[data-lf-theme="light"] .seg button.active,
+html[data-theme="light"] .seg button.active { background: #FFFFFF; color: var(--lf-text-1); box-shadow: var(--lf-shadow-xs); }
+
+/* ---------- 标签/徽标：13px 标注 ---------- */
+html[data-lf-theme="light"] .badge,
+html[data-lf-theme="light"] .chip,
+html[data-theme="light"] .badge,
+html[data-theme="light"] .chip {
+  font-size: var(--lf-fs-xs);
+  min-height: var(--lf-badge-h);
+  border-radius: var(--lf-radius-pill);
+  border: 1px solid var(--lf-border-1);
+  background: transparent;
+  color: var(--lf-text-2);
+  padding: 0 12px;
+}
+html[data-lf-theme="light"] .chip.active,
+html[data-theme="light"] .chip.active {
+  background: var(--lf-chip-active-bg);
+  border-color: transparent;
+  color: var(--lf-chip-active-fg);
+  box-shadow: none;
+}
+html[data-lf-theme="light"] .chip:hover,
+html[data-theme="light"] .chip:hover { background: var(--lf-bg-3); color: var(--lf-text-1); }
+html[data-lf-theme="light"] .tier,
+html[data-theme="light"] .tier { font-size: var(--lf-fs-xs); border-radius: var(--lf-radius-sm); font-weight: 600; }
+
+/* ---------- 表格/列表：14px、行高 56、弱分隔 ---------- */
+html[data-lf-theme="light"] .table-wrap,
+html[data-theme="light"] .table-wrap { border: 1px solid var(--lf-border-1); border-radius: var(--lf-radius-xl); background: #FFFFFF; }
+html[data-lf-theme="light"] table.data,
+html[data-theme="light"] table.data { font-size: var(--lf-fs-sm); }
+html[data-lf-theme="light"] table.data th,
+html[data-theme="light"] table.data th {
+  height: var(--lf-table-header-h); font-size: var(--lf-fs-xs); letter-spacing: var(--lf-ls-wide);
+  color: var(--lf-text-3); background: var(--lf-table-head-bg);
+  border-bottom: 1px solid var(--lf-border-1); padding: 12px 16px; text-transform: uppercase;
+}
+html[data-lf-theme="light"] table.data td,
+html[data-theme="light"] table.data td {
+  height: var(--lf-table-row-h); padding: 14px 16px; font-size: var(--lf-fs-sm);
+  color: var(--lf-text-2); border-bottom: 1px solid var(--lf-divider);
+}
+html[data-lf-theme="light"] table.data tbody tr:hover,
+html[data-theme="light"] table.data tbody tr:hover { background: var(--lf-table-row-hover); }
+html[data-lf-theme="light"] table.data tbody tr:last-child td,
+html[data-theme="light"] table.data tbody tr:last-child td { border-bottom: none; }
+
+/* ---------- KPI / 数字大屏 ---------- */
+html[data-lf-theme="light"] .kpi,
+html[data-theme="light"] .kpi {
+  background: var(--lf-bg-card);
+  border: var(--lf-card-border);
+  border-radius: var(--lf-card-radius);
+  box-shadow: none;
+  padding: var(--lf-card-pad);
+  min-height: 132px;
+}
+html[data-lf-theme="light"] .kpi::after,
+html[data-theme="light"] .kpi::after { display: none; }
+html[data-lf-theme="light"] .kpi:hover,
+html[data-theme="light"] .kpi:hover { transform: none; box-shadow: none; border-color: var(--lf-border-2); }
+html[data-lf-theme="light"] .kpi-label,
+html[data-theme="light"] .kpi-label { font-size: var(--lf-fs-sm); color: var(--lf-text-2); letter-spacing: 0; }
+html[data-lf-theme="light"] .kpi-val,
+html[data-theme="light"] .kpi-val {
+  font-family: var(--lf-font-num);
+  font-size: var(--lf-fs-6xl);
+  font-weight: 600;
+  letter-spacing: var(--lf-ls-tight);
+  color: var(--lf-text-1);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.05;
+}
+html[data-lf-theme="light"] .kpi-val small,
+html[data-theme="light"] .kpi-val small { font-size: var(--lf-fs-sm); color: var(--lf-text-3); font-weight: 500; }
+html[data-lf-theme="light"] .kpi-note,
+html[data-theme="light"] .kpi-note { font-size: var(--lf-fs-xs); color: var(--lf-text-3); line-height: var(--lf-lh-normal); }
+html[data-lf-theme="light"] .stat-val,
+html[data-theme="light"] .stat-val { font-family: var(--lf-font-num); font-size: var(--lf-fs-5xl); font-weight: 600; letter-spacing: var(--lf-ls-tight); }
+html[data-lf-theme="light"] .result-score b,
+html[data-theme="light"] .result-score b { font-family: var(--lf-font-num); font-size: var(--lf-fs-7xl); font-weight: 600; letter-spacing: var(--lf-ls-tight); }
+
+/* ---------- 诊断：结论块 + 原因 + 建议条（v3 精简信息层级） ---------- */
+html[data-lf-theme="light"] .l1-conclusion,
+html[data-theme="light"] .l1-conclusion {
+  background: var(--lf-conclusion-bg);
+  border: var(--lf-conclusion-border);
+  border-radius: var(--lf-conclusion-radius);
+  box-shadow: none;
+  padding: var(--lf-conclusion-pad);
+}
+html[data-lf-theme="light"] .l1-sentence,
+html[data-theme="light"] .l1-sentence {
+  font-size: var(--lf-conclusion-fs);
+  line-height: var(--lf-conclusion-lh);
+  font-weight: 500;
+  letter-spacing: var(--lf-ls-tight);
+  color: var(--lf-text-1);
+}
+html[data-lf-theme="light"] .l1-sentence b,
+html[data-theme="light"] .l1-sentence b { color: var(--lf-rose-ink); }
+html[data-lf-theme="light"] .l1-sub,
+html[data-theme="light"] .l1-sub { font-size: var(--lf-conclusion-note-fs); color: var(--lf-text-3); }
+html[data-lf-theme="light"] .l1-tier-name,
+html[data-theme="light"] .l1-tier-name { font-size: 18px; font-weight: 600; }
+html[data-lf-theme="light"] .l1-reasons,
+html[data-theme="light"] .l1-reasons { gap: 12px; }
+html[data-lf-theme="light"] .reason-card,
+html[data-theme="light"] .reason-card {
+  border: 1px solid var(--lf-border-1);
+  border-left: 2px solid var(--lf-border-3);
+  border-radius: var(--lf-radius-xl);
+  box-shadow: none;
+  padding: 16px 18px;
+}
+html[data-lf-theme="light"] .reason-t,
+html[data-theme="light"] .reason-t { font-size: var(--lf-reason-title-fs); font-weight: 600; color: var(--lf-text-1); }
+html[data-lf-theme="light"] .reason-x,
+html[data-theme="light"] .reason-x { font-size: var(--lf-reason-text-fs); color: var(--lf-text-2); line-height: var(--lf-lh-relaxed); }
+html[data-lf-theme="light"] .reason-e,
+html[data-theme="light"] .reason-e { font-size: var(--lf-fs-xs); color: var(--lf-text-3); }
+html[data-lf-theme="light"] .l1-tier,
+html[data-theme="light"] .l1-tier { gap: 12px; }
+html[data-lf-theme="light"] .tier-map,
+html[data-theme="light"] .tier-map { gap: 8px; }
+html[data-lf-theme="light"] .tier-chip,
+html[data-theme="light"] .tier-chip { font-size: var(--lf-fs-xs); padding: 6px 10px; border-radius: var(--lf-radius-md); }
+
+html[data-lf-theme="light"] .advice2,
+html[data-lf-theme="light"] .advice-card,
+html[data-theme="light"] .advice2,
+html[data-theme="light"] .advice-card {
+  background: var(--lf-bg-card);
+  border: var(--lf-advice-border);
+  border-left: var(--lf-advice-accent-w) solid var(--lf-border-3);
+  border-radius: var(--lf-advice-radius);
+  box-shadow: none;
+  padding: var(--lf-advice-pad);
+}
+html[data-lf-theme="light"] .advice2.p0,
+html[data-lf-theme="light"] .advice-card.p0,
+html[data-theme="light"] .advice2.p0,
+html[data-theme="light"] .advice-card.p0 { border-left-color: var(--lf-danger); background: var(--lf-bg-card); }
+html[data-lf-theme="light"] .advice2.p1,
+html[data-lf-theme="light"] .advice2.p2,
+html[data-theme="light"] .advice2.p1,
+html[data-theme="light"] .advice2.p2 { border-left-color: var(--lf-border-2); background: var(--lf-bg-card); }
+html[data-lf-theme="light"] .advice2-title,
+html[data-lf-theme="light"] .advice-issue,
+html[data-theme="light"] .advice2-title,
+html[data-theme="light"] .advice-issue { font-size: var(--lf-advice-title-fs); font-weight: 600; color: var(--lf-text-1); }
+html[data-lf-theme="light"] .advice2-brief,
+html[data-lf-theme="light"] .advice-sug,
+html[data-theme="light"] .advice2-brief,
+html[data-theme="light"] .advice-sug { font-size: var(--lf-advice-text-fs); line-height: var(--lf-lh-relaxed); color: var(--lf-text-2); }
+html[data-lf-theme="light"] .advice2-ab .before,
+html[data-theme="light"] .advice2-ab .before { background: var(--lf-advice-before-bg); border-color: var(--lf-border-1); color: var(--lf-advice-before-fg); font-size: var(--lf-advice-text-fs); }
+html[data-lf-theme="light"] .advice2-ab .after,
+html[data-theme="light"] .advice2-ab .after { background: var(--lf-advice-after-bg); border-color: var(--lf-border-1); color: var(--lf-advice-after-fg); font-size: var(--lf-advice-text-fs); }
+html[data-lf-theme="light"] .advice2-more,
+html[data-theme="light"] .advice2-more { border-top: 1px solid var(--lf-divider); }
+html[data-lf-theme="light"] .advice2-block,
+html[data-theme="light"] .advice2-block { font-size: var(--lf-fs-sm); color: var(--lf-text-2); line-height: var(--lf-lh-relaxed); }
+html[data-lf-theme="light"] .advice2-foot,
+html[data-theme="light"] .advice2-foot { font-size: var(--lf-fs-xs); color: var(--lf-text-3); }
+
+/* ---------- 聊天气泡：15/1.7，用户强调底白字 ---------- */
+html[data-lf-theme="light"] .msg,
+html[data-theme="light"] .msg { gap: 12px; max-width: var(--lf-chat-max-w); }
+html[data-lf-theme="light"] .msg-bubble,
+html[data-theme="light"] .msg-bubble {
+  background: var(--lf-chat-bubble-bg);
+  border: var(--lf-chat-bubble-border);
+  border-radius: var(--lf-chat-radius);
+  color: var(--lf-text-1);
+  font-size: var(--lf-chat-fs);
+  line-height: var(--lf-chat-lh);
+  padding: var(--lf-chat-pad);
+  box-shadow: none;
+}
+html[data-lf-theme="light"] .msg-user .msg-bubble,
+html[data-theme="light"] .msg-user .msg-bubble {
+  background: var(--lf-chat-user-bg);
+  border-color: transparent;
+  color: var(--lf-chat-user-fg);
+}
+html[data-lf-theme="light"] .msg-user .msg-bubble b,
+html[data-theme="light"] .msg-user .msg-bubble b { color: #FFFFFF; }
+html[data-lf-theme="light"] .msg-avatar,
+html[data-theme="light"] .msg-avatar { border-radius: var(--lf-radius-md); border-color: var(--lf-border-1); background: var(--lf-bg-3); color: var(--lf-text-2); }
+html[data-lf-theme="light"] .chat-input,
+html[data-theme="light"] .chat-input {
+  font-size: var(--lf-fs-base);
+  border-radius: var(--lf-radius-xl);
+  border-color: var(--lf-border-control);
+  background: #FFFFFF;
+  min-height: 48px;
+}
+html[data-lf-theme="light"] .chat-send,
+html[data-theme="light"] .chat-send { background: var(--lf-btn-primary-bg); border-color: transparent; color: #FFFFFF; border-radius: var(--lf-radius-xl); width: 48px; height: 48px; }
+html[data-lf-theme="light"] .chat-send:hover,
+html[data-theme="light"] .chat-send:hover { background: var(--lf-btn-primary-bg-hover); color: #FFFFFF; }
+
+/* ---------- 弹窗 / 抽屉 / Tooltip / Toast：弱阴影 ---------- */
+html[data-lf-theme="light"] .modal-card,
+html[data-theme="light"] .modal-card { border-radius: var(--lf-radius-3xl); border: 1px solid var(--lf-border-1); box-shadow: var(--lf-shadow-modal); background: #FFFFFF; }
+html[data-lf-theme="light"] .drawer,
+html[data-theme="light"] .drawer { background: #FFFFFF; border-left: 1px solid var(--lf-border-1); box-shadow: var(--lf-shadow-drawer); }
+html[data-lf-theme="light"] .lf-tip,
+html[data-theme="light"] .lf-tip { border-radius: var(--lf-radius-xl); border: 1px solid var(--lf-border-1); background: #FFFFFF; box-shadow: var(--lf-shadow-lg); font-size: var(--lf-fs-sm); }
+html[data-lf-theme="light"] .toast,
+html[data-theme="light"] .toast { border-radius: var(--lf-radius-xl); border: 1px solid var(--lf-border-1); background: #FFFFFF; box-shadow: var(--lf-shadow-lg); font-size: var(--lf-fs-sm); }
+
+/* ---------- 诊断/工作区通用：标题层级与空状态 ---------- */
+html[data-lf-theme="light"] .rw-head-title,
+html[data-theme="light"] .rw-head-title { font-size: var(--lf-fs-3xl); font-weight: 600; letter-spacing: var(--lf-ls-tight); }
+html[data-lf-theme="light"] .rw-head-sub,
+html[data-theme="light"] .rw-head-sub { font-size: var(--lf-fs-sm); color: var(--lf-text-3); }
+html[data-lf-theme="light"] .rw-sec-title,
+html[data-theme="light"] .rw-sec-title { font-size: var(--lf-fs-xl); font-weight: 600; letter-spacing: var(--lf-ls-tight); }
+html[data-lf-theme="light"] .rw-sec-no,
+html[data-theme="light"] .rw-sec-no { background: var(--lf-bg-3); color: var(--lf-text-2); border: 1px solid var(--lf-border-1); }
+html[data-lf-theme="light"] .rw-nav,
+html[data-theme="light"] .rw-nav { background: var(--lf-bg-1); border-bottom: 1px solid var(--lf-divider); }
+html[data-lf-theme="light"] .rw-nav-item b,
+html[data-theme="light"] .rw-nav-item b { font-size: var(--lf-fs-sm); color: var(--lf-text-2); }
+html[data-lf-theme="light"] .rw-nav-item span,
+html[data-theme="light"] .rw-nav-item span { font-size: var(--lf-fs-xs); color: var(--lf-text-3); }
+html[data-lf-theme="light"] .empty,
+html[data-theme="light"] .empty { border: 1px dashed var(--lf-border-2); border-radius: var(--lf-radius-2xl); background: transparent; padding: 48px 24px; }
+html[data-lf-theme="light"] .empty h3,
+html[data-theme="light"] .empty h3 { font-size: var(--lf-fs-lg); font-weight: 600; }
+html[data-lf-theme="light"] .empty p,
+html[data-theme="light"] .empty p { font-size: var(--lf-fs-sm); color: var(--lf-text-3); line-height: var(--lf-lh-relaxed); }
+html[data-lf-theme="light"] .skeleton,
+html[data-theme="light"] .skeleton { background: var(--lf-skeleton-base); }
+
+/* ---------- 响应式：≥1440 双栏；≤1100 单栏；≤720 标题降一档 ---------- */
+@media (max-width: 1100px) {
+  html[data-lf-theme="light"] .view,
+  html[data-theme="light"] .view { padding: 24px 20px 48px; }
+}
+@media (max-width: 720px) {
+  html[data-lf-theme="light"] .page-title,
+  html[data-theme="light"] .page-title { font-size: var(--lf-fs-3xl); }
+  html[data-lf-theme="light"] .kpi-val,
+  html[data-theme="light"] .kpi-val { font-size: var(--lf-fs-5xl); }
+}
+/* ==========================================================================
+   V3-COMPONENTS:END
+   ========================================================================== */
+
+/* ==========================================================================
+   V3-MIN-FONT FLOOR —— 客户可见最小字号硬底线（≥13px；次要 ≥14；正文 16）
+   --------------------------------------------------------------------------
+   背景：v3 是 v2 的覆盖层，theme-customer.css 与 app.css 里仍有旧版小字号
+   （10–12px：侧栏状态/注脚/时间戳/kicker/badge 等）。本段在 v3 末尾做**兜底**，
+   即使 theme-customer 的硬底线块缺失（或未来被删），客户可见文本也不会 <13px。
+   验证：`node work/product_beauty/tools/v3_floor_verify.mjs`
+         （在 CSSOM 里删除 theme-customer 的 !important 13/14px 规则后扫描，
+           期望 strict=0 / broad=0）；`v3_font_audit.mjs` 常态扫描同样 0。
+   ========================================================================== */
+html[data-lf-theme="light"],
+html[data-theme="light"] {
+  --lf-fs-min-visible: 13px;   /* 客户可见最小值 */
+  --lf-fs-secondary: 14px;     /* 次要文字 */
+  --lf-fs-body: 16px;          /* 正文 */
+}
+
+/* 13px 底线：标注/元信息/时间戳/脚注/状态/导航辅助/自建页面小字 */
+html[data-lf-theme="light"] .status-row,
+html[data-lf-theme="light"] .status-row *,
+html[data-lf-theme="light"] .status-label,
+html[data-lf-theme="light"] .status-val,
+html[data-lf-theme="light"] .sidebar-note,
+html[data-lf-theme="light"] .footer,
+html[data-lf-theme="light"] .footer *,
+html[data-lf-theme="light"] .footer-brand,
+html[data-lf-theme="light"] .footer .muted,
+html[data-lf-theme="light"] .kicker,
+html[data-lf-theme="light"] .kicker *,
+html[data-lf-theme="light"] .faint,
+html[data-lf-theme="light"] .small,
+html[data-lf-theme="light"] .xs,
+html[data-lf-theme="light"] .meta,
+html[data-lf-theme="light"] .time,
+html[data-lf-theme="light"] .ts,
+html[data-lf-theme="light"] time,
+html[data-lf-theme="light"] .badge,
+html[data-lf-theme="light"] .badge *,
+html[data-lf-theme="light"] .badge-sm,
+html[data-lf-theme="light"] .tag,
+html[data-lf-theme="light"] .source-tag,
+html[data-lf-theme="light"] .tier,
+html[data-lf-theme="light"] .tier-chip,
+html[data-lf-theme="light"] .crumb,
+html[data-lf-theme="light"] .crumb *,
+html[data-lf-theme="light"] .nav-label,
+html[data-lf-theme="light"] .nav-count,
+html[data-lf-theme="light"] .brand-sub,
+html[data-lf-theme="light"] .brand-text span,
+html[data-lf-theme="light"] .panel-sub,
+html[data-lf-theme="light"] .kpi-note,
+html[data-lf-theme="light"] .chart-note,
+html[data-lf-theme="light"] .form-note,
+html[data-lf-theme="light"] .hm-art-foot,
+html[data-lf-theme="light"] .hm-trust,
+html[data-lf-theme="light"] .v3-footnote,
+html[data-lf-theme="light"] .v3-status,
+html[data-lf-theme="light"] .v3-eyebrow,
+html[data-lf-theme="light"] .dg-caliber,
+html[data-lf-theme="light"] .dg-evidence summary,
+html[data-lf-theme="light"] .dg-more summary,
+html[data-lf-theme="light"] .dg-tier,
+html[data-lf-theme="light"] .dg-prio,
+html[data-lf-theme="light"] .dg-gain,
+html[data-lf-theme="light"] .dg-seg,
+html[data-lf-theme="light"] .dg-before span,
+html[data-lf-theme="light"] .dg-after span,
+html[data-lf-theme="light"] .dg-reason-no,
+html[data-lf-theme="light"] .as-note,
+html[data-lf-theme="light"] .as-evidence summary,
+html[data-theme="light"] .status-row,
+html[data-theme="light"] .status-row *,
+html[data-theme="light"] .sidebar-note,
+html[data-theme="light"] .footer,
+html[data-theme="light"] .footer *,
+html[data-theme="light"] .kicker,
+html[data-theme="light"] .faint,
+html[data-theme="light"] .small,
+html[data-theme="light"] .xs,
+html[data-theme="light"] .meta,
+html[data-theme="light"] .time,
+html[data-theme="light"] time,
+html[data-theme="light"] .badge,
+html[data-theme="light"] .badge *,
+html[data-theme="light"] .tag,
+html[data-theme="light"] .source-tag,
+html[data-theme="light"] .crumb,
+html[data-theme="light"] .nav-label,
+html[data-theme="light"] .nav-count,
+html[data-theme="light"] .brand-sub,
+html[data-theme="light"] .brand-text span,
+html[data-theme="light"] .panel-sub,
+html[data-theme="light"] .kpi-note,
+html[data-theme="light"] .chart-note,
+html[data-theme="light"] .form-note,
+html[data-theme="light"] .v3-footnote { font-size: 13px !important; }
+
+/* 14px：次要文字（标签/说明/键值/表单提示） */
+html[data-lf-theme="light"] .lbl,
+html[data-lf-theme="light"] label.lbl,
+html[data-lf-theme="light"] .hint,
+html[data-lf-theme="light"] .hintline,
+html[data-lf-theme="light"] .kv .k,
+html[data-lf-theme="light"] .kv .v,
+html[data-lf-theme="light"] .status-label,
+html[data-lf-theme="light"] .status-val,
+html[data-lf-theme="light"] .chat-hint,
+html[data-lf-theme="light"] .advice2-foot,
+html[data-lf-theme="light"] .reason-e,
+html[data-lf-theme="light"] .dg-more > summary,
+html[data-lf-theme="light"] .as-prompt-hint,
+html[data-theme="light"] .lbl,
+html[data-theme="light"] .hint,
+html[data-theme="light"] .hintline,
+html[data-theme="light"] .kv .k,
+html[data-theme="light"] .kv .v,
+html[data-theme="light"] .status-label,
+html[data-theme="light"] .status-val { font-size: 14px !important; }
+
+/* 16px：正文（段落/列表/对话/建议正文），避免局部 p/li 被旧规则压小 */
+html[data-lf-theme="light"] #view p,
+html[data-lf-theme="light"] #view li,
+html[data-lf-theme="light"] .msg-text,
+html[data-lf-theme="light"] .msg-bubble p,
+html[data-theme="light"] #view p,
+html[data-theme="light"] #view li,
+html[data-theme="light"] .msg-text { font-size: var(--lf-fs-base) !important; }
+
+/* ---------- 帮我看看（assistant）：空态 + 预制提示词（v3 精简） ---------- */
+html[data-lf-theme="light"] .as-empty,
+html[data-theme="light"] .as-empty {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 48px 0 40px;
+  text-align: center;
+}
+html[data-lf-theme="light"] .as-empty-ico,
+html[data-theme="light"] .as-empty-ico {
+  width: 52px; height: 52px; margin: 0 auto 16px;
+  display: grid; place-items: center; border-radius: var(--lf-radius-2xl);
+  background: var(--lf-bg-3); border: 1px solid var(--lf-border-1); color: var(--lf-text-3);
+}
+html[data-lf-theme="light"] .as-presets,
+html[data-theme="light"] .as-presets {
+  display: flex; flex-wrap: wrap; gap: 10px;
+  justify-content: center;
+  margin: 20px 0 24px;
+}
+html[data-lf-theme="light"] .as-preset,
+html[data-theme="light"] .as-preset {
+  display: inline-flex; align-items: center;
+  min-height: 36px; padding: 8px 16px;
+  border: 1px solid var(--lf-border-2);
+  border-radius: var(--lf-radius-pill);
+  background: #FFFFFF;
+  color: var(--lf-text-2);
+  font-size: var(--lf-fs-sm);
+  line-height: 1.35;
+  text-align: left;
+  white-space: normal;
+  max-width: 100%;
+  transition: background-color .18s ease, border-color .18s ease, color .18s ease;
+}
+html[data-lf-theme="light"] .as-preset:hover,
+html[data-theme="light"] .as-preset:hover {
+  background: var(--lf-bg-3); border-color: var(--lf-border-3); color: var(--lf-text-1);
+}
+html[data-lf-theme="light"] .as-ctx-label,
+html[data-theme="light"] .as-ctx-label { font-size: var(--lf-fs-sm); color: var(--lf-text-2); }
+html[data-lf-theme="light"] .as-note,
+html[data-theme="light"] .as-note { font-size: var(--lf-fs-xs); color: var(--lf-text-3); }
+html[data-lf-theme="light"] .as-textarea,
+html[data-theme="light"] .as-textarea {
+  font-size: var(--lf-fs-base);
+  line-height: var(--lf-lh-relaxed);
+  min-height: 56px;
+  border-radius: var(--lf-radius-xl);
+}
+html[data-lf-theme="light"] .as-send,
+html[data-theme="light"] .as-send { min-height: 44px; padding: 0 18px; }
+
+/* ---------- reduced-motion：v3 只保留颜色/透明度反馈 ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html[data-lf-theme="light"] .btn,
+  html[data-lf-theme="light"] .nav-item,
+  html[data-theme="light"] .btn,
+  html[data-theme="light"] .nav-item { transition: none; }
+}
+
+/* ---------- print ---------- */
+@media print {
+  html[data-lf-theme="light"] .sidebar,
+  html[data-lf-theme="light"] .topbar,
+  html[data-theme="light"] .sidebar,
+  html[data-theme="light"] .topbar { display: none !important; }
+  html[data-lf-theme="light"] body,
+  html[data-theme="light"] body { background: #FFFFFF; }
+}

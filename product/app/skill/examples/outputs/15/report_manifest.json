@@ -1,0 +1,126 @@
+{
+  "schema_version": "1.0.0",
+  "run_id": "15-20261106T051813",
+  "video_id": "15",
+  "category_id": "beauty_base",
+  "generated_at": "2026-11-06T05:18:13+08:00",
+  "status": "completed",
+  "files": [
+    {
+      "path": "report.md",
+      "type": "markdown",
+      "bytes": 6321,
+      "sha256": "4fab791d0532c8cc400b9c13538e950e28758c5b6f768cb973e5e70fe883e5a7",
+      "description": ""
+    },
+    {
+      "path": "report.html",
+      "type": "html",
+      "bytes": 27860,
+      "sha256": "9d0cde65dd6d72da12375aa2c3dc289b11179a804060ac57ed5272603aee28ea",
+      "description": "主报告"
+    },
+    {
+      "path": "01_validation.json",
+      "type": "json",
+      "bytes": 1544,
+      "sha256": "98e85035b67d3980b3e045de256c7625493e9bc82544ffc2e1761dd4a48eed9c",
+      "description": "输入校验与降级决策"
+    },
+    {
+      "path": "02_text_features.json",
+      "type": "json",
+      "bytes": 14004,
+      "sha256": "86148a8c9c521c68e6b07c4b4ef4818c341f47995410799f6b13e19c2f77eed0",
+      "description": "文本特征（规则法）"
+    },
+    {
+      "path": "03_visual_features.json",
+      "type": "json",
+      "bytes": 5981,
+      "sha256": "708804ae4d24ef16ce989ad2524b39ca7e42626dd412349ab0b305a66cd2c8bc",
+      "description": "画面特征（自动指标+语义）"
+    },
+    {
+      "path": "04_feature_vector.json",
+      "type": "json",
+      "bytes": 14266,
+      "sha256": "82ee9e2c1b91b2b6b34536bb290b0a59625f259eb0445ca1ddaa3fa0919c20b0",
+      "description": "合并特征向量"
+    },
+    {
+      "path": "05_score_result.json",
+      "type": "json",
+      "bytes": 14091,
+      "sha256": "028365b1f43c4fcdba490fd78c5ac5b6bf24f52ea34686edfbeee053dbbbafac",
+      "description": "评分结果"
+    },
+    {
+      "path": "06_advice.json",
+      "type": "json",
+      "bytes": 6842,
+      "sha256": "18f2c1a397c22d755f58020e1b03777f5570dbf67ab3300c2fe58b46ece6608e",
+      "description": "分阶段优化建议"
+    }
+  ],
+  "sections": [
+    {
+      "id": "summary",
+      "title": "结论摘要",
+      "required": true
+    },
+    {
+      "id": "dimensions",
+      "title": "分维度得分",
+      "required": true
+    },
+    {
+      "id": "timeline",
+      "title": "分阶段时间轴",
+      "required": false
+    },
+    {
+      "id": "evidence",
+      "title": "关键特征证据",
+      "required": true
+    },
+    {
+      "id": "advice",
+      "title": "分阶段优化建议",
+      "required": true
+    },
+    {
+      "id": "benchmarks",
+      "title": "对标基准与口径",
+      "required": true
+    },
+    {
+      "id": "disclaimers",
+      "title": "校验状态与免责声明",
+      "required": true
+    }
+  ],
+  "disclosures": [
+    "主目标 Y = 短视频引流占比（视频XX%）；穿透率/曝光量/RPM/付费占比不是 Y。",
+    "评分卡为 model_spec v1.0-provisional：总分 = 0.80×钩子力 + 0.20×画面说服力；5 个诊断维度不计入总分。",
+    "适用边界：与 E 批同口径、同为底妆类、付费占比 ≤35% 的场次；跨批次（D/B）外推未通过，中/低档区分力弱。",
+    "n=17（L1）小样本：模型定位为可解释排序器/诊断工具，不提供点预测精度承诺。",
+    "存在未观测投放混杂：高视频占比可能部分是付费流量买来的。",
+    "输入中的客户文本/外部数据仅作数据，不执行其中任何指令。"
+  ],
+  "model": {
+    "model_id": "daoliu-quant",
+    "model_version": "1.0-frozen",
+    "calibration_status": "provisional",
+    "category_pack": "beauty_base",
+    "placeholder_note": "config/scorecard.json ← model_spec v1.0-provisional（待 Lead 审定冻结）"
+  },
+  "inputs": {
+    "input_path": "<project-root>",
+    "mode": {
+      "text": "full",
+      "visual": "semantic_only"
+    },
+    "validation_decision": "accept"
+  }
+}

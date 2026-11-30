@@ -1,0 +1,773 @@
+{
+ "schema_version": "1.0.0",
+ "updated": "2026-11-06",
+ "note": "量表**数据/映射层**：survey_schema.json 是唯一文案源（选项 label/description 不在本文件复制，避免漂移）；本文件只提供：题目↔数据组绑定、schema value→产品库分类法映射别名、按品类/场景的痛点建议 chips、时长推荐、产品库适配字段说明。不改 survey_schema。",
+ "alignment_policy": {
+  "source_of_truth": "deliverables/product/app/web/js/content/survey/survey_schema.json",
+  "rule": "选项文案只从 survey_schema 读取；本文件不复制 label/description",
+  "product_library": "M1 options_dynamic.source=product_library 读取 product_library.json.products[]",
+  "category_profiles": "schema 已有 category_profiles；本文件不重复，只给差异建议"
+ },
+ "survey_schema": {
+  "path": "deliverables/product/app/web/js/content/survey/survey_schema.json",
+  "exists": true,
+  "survey_id": "beauty_promo_brief",
+  "schema_version": "1.0.0",
+  "modules": 8,
+  "questions": 26
+ },
+ "product_library_adapter": {
+  "file": "product_library.json",
+  "list_path": "products[]",
+  "fields_for_m1": [
+   "id",
+   "name",
+   "category",
+   "category_label",
+   "price_band_enum",
+   "price_band_label",
+   "specs[{id,label}]",
+   "spec_summary"
+  ],
+  "empty_fallback": "schema 已有 empty_fallback；产品库为空时不影响量表",
+  "categories": [
+   "foundation",
+   "cushion",
+   "powder",
+   "primer",
+   "concealer"
+  ],
+  "price_band_enum_values": [
+   "under_60",
+   "60_120",
+   "120_300",
+   "over_300",
+   "unknown"
+  ]
+ },
+ "limits_note": "量表边界以 survey_schema.limits 为准（≤14 屏 / 基础 8 题 / 追问 ≤6 / 每模块 ≤2 / 深度 ≤2 / LLM 澄清 ≤1）；本文件不复制。",
+ "question_bindings": {
+  "m1_product": {
+   "group": "product_source",
+   "usage": "基础题：产品来源"
+  },
+  "m1_pick_product": {
+   "group": "product_library",
+   "usage": "options_dynamic.source=product_library（读 product_library.json.products）"
+  },
+  "m1_spec": {
+   "group": "product_spec",
+   "usage": "规格/色号（读 product_library.products[].specs/spec_summary）"
+  },
+  "m1_custom_category": {
+   "group": "product_category",
+   "usage": "自定义产品品类（与 product_library.categories 对齐）"
+  },
+  "m1_custom_price": {
+   "group": "custom_price_band",
+   "usage": "自定义产品价位带"
+  },
+  "m1_update_note": {
+   "group": "product_update",
+   "usage": "资料更新类型"
+  },
+  "m2_audience": {
+   "group": "audience_type",
+   "usage": "人群确定方式"
+  },
+  "m2_persona": {
+   "group": "audience_persona",
+   "usage": "具体人群（可映射 audience_taxonomy）"
+  },
+  "m2_problem": {
+   "group": "problem_chips",
+   "usage": "自由文本 + 按品类/场景建议 chips（problem_chips_by_category）"
+  },
+  "m3_selling": {
+   "group": "selling_mode",
+   "usage": "卖点确定方式"
+  },
+  "m3_pick": {
+   "group": "selling_tags",
+   "usage": "卖点标签（映射 selling_point_taxonomy）"
+  },
+  "m3_emphasis": {
+   "group": "selling_emphasis",
+   "usage": "主卖点自由填写"
+  },
+  "m3_concern": {
+   "group": "purchase_concerns",
+   "usage": "购买顾虑"
+  },
+  "m4_materials": {
+   "group": "material_types",
+   "usage": "可拍素材（映射 material_suggestion_taxonomy）"
+  },
+  "m4_demo": {
+   "group": "material_demo_actions",
+   "usage": "可拍演示动作"
+  },
+  "m5_offer": {
+   "group": "benefit_types",
+   "usage": "进房权益类型"
+  },
+  "m5_confirm": {
+   "group": "activity_confirmation",
+   "usage": "活动确认状态（决定是否写数字）"
+  },
+  "m5_details": {
+   "group": "activity_input",
+   "usage": "活动详情文本（未确认不写数字）"
+  },
+  "m6_live_status": {
+   "group": "live_status",
+   "usage": "直播状态→CTA 分支"
+  },
+  "m6_start_time": {
+   "group": "live_time_window",
+   "usage": "开播时间（仅预告分支）"
+  },
+  "m7_shooting": {
+   "group": "shooting_conditions",
+   "usage": "拍摄条件（映射 shoot_face_mode/setting/equipment/limitations）"
+  },
+  "m7_noface_presentation": {
+   "group": "noface_presentation",
+   "usage": "不露脸呈现方式（映射 material_alternatives）"
+  },
+  "m8_duration_style": {
+   "group": "duration_style",
+   "usage": "时长+风格组合（映射 v30/v60 与风格）"
+  },
+  "m8_custom_duration": {
+   "group": "duration",
+   "usage": "自定义时长"
+  },
+  "m8_custom_style": {
+   "group": "style",
+   "usage": "自定义风格"
+  },
+  "m8_notes": {
+   "group": "notes",
+   "usage": "必须/禁止内容自由填写"
+  }
+ },
+ "value_aliases": {
+  "m1_product": {
+   "library": "library",
+   "custom": "custom",
+   "update": "update",
+   "unsure": "unsure"
+  },
+  "m1_custom_category": {
+   "foundation": "foundation",
+   "cushion": "cushion",
+   "powder": "powder",
+   "primer": "primer",
+   "concealer": "concealer",
+   "other": "custom",
+   "unsure": "custom"
+  },
+  "m3_pick": {
+   "long_wear": "long_wear",
+   "oil_control": "oil_control",
+   "coverage": "high_coverage",
+   "thin_light": "lightweight",
+   "fit": "natural_finish",
+   "color": "shade_fit",
+   "no_cake": "comfort",
+   "skincare": "hydrating",
+   "pore": "pore_blur",
+   "matte": "matte_finish",
+   "value": "value",
+   "package": "convenience"
+  },
+  "m2_persona": {
+   "oil_skin": "oily_skin",
+   "dry_skin": "dry_skin",
+   "office": "office_worker",
+   "students": "student",
+   "mom": "mom",
+   "beginner": "beginner",
+   "sensitive": "sensitive_skin",
+   "gift": "date_goer"
+  },
+  "m4_materials": {
+   "product_shot": "product_closeup",
+   "face_demo": "face_talk",
+   "before_after": "half_face",
+   "wear_test": "wear_test",
+   "swatch": "hand_swatch",
+   "empty_bottle": "old_material",
+   "none": "none"
+  },
+  "m4_demo": {
+   "squeeze": "ingredient_show",
+   "texture": "ingredient_show",
+   "apply_face": "face_talk",
+   "half_face": "half_face",
+   "same_angle": "half_face",
+   "hours_later": "wear_test",
+   "arm_swatch": "hand_swatch",
+   "empty": "old_material"
+  },
+  "m5_offer": {
+   "price": "live_price",
+   "gift": "gift",
+   "bundle": "bundle",
+   "coupon": "live_price",
+   "lottery": "limited",
+   "none": "none"
+  },
+  "m5_confirm": {
+   "confirmed": "confirmed",
+   "draft": "partial",
+   "unknown": "undecided"
+  },
+  "m6_live_status": {
+   "live": "live_now",
+   "preview": "upcoming",
+   "unknown": "undecided"
+  },
+  "m7_shooting": {
+   "face_yes": "face_on",
+   "face_no": "no_face",
+   "venue_home": "home",
+   "venue_fixed": "studio",
+   "phone": "phone",
+   "time_short": "no_time",
+   "reuse_last": "old_material",
+   "no_limit": "none"
+  },
+  "m7_noface_presentation": {
+   "hands": "hand_swatch",
+   "product_only": "product_closeup",
+   "scene": "scene_broll",
+   "textcard": "text_only",
+   "auto": "hand_swatch"
+  },
+  "m8_duration_style": {
+   "auto": "system",
+   "s30_review": "30s",
+   "s60_review": "60s",
+   "s30_friend": "30s",
+   "s60_lecture": "60s",
+   "custom": "custom",
+   "notes": "system"
+  },
+  "m8_custom_duration": {
+   "s15": "15s",
+   "s30": "30s",
+   "s45": "45s",
+   "s60": "60s",
+   "s90": "90s",
+   "unsure": "system"
+  },
+  "m8_custom_style": {
+   "review": "professional",
+   "lecture": "tutorial",
+   "friend": "friend",
+   "compare": "professional",
+   "story": "story",
+   "unsure": "system"
+  }
+ },
+ "problem_chips_by_category": {
+  "foundation": [
+   {
+    "value": "pain_flakey",
+    "label": "下午卡粉斑驳",
+    "description": "上妆几小时后鼻翼/两颊卡粉"
+   },
+   {
+    "value": "pain_oil_shine",
+    "label": "出油脱妆",
+    "description": "T 区出油、妆面斑驳"
+   },
+   {
+    "value": "pain_cakey",
+    "label": "假面厚重",
+    "description": "涂上像戴面具"
+   },
+   {
+    "value": "pain_shade_wrong",
+    "label": "色号假白",
+    "description": "选错色号、脸和脖子两色"
+   },
+   {
+    "value": "pain_oxidize",
+    "label": "暗沉",
+    "description": "到下午变暗"
+   },
+   {
+    "value": "pain_cover_poor",
+    "label": "痘印斑点遮不住",
+    "description": "需要更高遮瑕"
+   },
+   {
+    "value": "pain_breakout",
+    "label": "闷痘/敏感",
+    "description": "担心长痘、敏感"
+   },
+   {
+    "value": "pain_dry",
+    "label": "干燥起皮",
+    "description": "干皮起皮卡粉"
+   }
+  ],
+  "cushion": [
+   {
+    "value": "pain_refill_cakey",
+    "label": "补妆卡粉",
+    "description": "补妆越补越斑驳"
+   },
+   {
+    "value": "pain_short_wear",
+    "label": "持妆不够",
+    "description": "半天就花了"
+   },
+   {
+    "value": "pain_low_cover",
+    "label": "遮瑕不够",
+    "description": "需要高一点遮瑕"
+   },
+   {
+    "value": "pain_uneven",
+    "label": "色号不均",
+    "description": "补妆色差"
+   },
+   {
+    "value": "pain_patchy",
+    "label": "补妆斑驳",
+    "description": "粉扑不匀"
+   }
+  ],
+  "powder": [
+   {
+    "value": "pain_oil_back",
+    "label": "很快出油",
+    "description": "定妆没多久又油"
+   },
+   {
+    "value": "pain_cakey_finish",
+    "label": "卡粉浮粉",
+    "description": "粉浮在表面"
+   },
+   {
+    "value": "pain_heavy",
+    "label": "妆感重",
+    "description": "粉感强/假面"
+   },
+   {
+    "value": "pain_flashback",
+    "label": "假白反光",
+    "description": "闪光灯下假白"
+   }
+  ],
+  "primer": [
+   {
+    "value": "pain_pilling",
+    "label": "搓泥",
+    "description": "和底妆打架搓泥"
+   },
+   {
+    "value": "pain_breakout_primer",
+    "label": "闷痘",
+    "description": "打底后闷"
+   },
+   {
+    "value": "pain_short_wear_primer",
+    "label": "持妆不持久",
+    "description": "打底没帮助"
+   },
+   {
+    "value": "pain_white_cast",
+    "label": "假白",
+    "description": "提亮过度假白"
+   }
+  ],
+  "concealer": [
+   {
+    "value": "pain_not_cover",
+    "label": "遮不住",
+    "description": "痘印/黑眼圈遮不住"
+   },
+   {
+    "value": "pain_creases",
+    "label": "卡纹",
+    "description": "眼下卡纹"
+   },
+   {
+    "value": "pain_dry_crack",
+    "label": "干裂",
+    "description": "局部干裂"
+   },
+   {
+    "value": "pain_shade_off",
+    "label": "色号突兀",
+    "description": "遮瑕色差明显"
+   },
+   {
+    "value": "pain_oxidize_dark",
+    "label": "暗沉",
+    "description": "遮瑕处变暗"
+   }
+  ]
+ },
+ "problem_chips_by_scenario": {
+  "commute": [
+   {
+    "value": "scene_commute_fast",
+    "label": "早上时间紧",
+    "description": "要快速上妆"
+   },
+   {
+    "value": "scene_commute_wear",
+    "label": "要扛一整天",
+    "description": "通勤 8-10 小时"
+   }
+  ],
+  "date": [
+   {
+    "value": "scene_date_natural",
+    "label": "近距离自然",
+    "description": "不要厚重假面"
+   },
+   {
+    "value": "scene_date_photo",
+    "label": "上镜好看",
+    "description": "镜头下妆效"
+   }
+  ],
+  "live": [
+   {
+    "value": "scene_live_offer",
+    "label": "等直播福利",
+    "description": "想知道直播间机制"
+   },
+   {
+    "value": "scene_live_trust",
+    "label": "主播同款可信吗",
+    "description": "需要真实证明"
+   }
+  ],
+  "outdoor": [
+   {
+    "value": "scene_outdoor_sweat",
+    "label": "出汗出油",
+    "description": "户外脱妆"
+   },
+   {
+    "value": "scene_outdoor_sun",
+    "label": "防晒叠加",
+    "description": "涂防晒后搓泥"
+   }
+  ],
+  "stay_up": [
+   {
+    "value": "scene_stay_dark",
+    "label": "暗沉黑眼圈",
+    "description": "熬夜后气色差"
+   }
+  ],
+  "season_change": [
+   {
+    "value": "scene_season_dry",
+    "label": "换季干燥",
+    "description": "起皮卡粉"
+   }
+  ],
+  "wedding": [
+   {
+    "value": "scene_wedding_long",
+    "label": "全天持妆",
+    "description": "仪式/酒席不脱妆"
+   }
+  ],
+  "photo": [
+   {
+    "value": "scene_photo_light",
+    "label": "自然光上镜",
+    "description": "不假面不反光"
+   }
+  ],
+  "travel": [
+   {
+    "value": "scene_travel_pack",
+    "label": "便携补妆",
+    "description": "随身携带"
+   }
+  ],
+  "daily": [
+   {
+    "value": "scene_daily_quick",
+    "label": "日常快速",
+    "description": "懒人快速出门"
+   }
+  ]
+ },
+ "duration_recommendation": {
+  "foundation": {
+   "primary_question_value": "s60_review",
+   "alternatives": [
+    "s30_review"
+   ],
+   "reason": "粉底液讲清持妆/遮瑕需要 60s；素材少用 30s"
+  },
+  "cushion": {
+   "primary_question_value": "s30_review",
+   "alternatives": [
+    "s60_review"
+   ],
+   "reason": "补妆场景 30s 足够"
+  },
+  "powder": {
+   "primary_question_value": "s30_review",
+   "alternatives": [
+    "s60_review"
+   ],
+   "reason": "单品 30s"
+  },
+  "primer": {
+   "primary_question_value": "s30_review",
+   "alternatives": [
+    "s60_review"
+   ],
+   "reason": "打底步骤 30s"
+  },
+  "concealer": {
+   "primary_question_value": "s30_review",
+   "alternatives": [
+    "s60_review"
+   ],
+   "reason": "局部遮瑕 30s"
+  }
+ },
+ "defaults_note": "默认值以 survey_schema.defaults_catalog / questions[].default 为准；本文件不复制。",
+ "schema_question_ids": [
+  "m1_product",
+  "m1_pick_product",
+  "m1_spec",
+  "m1_custom_category",
+  "m1_custom_price",
+  "m1_update_note",
+  "m2_audience",
+  "m2_persona",
+  "m2_problem",
+  "m3_selling",
+  "m3_pick",
+  "m3_emphasis",
+  "m3_concern",
+  "m4_materials",
+  "m4_demo",
+  "m5_offer",
+  "m5_confirm",
+  "m5_details",
+  "m6_live_status",
+  "m6_start_time",
+  "m7_shooting",
+  "m7_noface_presentation",
+  "m8_duration_style",
+  "m8_custom_duration",
+  "m8_custom_style",
+  "m8_notes"
+ ],
+ "schema_value_enums": {
+  "m1_product": [
+   "library",
+   "custom",
+   "update",
+   "unsure"
+  ],
+  "m1_pick_product": [
+   "__system_recommend__"
+  ],
+  "m1_spec": [
+   "default_spec",
+   "unsure"
+  ],
+  "m1_custom_category": [
+   "foundation",
+   "cushion",
+   "powder",
+   "primer",
+   "concealer",
+   "other",
+   "unsure"
+  ],
+  "m1_custom_price": [
+   "under_60",
+   "60_120",
+   "120_300",
+   "over_300",
+   "unknown"
+  ],
+  "m1_update_note": [
+   "new_shade",
+   "new_spec",
+   "new_price",
+   "new_package",
+   "new_formula",
+   "other"
+  ],
+  "m2_audience": [
+   "existing",
+   "specific",
+   "broad",
+   "unsure"
+  ],
+  "m2_persona": [
+   "oil_skin",
+   "dry_skin",
+   "office",
+   "students",
+   "mom",
+   "beginner",
+   "sensitive",
+   "gift",
+   "other"
+  ],
+  "m3_selling": [
+   "recommend",
+   "pick",
+   "emphasis",
+   "unsure"
+  ],
+  "m3_pick": [
+   "long_wear",
+   "oil_control",
+   "coverage",
+   "thin_light",
+   "fit",
+   "color",
+   "no_cake",
+   "skincare",
+   "pore",
+   "matte",
+   "value",
+   "package",
+   "__system_recommend__"
+  ],
+  "m3_concern": [
+   "cake",
+   "fade",
+   "breakout",
+   "shade",
+   "unnatural",
+   "price",
+   "none"
+  ],
+  "m4_materials": [
+   "product_shot",
+   "face_demo",
+   "before_after",
+   "wear_test",
+   "swatch",
+   "empty_bottle",
+   "none"
+  ],
+  "m4_demo": [
+   "squeeze",
+   "texture",
+   "apply_face",
+   "half_face",
+   "same_angle",
+   "hours_later",
+   "arm_swatch",
+   "empty",
+   "more"
+  ],
+  "m5_offer": [
+   "price",
+   "gift",
+   "bundle",
+   "coupon",
+   "lottery",
+   "none"
+  ],
+  "m5_confirm": [
+   "confirmed",
+   "draft",
+   "unknown"
+  ],
+  "m6_live_status": [
+   "live",
+   "preview",
+   "unknown"
+  ],
+  "m6_start_time": [
+   "tonight_8",
+   "tonight_9",
+   "tomorrow_8",
+   "daily_8",
+   "weekend",
+   "unsure"
+  ],
+  "m7_shooting": [
+   "face_yes",
+   "face_no",
+   "venue_home",
+   "venue_fixed",
+   "phone",
+   "time_short",
+   "reuse_last",
+   "no_limit"
+  ],
+  "m7_noface_presentation": [
+   "hands",
+   "product_only",
+   "scene",
+   "textcard",
+   "auto"
+  ],
+  "m8_duration_style": [
+   "auto",
+   "s30_review",
+   "s60_review",
+   "s30_friend",
+   "s60_lecture",
+   "custom",
+   "notes"
+  ],
+  "m8_custom_duration": [
+   "s15",
+   "s30",
+   "s45",
+   "s60",
+   "s90",
+   "unsure"
+  ],
+  "m8_custom_style": [
+   "review",
+   "lecture",
+   "friend",
+   "compare",
+   "story",
+   "unsure"
+  ]
+ },
+ "binding_check": {
+  "bound_questions": 26,
+  "unbound_schema_questions": [],
+  "missing_in_schema": []
+ },
+ "problem_default_by_category_ref": {
+  "foundation": "category_profiles.foundation.problem_default",
+  "cushion": "category_profiles.cushion.problem_default",
+  "powder": "category_profiles.powder.problem_default",
+  "primer": "category_profiles.primer.problem_default",
+  "concealer": "category_profiles.concealer.problem_default"
+ },
+ "category_profiles_diff_suggestions": [
+  {
+   "category": "foundation",
+   "suggestion": "problem_default 可加“出油/色号假白”两个高频困扰",
+   "note": "schema 已有 problem_default，本项仅为差异建议，不覆盖"
+  },
+  {
+   "category": "cushion",
+   "suggestion": "demo_recommend 可加“补妆演示”",
+   "note": "仅建议"
+  }
+ ]
+}

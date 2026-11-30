@@ -1,0 +1,141 @@
+{
+  "schema_version": "1.0.0",
+  "run_id": "31-20261106T140325",
+  "video_id": "31",
+  "category_id": "beauty_base",
+  "generated_at": "2026-11-06T14:03:25+08:00",
+  "status": "completed",
+  "engine": "multi_factor_v2",
+  "files": [
+    {
+      "path": "report.md",
+      "type": "markdown",
+      "bytes": 3548,
+      "sha256": "65d7ac4519720eaaa2539113697afe78e4b78a84300d46c2e97255eb64fa7493",
+      "description": ""
+    },
+    {
+      "path": "report.html",
+      "type": "html",
+      "bytes": 23835,
+      "sha256": "669e927b506cb0c90bfc21f88d601ff0ced1635df03de4448f5794bc54285a53",
+      "description": ""
+    },
+    {
+      "path": "01_validation.json",
+      "type": "json",
+      "bytes": 1544,
+      "sha256": "2e863725dc152613f6a6e3ff3da70425d054e97c90912a3167bdcc1116962212",
+      "description": "输入校验与降级决策"
+    },
+    {
+      "path": "02_text_features.json",
+      "type": "json",
+      "bytes": 12533,
+      "sha256": "a6d27bf037cceef2687011b42003783f4bf86f5961f2fd653e6f1cba899d5ecd",
+      "description": "文本特征"
+    },
+    {
+      "path": "03_visual_features.json",
+      "type": "json",
+      "bytes": 5951,
+      "sha256": "6a9cc37a864dd281d659babb7aa64e67159a3fa92c22c84563d3fea621252bd8",
+      "description": "画面特征"
+    },
+    {
+      "path": "04_feature_vector.json",
+      "type": "json",
+      "bytes": 14305,
+      "sha256": "3b058f0a9dae66099ddad6f0989acbbad279b093a7dd6e0a5ca157cca06004c3",
+      "description": "合并特征向量"
+    },
+    {
+      "path": "07_classify.json",
+      "type": "json",
+      "bytes": 3232,
+      "sha256": "ea1733b950abfde64eac451e24ebb29169d1216c35f769c302194e3951ffdb75",
+      "description": "内容分类（K×意图+权重向量）"
+    },
+    {
+      "path": "08_score_v2.json",
+      "type": "json",
+      "bytes": 13474,
+      "sha256": "848c89b6139cc8b98b5ccab450aad2458324f7d1cc5b87a2cff847081be8c229",
+      "description": "多因子 DEI 评分"
+    },
+    {
+      "path": "09_advice_v2.json",
+      "type": "json",
+      "bytes": 4758,
+      "sha256": "8cc52f5384b242697b0a0dbcc7f465fca1cf3bc9f56a8dfb852323d793ae1f9f",
+      "description": "类内优化建议"
+    }
+  ],
+  "sections": [
+    {
+      "id": "summary",
+      "title": "DEI 结论摘要",
+      "required": true
+    },
+    {
+      "id": "class",
+      "title": "类别判定与类内权重",
+      "required": true
+    },
+    {
+      "id": "dimensions",
+      "title": "4 效果维度雷达",
+      "required": true
+    },
+    {
+      "id": "indicators",
+      "title": "指标级子分",
+      "required": true
+    },
+    {
+      "id": "factors",
+      "title": "内容因子",
+      "required": true
+    },
+    {
+      "id": "sensitivity",
+      "title": "权重敏感性与校验状态",
+      "required": true
+    },
+    {
+      "id": "advice",
+      "title": "类内优化建议",
+      "required": true
+    },
+    {
+      "id": "disclaimers",
+      "title": "免责声明与口径",
+      "required": true
+    }
+  ],
+  "disclosures": [
+    "DEI = Σ W_{d|k,intent} × Z_d（4 维加权），是本框架的综合展示/排序指标，不是成交/ROI 预测。",
+    "v2 多因子权重为占位版（TODO model_spec_v2）；类别条件化权重以理论先验为主，类内样本小。",
+    "指标覆盖不均（I1 n=17 / I2 n=36 / I5-I6 n=24 / I7 n=54）：无实测指标时用内容因子代理，输出标注 source=proxy。",
+    "I2 穿透率与 I1 份额构念相反（E 批 r≈-0.83）；DEI 通过权重显式处理张力，不得把二者简单相加解读。",
+    "Round1 结论仍有效：钩子是唯一稳健内容信号；中/低档不可分、跨批外推未通过。"
+  ],
+  "model": {
+    "model_id": "daoliu-quant",
+    "model_version": "2.0.0-frozen",
+    "calibration_status": "provisional",
+    "engine": "multi_factor_v2",
+    "classifier": {
+      "class": "K2",
+      "intent": "A"
+    }
+  },
+  "inputs": {
+    "input_path": null,
+    "mode": {
+      "text": "full",
+      "visual": "full"
+    },
+    "validation_decision": "accept"
+  }
+}

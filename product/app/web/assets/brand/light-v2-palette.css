@@ -1,0 +1,72 @@
+/* ==========================================================================
+   LIVEFLOW Quant Studio · Brand Light v2 Palette（客户模式 / 美妆浅色）
+   --------------------------------------------------------------------------
+   仅含“品牌层”颜色（--lb-*）：用于 logo / hero / 海报 / 空状态 / 插画与营销页。
+   产品全站语义 token 由 product-beauty-ui 的 `assets/design-tokens-v2.css` 提供
+   （`--lf-*`），本文件不替代、不覆盖任何 --lf-* 变量；色值与之完全一致，
+   如两边不一致以 design-tokens-v2.css 为唯一事实源。
+   来源：work/product_design/product_architecture_v2_customer.md §2
+   对比度实测：见 work/product_brand/light_brand_guide.md（与 beauty-ui 报告互校）
+   ========================================================================== */
+:root {
+  /* 底 */
+  --lb-bg-ivory: #FDF8F4;
+  --lb-bg-card: #FFFFFF;
+  --lb-bg-warm: #FFF6F1;
+  --lb-bg-blush: #FBEAE6;
+  --lb-bg-sand: #F6E7DE;
+  --lb-bg-soft: #F8F0E9;
+  /* 文字（AA 正文） */
+  --lb-text-1: #3E2B33;     /* 12.46:1 */
+  --lb-text-2: #6C525D;     /* 6.63:1 */
+  --lb-text-3: #7C6470;     /* 5.09:1 · 可 ≤14px */
+  --lb-text-berry: #6B4A57; /* 7.26:1 */
+  --lb-text-on-rose: #FFFFFF;
+  /* 品牌色：rose（镜像 --lf-rose / -deep / -ink 语义） */
+  --lb-rose: #E39BA6;       /* 装饰/面积 */
+  --lb-rose-deep: #A8556A;  /* 图形/描边/图表 4.77:1 */
+  --lb-rose-ink: #96505F;   /* 文字/图标 5.52:1 */
+  /* 品牌色：香槟金（镜像 --lf-gold / -dark / -deep / -ink） */
+  --lb-gold: #C8A24A;
+  --lb-gold-dark: #B08A2E;  /* 图形/线 3.05:1 */
+  --lb-gold-deep: #8A6A22;  /* 大字 4.78:1 */
+  --lb-gold-ink: #7A5C1A;   /* 小字 5.90:1 */
+  /* 其他品牌色 */
+  --lb-apricot: #F3C9B6;
+  --lb-apricot-deep: #B2734F; /* 图形 3.65:1 */
+  --lb-berry: #3E2B33;
+  --lb-sage: #8FAE9B;
+  --lb-sage-deep: #4E6B59;    /* 文字 5.57:1 */
+  --lb-sage-graphic: #6E8E79; /* 图形 3.43:1 */
+  --lb-mauve: #B9A7C9;
+  --lb-mauve-deep: #6C5885;   /* 文字 5.90:1 */
+  --lb-mauve-graphic: #8B7BAE;/* 图形 3.59:1 */
+  --lb-danger: #B23A4C;       /* 5.53:1 */
+  /* 图表：填充用 §2 原值，线条/文字用 -ink（≥3:1） */
+  --lb-chart-rose: #D9828F;
+  --lb-chart-gold: #C8A24A;
+  --lb-chart-apricot: #E9B29C;
+  --lb-chart-mauve: #A497C6;
+  --lb-chart-sage: #7FA08C;
+  --lb-chart-berry: #6B4A57;
+  --lb-chart-rose-ink: #B7657A;
+  --lb-chart-gold-ink: #B08A2E;
+  --lb-chart-apricot-ink: #A66C48;
+  --lb-chart-mauve-ink: #8B7BAE;
+  --lb-chart-sage-ink: #6E8E79;
+  --lb-chart-berry-ink: #6B4A57;
+  --lb-chart-grid: #E9DED8;
+  /* 描边 / 焦点 / 阴影 / 圆角 */
+  --lb-border-soft: #EADFD8;
+  --lb-border-control: #9C8680;   /* 3.42:1 on white · WCAG 1.4.11 */
+  --lb-focus-ring: 0 0 0 2px #FFFFFF, 0 0 0 4px #A8556A;  /* 双环 */
+  --lb-shadow-card: 0 8px 24px rgba(90, 60, 50, .08);
+  --lb-shadow-float: 0 18px 48px rgba(90, 60, 50, .14);
+  --lb-radius-card: 20px;
+  --lb-radius-panel: 16px;
+  /* 渐变 */
+  --lb-gradient-page: linear-gradient(135deg, #FFF6F1, #FBEAE6 45%, #F6E7DE);
+  --lb-gradient-rose: linear-gradient(135deg, #F3C9B6 0%, #E39BA6 55%, #C8A24A 100%);
+  --lb-gradient-cta: linear-gradient(135deg, #A8556A 0%, #96505F 55%, #7C3F51 100%);
+  --lb-gradient-fade: linear-gradient(180deg, rgba(253,248,244,0) 0%, #FDF8F4 100%);
+}

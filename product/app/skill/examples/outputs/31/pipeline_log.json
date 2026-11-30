@@ -1,0 +1,106 @@
+{
+  "schema_version": "1.0.0",
+  "run_id": "31-20261106T051812",
+  "video_id": "31",
+  "started_at": "2026-11-06T05:18:12+08:00",
+  "finished_at": "2026-11-06T05:18:12+08:00",
+  "total_duration_ms": 75,
+  "status": "completed",
+  "error": null,
+  "steps": [
+    {
+      "name": "validate_input",
+      "status": "accept",
+      "duration_ms": 8,
+      "message": "decision=accept mode={'text': 'full', 'visual': 'semantic_only'}",
+      "outputs": [
+        "01_validation.json"
+      ],
+      "details": {
+        "checks": 3,
+        "errors": []
+      }
+    },
+    {
+      "name": "extract_text_features",
+      "status": "ok",
+      "duration_ms": 5,
+      "message": "hook=效果展示 阶段数=4",
+      "outputs": [
+        "02_text_features.json"
+      ],
+      "details": {
+        "coverage": 1.0
+      }
+    },
+    {
+      "name": "extract_visual_features",
+      "status": "ok",
+      "duration_ms": 1,
+      "message": "mode=semantic_only 覆盖率=0.906",
+      "outputs": [
+        "03_visual_features.json"
+      ],
+      "details": {}
+    },
+    {
+      "name": "merge_features",
+      "status": "ok",
+      "duration_ms": 1,
+      "message": "coverage=0.955 mode={'text': 'full', 'visual': 'semantic_only'}",
+      "outputs": [
+        "04_feature_vector.json"
+      ],
+      "details": {
+        "missing": 3
+      }
+    },
+    {
+      "name": "score",
+      "status": "ok",
+      "duration_ms": 3,
+      "message": "74.36 分 → A",
+      "outputs": [
+        "05_score_result.json"
+      ],
+      "details": {
+        "confidence": 1.0
+      }
+    },
+    {
+      "name": "advice",
+      "status": "ok",
+      "duration_ms": 2,
+      "message": "8 条建议（P0=2）",
+      "outputs": [
+        "06_advice.json"
+      ],
+      "details": {}
+    },
+    {
+      "name": "report",
+      "status": "ok",
+      "duration_ms": 53,
+      "message": "status=completed",
+      "outputs": [
+        "report.md",
+        "report.html",
+        "report_manifest.json"
+      ],
+      "details": {
+        "files": 8
+      }
+    }
+  ],
+  "outputs": [
+    "01_validation.json",
+    "02_text_features.json",
+    "03_visual_features.json",
+    "04_feature_vector.json",
+    "05_score_result.json",
+    "06_advice.json",
+    "report.md",
+    "report.html",
+    "report_manifest.json"
+  ]
+}

@@ -1,0 +1,245 @@
+{
+  "_instructions": [
+    "这是 rubric 驱动的画面语义编码模板：逐项按 visual_rubric 填 value（数字/枚举字符串/0-1），status 改 observed，confidence 填 0-1。",
+    "填好后用 extract_visual_features.py --merge-semantic <此文件> 合并进自动指标；不要修改 _type/_enum 等提示字段（合并时会忽略）。",
+    "拿不准的字段保持 value=null + note 说明，不要编造；证据帧写进 evidence.frames（文件名 + 时间）。"
+  ],
+  "schema_version": "1.0.0",
+  "video_id": "demo_video_001",
+  "category_id": "beauty_base",
+  "keyframes": {
+    "mode": "semantic",
+    "features": {
+      "first3s_visual": {
+        "value": null,
+        "status": "missing",
+        "confidence": 0.0,
+        "source": "agent",
+        "_type": "enum",
+        "_description": "前 3 秒主导画面类型。",
+        "_enum": [
+          "真人口播",
+          "产品特写",
+          "上妆演示",
+          "效果对比",
+          "剧情场景",
+          "纯文字/标题卡",
+          "使用场景",
+          "其他"
+        ]
+      },
+      "first3s_face": {
+        "value": null,
+        "status": "missing",
+        "confidence": 0.0,
+        "source": "agent",
+        "_type": "binary",
+        "_description": "0-3s 帧内是否出现清晰人脸。"
+      },
+      "first3s_product": {
+        "value": null,
+        "status": "missing",
+        "confidence": 0.0,
+        "source": "agent",
+        "_type": "binary",
+        "_description": "0-3s 帧内是否出现产品。"
+      },
+      "face_presence": {
+        "value": null,
+        "status": "missing",
+        "confidence": 0.0,
+        "source": "agent",
+        "_type": "ordinal",
+        "_description": "0 无真人；1 单一真人；2 多人物/剧情。",
+        "_min": 0,
+        "_max": 2
+      },
+      "person_demo": {
+        "value": null,
+        "status": "missing",
+        "confidence": 0.0,
+        "source": "agent",
+        "_type": "binary",
+        "_description": "真人出镜演示上妆/试色。"
+      },
+      "product_visibility": {
+        "value": null,
+        "status": "missing",
+        "confidence": 0.0,
+        "source": "agent",
+        "_type": "ordinal",
+        "_description": "0 无；1 出现但小；2 手持/近景；3 特写+包装展示。",
+        "_min": 0,
+        "_max": 3
+      },
+      "demo_type": {
+        "value": null,
+        "status": "missing",
+        "confidence": 0.0,
+        "source": "agent",
+        "_type": "enum",
+        "_description": "画面侧主导演示类型。",
+        "_enum": [
+          "上妆过程",
+          "试色对比",
+          "持妆/防水测试",
+          "质地展示",
+          "教程步骤",
+          "无演示"
+        ]
+      },
+      "demo_presence": {
+        "value": null,
+        "status": "missing",
+        "confidence": 0.0,
+        "source": "agent",
+        "_type": "binary",
+        "_description": "画面出现上妆/试色/测试/质地等演示。"
+      },
+      "before_after": {
+        "value": null,
+        "status": "missing",
+        "confidence": 0.0,
+        "source": "agent",
+        "_type": "binary",
+        "_description": "画面出现前后对比或半边脸对比。"
+      },
+      "scene": {
+        "value": null,
+        "status": "missing",
+        "confidence": 0.0,
+        "source": "agent",
+        "_type": "enum",
+        "_description": "主导拍摄场景。",
+        "_enum": [
+          "居家",
+          "棚拍/纯色背景",
+          "车内",
+          "直播间现场",
+          "户外/街拍",
+          "剧情场景",
+          "其他"
+        ]
+      },
+      "subtitle_presence": {
+        "value": null,
+        "status": "missing",
+        "confidence": 0.0,
+        "source": "agent",
+        "_type": "binary",
+        "_description": "画面是否有口播字幕。"
+      },
+      "subtitle_density": {
+        "value": null,
+        "status": "missing",
+        "confidence": 0.0,
+        "source": "agent",
+        "_type": "ordinal",
+        "_description": "0 无；1 少；2 中；3 满屏大字/常驻。",
+        "_min": 0,
+        "_max": 3
+      },
+      "price_offer_sticker": {
+        "value": null,
+        "status": "missing",
+        "confidence": 0.0,
+        "source": "agent",
+        "_type": "binary",
+        "_description": "画面出现价格/优惠/赠品贴片。"
+      },
+      "title_card": {
+        "value": null,
+        "status": "missing",
+        "confidence": 0.0,
+        "source": "agent",
+        "_type": "binary",
+        "_description": "标题卡/花字/大字报。"
+      },
+      "countdown_or_urgency": {
+        "value": null,
+        "status": "missing",
+        "confidence": 0.0,
+        "source": "agent",
+        "_type": "binary",
+        "_description": "画面出现倒计时/限时视觉。"
+      },
+      "live_guide_visual": {
+        "value": null,
+        "status": "missing",
+        "confidence": 0.0,
+        "source": "agent",
+        "_type": "binary",
+        "_description": "箭头/进直播间贴片/福利预告/直播时间等视觉。"
+      },
+      "brand_logo_visual": {
+        "value": null,
+        "status": "missing",
+        "confidence": 0.0,
+        "source": "agent",
+        "_type": "binary",
+        "_description": "品牌/产品名 LOGO 可见。"
+      },
+      "visual_pace": {
+        "value": null,
+        "status": "missing",
+        "confidence": 0.0,
+        "source": "agent",
+        "_type": "ordinal",
+        "_description": "1 慢（长镜头/静态图）2 中 3 快（快剪/多镜头）。",
+        "_min": 1,
+        "_max": 3
+      },
+      "visual_quality_score": {
+        "value": null,
+        "status": "missing",
+        "confidence": 0.0,
+        "source": "agent",
+        "_type": "ordinal",
+        "_description": "1 粗糙（糊/暗/杂）2 一般 3 精致（打光/构图/清晰）。",
+        "_min": 1,
+        "_max": 3
+      },
+      "v_text_consistency": {
+        "value": null,
+        "status": "missing",
+        "confidence": 0.0,
+        "source": "agent",
+        "_type": "ordinal",
+        "_description": "0 画不对题；1 弱相关；2 基本同步；3 强同步。",
+        "_min": 0,
+        "_max": 3
+      },
+      "proof_moment_visual": {
+        "value": null,
+        "status": "missing",
+        "confidence": 0.0,
+        "source": "agent",
+        "_type": "binary",
+        "_description": "是否存在上脸效果/刮蹭测试/前后对比等“证明时刻”。"
+      },
+      "live_room_visual_cue": {
+        "value": null,
+        "status": "missing",
+        "confidence": 0.0,
+        "source": "agent",
+        "_type": "binary",
+        "_description": "画面出现直播间/主播/购物车/进房引导。"
+      },
+      "visual_cta_strength": {
+        "value": null,
+        "status": "missing",
+        "confidence": 0.0,
+        "source": "agent",
+        "_type": "ordinal",
+        "_description": "0 无；1 有产品无行动提示；2 价格/福利贴片；3 福利贴片+进房指令/箭头/时间。",
+        "_min": 0,
+        "_max": 3
+      }
+    },
+    "evidence": {
+      "frames": [],
+      "notes": ""
+    }
+  },
+  "rubric_reference": "references/feature_dictionary.md + work/rubrics/visual_rubric.md"
+}

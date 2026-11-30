@@ -1,0 +1,2430 @@
+{
+ "schema_version": "1.0.0",
+ "updated": "2026-11-06",
+ "note": "示例产品库：品牌为虚构示例，产品资料为演示用；商家可在设置中维护替换。所有规格/色号/价格/宣称以商家与备案信息为准。",
+ "library": {
+  "type": "example_library",
+  "maintainable": true,
+  "brand_is_sample": true,
+  "brand_note": "品牌为虚构示例（可替换为商家实际品牌）；产品资料为演示示例，规格/色号/价格/宣称以商家与备案信息为准。",
+  "customer_visible": true,
+  "internal_notes_hidden": true
+ },
+ "categories": [
+  {
+   "id": "foundation",
+   "name": "粉底液",
+   "aliases": [
+    "粉底",
+    "粉底霜",
+    "liquid foundation"
+   ],
+   "order": 1,
+   "default_selling_points": [
+    "long_wear",
+    "lightweight",
+    "high_coverage"
+   ],
+   "default_proof": "半脸对比 + 8 小时持妆打卡 + 纸巾按压测试",
+   "duration_recommendation_s": [
+    30,
+    60
+   ],
+   "description": "全脸底妆主力，适合讲持妆/遮瑕/色号适配/妆效"
+  },
+  {
+   "id": "cushion",
+   "name": "气垫",
+   "aliases": [
+    "气垫粉底",
+    "cushion"
+   ],
+   "order": 2,
+   "default_selling_points": [
+    "convenience",
+    "long_wear",
+    "glow"
+   ],
+   "default_proof": "补妆前后对比 + 随身补妆演示",
+   "duration_recommendation_s": [
+    30,
+    60
+   ],
+   "description": "便携补妆场景强，适合通勤/约会/直播前补妆"
+  },
+  {
+   "id": "powder",
+   "name": "散粉",
+   "aliases": [
+    "定妆粉",
+    "蜜粉"
+   ],
+   "order": 3,
+   "default_selling_points": [
+    "oil_control",
+    "pore_blur",
+    "matte_finish"
+   ],
+   "default_proof": "控油前后对比 + 纸巾按压 + 毛孔特写",
+   "duration_recommendation_s": [
+    30
+   ],
+   "description": "定妆/控油单品，适合油皮/夏季/持妆组合"
+  },
+  {
+   "id": "primer",
+   "name": "妆前",
+   "aliases": [
+    "妆前乳",
+    "隔离霜"
+   ],
+   "order": 4,
+   "default_selling_points": [
+    "pore_blur",
+    "oil_control",
+    "hydrating"
+   ],
+   "default_proof": "左右脸打底对比 + 搓泥测试 + 服帖度特写",
+   "duration_recommendation_s": [
+    30
+   ],
+   "description": "打底/持妆前置步骤，适合讲服帖、控油、提亮"
+  },
+  {
+   "id": "concealer",
+   "name": "遮瑕",
+   "aliases": [
+    "遮瑕液",
+    "遮瑕膏"
+   ],
+   "order": 5,
+   "default_selling_points": [
+    "high_coverage",
+    "shade_fit",
+    "hydrating"
+   ],
+   "default_proof": "局部遮瑕前后对比 + 手指晕开 + 卡纹测试",
+   "duration_recommendation_s": [
+    30
+   ],
+   "description": "局部遮瑕，适合讲遮盖力、卡纹、色号"
+  }
+ ],
+ "brands": [
+  {
+   "id": "brand_01",
+   "name": "LUMIÈRE",
+   "is_sample": true
+  },
+  {
+   "id": "brand_02",
+   "name": "AURORA",
+   "is_sample": true
+  },
+  {
+   "id": "brand_03",
+   "name": "VELVETINE",
+   "is_sample": true
+  },
+  {
+   "id": "brand_04",
+   "name": "DEWLAB",
+   "is_sample": true
+  },
+  {
+   "id": "brand_05",
+   "name": "SOIE",
+   "is_sample": true
+  },
+  {
+   "id": "brand_06",
+   "name": "PÉTALE",
+   "is_sample": true
+  },
+  {
+   "id": "brand_07",
+   "name": "MIRRORÉ",
+   "is_sample": true
+  },
+  {
+   "id": "brand_08",
+   "name": "CLOUD9",
+   "is_sample": true
+  }
+ ],
+ "price_bands": [
+  {
+   "id": "pb_under_100",
+   "label": "100元以下",
+   "min": 0,
+   "max": 100
+  },
+  {
+   "id": "pb_100_150",
+   "label": "100-150元",
+   "min": 100,
+   "max": 150
+  },
+  {
+   "id": "pb_150_200",
+   "label": "150-200元",
+   "min": 150,
+   "max": 200
+  },
+  {
+   "id": "pb_200_300",
+   "label": "200-300元",
+   "min": 200,
+   "max": 300
+  },
+  {
+   "id": "pb_over_300",
+   "label": "300元以上",
+   "min": 300,
+   "max": null
+  }
+ ],
+ "skin_types": [
+  {
+   "id": "oily",
+   "name": "油性",
+   "desc": "全脸易出油、午后脱妆明显"
+  },
+  {
+   "id": "combination",
+   "name": "混合性",
+   "desc": "T 区油、两颊干"
+  },
+  {
+   "id": "dry",
+   "name": "干性",
+   "desc": "易起皮、卡粉、紧绷"
+  },
+  {
+   "id": "sensitive",
+   "name": "敏感性",
+   "desc": "易泛红刺痛，需先做局部测试"
+  },
+  {
+   "id": "neutral",
+   "name": "中性",
+   "desc": "水油较平衡"
+  },
+  {
+   "id": "all",
+   "name": "全肤质",
+   "desc": "商家确认全肤质可用"
+  }
+ ],
+ "skin_tones": [
+  {
+   "id": "fair",
+   "name": "白皮",
+   "desc": "偏白，常选最白色号或象牙白"
+  },
+  {
+   "id": "natural",
+   "name": "自然色",
+   "desc": "自然偏白，多数人选自然色"
+  },
+  {
+   "id": "warm",
+   "name": "黄调/黄黑皮",
+   "desc": "偏黄，需注意假白与氧化"
+  },
+  {
+   "id": "deep",
+   "name": "健康色",
+   "desc": "偏深肤色，需健康色号"
+  }
+ ],
+ "spec_fields": [
+  {
+   "key": "size",
+   "label": "规格",
+   "examples": [
+    "30ml",
+    "15g",
+    "8g",
+    "6ml"
+   ]
+  },
+  {
+   "key": "texture",
+   "label": "质地",
+   "examples": [
+    "液体",
+    "膏体",
+    "粉体",
+    "乳霜"
+   ]
+  },
+  {
+   "key": "finish",
+   "label": "妆效",
+   "examples": [
+    "柔雾哑光",
+    "水光光泽",
+    "自然裸妆",
+    "丝绒雾面"
+   ]
+  },
+  {
+   "key": "coverage",
+   "label": "遮瑕度",
+   "examples": [
+    "轻遮瑕",
+    "中遮瑕",
+    "高遮瑕"
+   ]
+  },
+  {
+   "key": "spf",
+   "label": "防晒值",
+   "examples": [
+    "SPF30 PA+++",
+    "无防晒值"
+   ]
+  },
+  {
+   "key": "wear_claim",
+   "label": "持妆宣称",
+   "examples": [
+    "宣称 8-12 小时（需实测确认）"
+   ]
+  }
+ ],
+ "selling_point_taxonomy": [
+  {
+   "id": "long_wear",
+   "label": "持妆",
+   "categories": [
+    "foundation",
+    "cushion",
+    "concealer"
+   ],
+   "proof_options": [
+    "8 小时持妆打卡",
+    "纸巾按压测试",
+    "防水喷水测试"
+   ],
+   "guard": "不得说“绝对不脱妆/24h 不脱”；需商家确认测试条件"
+  },
+  {
+   "id": "oil_control",
+   "label": "控油",
+   "categories": [
+    "foundation",
+    "powder",
+    "primer"
+   ],
+   "proof_options": [
+    "T 区吸油纸对比",
+    "午后出油前后对比"
+   ],
+   "guard": "不得承诺“全天零油光”"
+  },
+  {
+   "id": "lightweight",
+   "label": "轻薄",
+   "categories": [
+    "foundation",
+    "cushion",
+    "powder"
+   ],
+   "proof_options": [
+    "薄涂一层上脸",
+    "质地推开特写"
+   ],
+   "guard": "轻薄与遮瑕度需同时说明，避免夸大"
+  },
+  {
+   "id": "high_coverage",
+   "label": "高遮瑕",
+   "categories": [
+    "foundation",
+    "concealer",
+    "cushion"
+   ],
+   "proof_options": [
+    "痘印/斑点局部前后对比",
+    "叠涂两层演示"
+   ],
+   "guard": "不得说“100% 遮瑕/什么都能遮住”"
+  },
+  {
+   "id": "hydrating",
+   "label": "滋润养肤",
+   "categories": [
+    "foundation",
+    "cushion",
+    "concealer",
+    "primer"
+   ],
+   "proof_options": [
+    "干皮上脸服帖度",
+    "成分表/保湿成分展示"
+   ],
+   "guard": "成分宣称需有备案/检测依据；“养肤”不得等同于医疗功效"
+  },
+  {
+   "id": "glow",
+   "label": "水光提亮",
+   "categories": [
+    "foundation",
+    "cushion",
+    "primer"
+   ],
+   "proof_options": [
+    "自然光下妆效",
+    "半脸光泽对比"
+   ],
+   "guard": "不得承诺“永久美白/提亮肤色”"
+  },
+  {
+   "id": "shade_fit",
+   "label": "色号适配",
+   "categories": [
+    "foundation",
+    "cushion",
+    "concealer"
+   ],
+   "proof_options": [
+    "手臂试色",
+    "半脸不同色号对比"
+   ],
+   "guard": "给出“谁不适合”同样重要；色号以实物为准"
+  },
+  {
+   "id": "pore_blur",
+   "label": "隐形毛孔",
+   "categories": [
+    "primer",
+    "powder",
+    "foundation"
+   ],
+   "proof_options": [
+    "毛孔区域前后对比",
+    "微距特写"
+   ],
+   "guard": "不得承诺“永久收缩毛孔”"
+  },
+  {
+   "id": "sweatproof",
+   "label": "防水抗汗",
+   "categories": [
+    "foundation",
+    "cushion"
+   ],
+   "proof_options": [
+    "喷水测试",
+    "运动后对比"
+   ],
+   "guard": "需商家确认测试条件，不得绝对化"
+  },
+  {
+   "id": "comfort",
+   "label": "不闷痘",
+   "categories": [
+    "foundation",
+    "cushion",
+    "primer"
+   ],
+   "proof_options": [
+    "自用周期打卡",
+    "成分温和说明"
+   ],
+   "guard": "“不闷痘”需谨慎，敏感肌提示先局部测试"
+  },
+  {
+   "id": "value",
+   "label": "性价比",
+   "categories": [
+    "foundation",
+    "cushion",
+    "powder",
+    "primer",
+    "concealer"
+   ],
+   "proof_options": [
+    "价格/容量折算",
+    "赠品清单展示"
+   ],
+   "guard": "价格/赠品必须与直播间一致并确认"
+  },
+  {
+   "id": "convenience",
+   "label": "便携补妆",
+   "categories": [
+    "cushion",
+    "powder",
+    "concealer"
+   ],
+   "proof_options": [
+    "随身补妆演示",
+    "包内携带场景"
+   ],
+   "guard": "补妆效果需真实拍摄"
+  },
+  {
+   "id": "beginner_friendly",
+   "label": "新手友好",
+   "categories": [
+    "cushion",
+    "primer",
+    "concealer"
+   ],
+   "proof_options": [
+    "手残党上妆演示",
+    "30 秒完成演示"
+   ],
+   "guard": "不得承诺“零失败”"
+  },
+  {
+   "id": "sensitive_friendly",
+   "label": "敏感肌友好",
+   "categories": [
+    "foundation",
+    "primer",
+    "cushion"
+   ],
+   "proof_options": [
+    "敏感肌自用反馈",
+    "成分/检测报告展示"
+   ],
+   "guard": "需有依据；不得说“零刺激/治愈敏感”"
+  },
+  {
+   "id": "natural_finish",
+   "label": "自然裸妆",
+   "categories": [
+    "foundation",
+    "cushion",
+    "powder"
+   ],
+   "proof_options": [
+    "素颜→上妆对比",
+    "自然光近景"
+   ],
+   "guard": "妆效描述需真实"
+  },
+  {
+   "id": "matte_finish",
+   "label": "柔雾哑光",
+   "categories": [
+    "foundation",
+    "powder",
+    "cushion"
+   ],
+   "proof_options": [
+    "全脸妆效展示",
+    "闪光灯下妆效"
+   ],
+   "guard": "避免过度磨皮/滤镜误导"
+  }
+ ],
+ "material_suggestion_taxonomy": [
+  {
+   "id": "product_closeup",
+   "label": "产品特写",
+   "desc": "包装/瓶身/质地特写",
+   "difficulty": "低",
+   "fallback": "无实物时用官方图+字幕标注"
+  },
+  {
+   "id": "hand_swatch",
+   "label": "上手试色",
+   "desc": "手臂/手背试色、推开效果",
+   "difficulty": "低",
+   "fallback": "不露脸也可拍手部试色"
+  },
+  {
+   "id": "half_face",
+   "label": "半脸/前后对比",
+   "desc": "同角度同光线半脸对比或上妆前后",
+   "difficulty": "中",
+   "fallback": "无对比素材→纸巾按压/色号对比+字幕"
+  },
+  {
+   "id": "wear_test",
+   "label": "持妆实测",
+   "desc": "上妆后若干小时回拍、纸巾按压",
+   "difficulty": "高",
+   "fallback": "时间不够→做一次短时按压测试并标注真实时长"
+  },
+  {
+   "id": "ingredient_show",
+   "label": "成分/质地展示",
+   "desc": "成分表、质地拉丝、滴管特写",
+   "difficulty": "低",
+   "fallback": "用包装成分表+字幕划重点"
+  },
+  {
+   "id": "unboxing",
+   "label": "包装开箱",
+   "desc": "开箱、赠品陈列、礼盒展示",
+   "difficulty": "低",
+   "fallback": "只有单品时拍包装正面+赠品清单字幕"
+  },
+  {
+   "id": "face_talk",
+   "label": "真人口播",
+   "desc": "真人口播，建立信任",
+   "difficulty": "中",
+   "fallback": "不露脸→手部/产品/场景空镜+字幕口播"
+  },
+  {
+   "id": "lifestyle_broll",
+   "label": "场景空镜",
+   "desc": "通勤/梳妆台/包内等氛围镜头",
+   "difficulty": "低",
+   "fallback": "无场景→纯色背景+产品摆放"
+  },
+  {
+   "id": "live_screen",
+   "label": "直播间画面",
+   "desc": "直播间/主播/福利贴片实拍",
+   "difficulty": "中",
+   "fallback": "未开播→预告贴片/预约引导"
+  },
+  {
+   "id": "old_material",
+   "label": "客户旧素材",
+   "desc": "历史视频/图片复用",
+   "difficulty": "低",
+   "fallback": "注意清晰度与授权，避免与其他品牌素材混用"
+  }
+ ],
+ "audience_taxonomy": [
+  {
+   "id": "office_worker",
+   "label": "通勤上班族",
+   "pain_focus": [
+    "下午卡粉",
+    "出油脱妆"
+   ],
+   "scenario": [
+    "commute",
+    "office"
+   ]
+  },
+  {
+   "id": "student",
+   "label": "学生党",
+   "pain_focus": [
+    "预算有限",
+    "新手不会选色号"
+   ],
+   "scenario": [
+    "daily",
+    "date"
+   ]
+  },
+  {
+   "id": "oily_skin",
+   "label": "油皮姐妹",
+   "pain_focus": [
+    "出油脱妆",
+    "毛孔"
+   ],
+   "scenario": [
+    "commute",
+    "outdoor"
+   ]
+  },
+  {
+   "id": "dry_skin",
+   "label": "干皮姐妹",
+   "pain_focus": [
+    "卡粉起皮",
+    "紧绷"
+   ],
+   "scenario": [
+    "season_change",
+    "office"
+   ]
+  },
+  {
+   "id": "warm_tone",
+   "label": "黄黑皮",
+   "pain_focus": [
+    "色号假白",
+    "暗沉"
+   ],
+   "scenario": [
+    "daily",
+    "photo"
+   ]
+  },
+  {
+   "id": "beginner",
+   "label": "化妆新手",
+   "pain_focus": [
+    "不会上妆",
+    "容易卡粉"
+   ],
+   "scenario": [
+    "daily"
+   ]
+  },
+  {
+   "id": "mom",
+   "label": "宝妈",
+   "pain_focus": [
+    "时间紧",
+    "快速出门"
+   ],
+   "scenario": [
+    "daily"
+   ]
+  },
+  {
+   "id": "date_goer",
+   "label": "约会党",
+   "pain_focus": [
+    "妆感自然",
+    "持妆"
+   ],
+   "scenario": [
+    "date"
+   ]
+  },
+  {
+   "id": "live_fan",
+   "label": "直播粉丝",
+   "pain_focus": [
+    "等直播",
+    "想要同款"
+   ],
+   "scenario": [
+    "live"
+   ]
+  },
+  {
+   "id": "content_creator",
+   "label": "内容创作者",
+   "pain_focus": [
+    "上镜妆效",
+    "拍摄方便"
+   ],
+   "scenario": [
+    "photo",
+    "live"
+   ]
+  }
+ ],
+ "scene_taxonomy": [
+  {
+   "id": "commute",
+   "label": "通勤上班",
+   "script_hint": "早上时间紧，强调快速上妆+全天持妆"
+  },
+  {
+   "id": "date",
+   "label": "约会聚会",
+   "script_hint": "强调自然妆感/上镜/近距离服帖"
+  },
+  {
+   "id": "live",
+   "label": "直播带货",
+   "script_hint": "强调直播间福利/进房引导"
+  },
+  {
+   "id": "outdoor",
+   "label": "户外活动",
+   "script_hint": "强调防水抗汗/持妆"
+  },
+  {
+   "id": "travel",
+   "label": "出差旅行",
+   "script_hint": "强调便携/补妆/多场景"
+  },
+  {
+   "id": "season_change",
+   "label": "换季",
+   "script_hint": "强调滋润不卡粉/敏感肌注意"
+  },
+  {
+   "id": "wedding",
+   "label": "婚礼/重要场合",
+   "script_hint": "强调持妆上镜/不脱妆"
+  },
+  {
+   "id": "photo",
+   "label": "拍照出镜",
+   "script_hint": "强调自然光妆效/不假面"
+  },
+  {
+   "id": "stay_up",
+   "label": "熬夜急救",
+   "script_hint": "强调提亮/遮暗沉（不得承诺消除黑眼圈）"
+  },
+  {
+   "id": "daily",
+   "label": "日常",
+   "script_hint": "通用日常场景"
+  }
+ ],
+ "compliance": {
+  "global_notes": [
+   "不得承诺绝对效果（绝对不脱妆/100% 遮瑕/永久美白/最便宜）",
+   "不得使用医疗化表述（治疗/消炎/修复受损屏障）",
+   "价格/赠品/活动时间必须与直播间一致并经商家确认",
+   "成分/功效宣称需有备案或检测依据",
+   "不得贬低竞品或使用绝对化排名",
+   "示例库为演示数据，上线前需由商家替换为真实产品资料"
+  ],
+  "customer_disclaimer": "产品资料为示例，实际以商家确认信息为准；本工具不承诺成交/效果。"
+ },
+ "products": [
+  {
+   "id": "p_fdt_oil_01",
+   "brand": "LUMIÈRE",
+   "brand_is_sample": true,
+   "name": "轻透持妆粉底液",
+   "line": "轻透持妆系列",
+   "category": "foundation",
+   "category_name": "粉底液",
+   "price_band": "150-200元",
+   "price_band_id": "pb_150_200",
+   "specs": [
+    {
+     "name": "30ml",
+     "sku": "SKU-FDT-001-30",
+     "id": "spec_1",
+     "label": "30ml"
+    }
+   ],
+   "shades": [
+    {
+     "code": "W01",
+     "name": "象牙白",
+     "tone": "冷调",
+     "fit": "白皙肤色"
+    },
+    {
+     "code": "N02",
+     "name": "自然色",
+     "tone": "中性",
+     "fit": "自然偏白"
+    },
+    {
+     "code": "W03",
+     "name": "暖调自然",
+     "tone": "暖调",
+     "fit": "自然/黄调"
+    },
+    {
+     "code": "N04",
+     "name": "健康色",
+     "tone": "中性",
+     "fit": "健康肤色"
+    }
+   ],
+   "selling_points": [
+    "持妆",
+    "控油",
+    "轻薄"
+   ],
+   "selling_point_details": [
+    {
+     "tag": "long_wear",
+     "label": "持妆",
+     "proof": "8 小时打卡 + 纸巾按压",
+     "guard": "不承诺绝对不脱妆"
+    },
+    {
+     "tag": "oil_control",
+     "label": "控油",
+     "proof": "T 区吸油纸午后对比",
+     "guard": "不承诺全天零油光"
+    },
+    {
+     "tag": "lightweight",
+     "label": "轻薄",
+     "proof": "薄涂一层质地推开特写",
+     "guard": "遮瑕度同时说明"
+    }
+   ],
+   "target_audience": [
+    "通勤上班族",
+    "油皮姐妹"
+   ],
+   "target_skins": [
+    "油性",
+    "混合性"
+   ],
+   "skin_tones": [
+    "自然色",
+    "黄调/黄黑皮"
+   ],
+   "scene": [
+    "通勤上班",
+    "户外活动"
+   ],
+   "pain_points": [
+    "下午卡粉斑驳",
+    "出油脱妆",
+    "假面厚重"
+   ],
+   "materials_suggestion": [
+    "产品特写",
+    "上手试色",
+    "半脸/前后对比",
+    "持妆实测"
+   ],
+   "material_details": [
+    {
+     "type": "半脸/前后对比",
+     "how": "同角度同光线，半脸上妆对比",
+     "difficulty": "中",
+     "fallback": "时间不够→纸巾按压+8 小时打卡"
+    },
+    {
+     "type": "持妆实测",
+     "how": "上妆后 8 小时回拍 T 区",
+     "difficulty": "高",
+     "fallback": "无 8h 素材→做 4h 短时测试并标注真实时长"
+    }
+   ],
+   "compliance_notes": [
+    "持妆时长需与实测条件一致，不得说“绝对不脱妆/24 小时不脱”",
+    "控油效果不得承诺“全天零油光”",
+    "活动价格/赠品需与直播间一致并确认"
+   ],
+   "script_hints": {
+    "recommended_duration_s": [
+     30,
+     60
+    ],
+    "hook_directions": [
+     "痛点直击：下午卡粉/出油",
+     "效果前置：半脸对比先看结果"
+    ],
+    "key_proof": "纸巾按压 + 8 小时 T 区对比",
+    "cta_style": "强进房（直播中立即进房/预告时间）",
+    "archetype_candidates": [
+     "K2",
+     "K1"
+    ],
+    "preferred_duration_s": [
+     30,
+     60
+    ],
+    "preferred_archetypes": [
+     "K2",
+     "K1"
+    ],
+    "key_proofs": [
+     "纸巾按压 + 8 小时 T 区对比"
+    ]
+   },
+   "source": "示例产品（虚构品牌与资料，商家可替换）",
+   "category_label": "粉底液",
+   "price_band_enum": "120_300",
+   "price_band_label": "120–300 元",
+   "spec_summary": "30ml · 4 色号"
+  },
+  {
+   "id": "p_fdt_glow_02",
+   "brand": "AURORA",
+   "brand_is_sample": true,
+   "name": "水光养肤粉底液",
+   "line": "水光养肤系列",
+   "category": "foundation",
+   "category_name": "粉底液",
+   "price_band": "120-160元",
+   "price_band_id": "pb_100_150",
+   "specs": [
+    {
+     "name": "30ml",
+     "sku": "SKU-FDT-002-30",
+     "id": "spec_1",
+     "label": "30ml"
+    }
+   ],
+   "shades": [
+    {
+     "code": "01",
+     "name": "透白",
+     "tone": "冷调",
+     "fit": "白皙肤色"
+    },
+    {
+     "code": "02",
+     "name": "自然",
+     "tone": "中性",
+     "fit": "自然色"
+    },
+    {
+     "code": "03",
+     "name": "暖杏",
+     "tone": "暖调",
+     "fit": "黄调肤色"
+    }
+   ],
+   "selling_points": [
+    "滋润养肤",
+    "水光提亮",
+    "自然裸妆"
+   ],
+   "selling_point_details": [
+    {
+     "tag": "hydrating",
+     "label": "滋润养肤",
+     "proof": "干皮上脸服帖度 + 成分表展示",
+     "guard": "养肤≠医疗功效"
+    },
+    {
+     "tag": "glow",
+     "label": "水光提亮",
+     "proof": "自然光下半脸光泽对比",
+     "guard": "不承诺永久美白"
+    },
+    {
+     "tag": "natural_finish",
+     "label": "自然裸妆",
+     "proof": "素颜→上妆近景",
+     "guard": "妆效真实不滤镜"
+    }
+   ],
+   "target_audience": [
+    "干皮姐妹",
+    "通勤上班族"
+   ],
+   "target_skins": [
+    "干性",
+    "混合偏干",
+    "中性"
+   ],
+   "skin_tones": [
+    "白皮",
+    "自然色",
+    "黄调/黄黑皮"
+   ],
+   "scene": [
+    "换季",
+    "日常"
+   ],
+   "pain_points": [
+    "干燥起皮",
+    "卡粉",
+    "暗沉"
+   ],
+   "materials_suggestion": [
+    "产品特写",
+    "上手试色",
+    "半脸/前后对比",
+    "成分/质地展示"
+   ],
+   "material_details": [
+    {
+     "type": "成分/质地展示",
+     "how": "滴管取液拉丝+成分表特写",
+     "difficulty": "低",
+     "fallback": "无成分表→只拍质地与服帖度"
+    }
+   ],
+   "compliance_notes": [
+    "成分/养肤宣称需有备案或检测依据",
+    "不得使用“修复受损屏障/治疗敏感”等医疗化表述"
+   ],
+   "script_hints": {
+    "recommended_duration_s": [
+     30,
+     60
+    ],
+    "hook_directions": [
+     "痛点直击：换季卡粉起皮",
+     "真人体验：干皮自用"
+    ],
+    "key_proof": "干皮上脸服帖度 + 自然光妆效",
+    "cta_style": "柔性种草 + 明确进房",
+    "archetype_candidates": [
+     "K2",
+     "K5"
+    ],
+    "preferred_duration_s": [
+     30,
+     60
+    ],
+    "preferred_archetypes": [
+     "K2",
+     "K5"
+    ],
+    "key_proofs": [
+     "干皮上脸服帖度 + 自然光妆效"
+    ]
+   },
+   "source": "示例产品（虚构品牌与资料，商家可替换）",
+   "category_label": "粉底液",
+   "price_band_enum": "120_300",
+   "price_band_label": "120–300 元",
+   "spec_summary": "30ml · 3 色号"
+  },
+  {
+   "id": "p_fdt_full_03",
+   "brand": "VELVETINE",
+   "brand_is_sample": true,
+   "name": "高遮瑕丝绒粉底液",
+   "line": "丝绒高遮瑕系列",
+   "category": "foundation",
+   "category_name": "粉底液",
+   "price_band": "100-150元",
+   "price_band_id": "pb_100_150",
+   "specs": [
+    {
+     "name": "30ml",
+     "sku": "SKU-FDT-003-30",
+     "id": "spec_1",
+     "label": "30ml"
+    }
+   ],
+   "shades": [
+    {
+     "code": "1W",
+     "name": "瓷白",
+     "tone": "冷调",
+     "fit": "白皙肤色"
+    },
+    {
+     "code": "2N",
+     "name": "自然",
+     "tone": "中性",
+     "fit": "自然色"
+    },
+    {
+     "code": "3W",
+     "name": "暖沙",
+     "tone": "暖调",
+     "fit": "黄调肤色"
+    },
+    {
+     "code": "4D",
+     "name": "健康",
+     "tone": "中性",
+     "fit": "健康肤色"
+    }
+   ],
+   "selling_points": [
+    "高遮瑕",
+    "持妆",
+    "柔雾哑光"
+   ],
+   "selling_point_details": [
+    {
+     "tag": "high_coverage",
+     "label": "高遮瑕",
+     "proof": "痘印局部前后对比+叠涂演示",
+     "guard": "不说 100% 遮瑕"
+    },
+    {
+     "tag": "long_wear",
+     "label": "持妆",
+     "proof": "8 小时持妆打卡",
+     "guard": "需确认测试条件"
+    },
+    {
+     "tag": "matte_finish",
+     "label": "柔雾哑光",
+     "proof": "全脸妆效+闪光灯测试",
+     "guard": "不滤镜误导"
+    }
+   ],
+   "target_audience": [
+    "油皮姐妹",
+    "约会党"
+   ],
+   "target_skins": [
+    "油性",
+    "混合性"
+   ],
+   "skin_tones": [
+    "白皮",
+    "自然色",
+    "健康色"
+   ],
+   "scene": [
+    "约会聚会",
+    "婚礼/重要场合"
+   ],
+   "pain_points": [
+    "痘印斑点遮不住",
+    "出油脱妆",
+    "假面厚重"
+   ],
+   "materials_suggestion": [
+    "产品特写",
+    "半脸/前后对比",
+    "持妆实测",
+    "上手试色"
+   ],
+   "material_details": [
+    {
+     "type": "半脸/前后对比",
+     "how": "痘印区域局部前后对比",
+     "difficulty": "中",
+     "fallback": "无痘印模特→手臂斑点演示"
+    }
+   ],
+   "compliance_notes": [
+    "遮盖力需真实展示，不得说“什么都能遮住”",
+    "厚重感需如实描述"
+   ],
+   "script_hints": {
+    "recommended_duration_s": [
+     30,
+     60
+    ],
+    "hook_directions": [
+     "效果前置：遮瑕前后对比",
+     "痛点直击：痘印遮不住"
+    ],
+    "key_proof": "局部遮瑕前后对比",
+    "cta_style": "效果证明后补购买理由",
+    "archetype_candidates": [
+     "K2"
+    ],
+    "preferred_duration_s": [
+     30,
+     60
+    ],
+    "preferred_archetypes": [
+     "K2"
+    ],
+    "key_proofs": [
+     "局部遮瑕前后对比"
+    ]
+   },
+   "source": "示例产品（虚构品牌与资料，商家可替换）",
+   "category_label": "粉底液",
+   "price_band_enum": "120_300",
+   "price_band_label": "120–300 元",
+   "spec_summary": "30ml · 4 色号"
+  },
+  {
+   "id": "p_fdt_light_04",
+   "brand": "DEWLAB",
+   "brand_is_sample": true,
+   "name": "轻透原生粉底液",
+   "line": "原生轻透系列",
+   "category": "foundation",
+   "category_name": "粉底液",
+   "price_band": "89-119元",
+   "price_band_id": "pb_under_100",
+   "specs": [
+    {
+     "name": "30ml",
+     "sku": "SKU-FDT-004-30",
+     "id": "spec_1",
+     "label": "30ml"
+    }
+   ],
+   "shades": [
+    {
+     "code": "01",
+     "name": "象牙白",
+     "tone": "冷调",
+     "fit": "白皙肤色"
+    },
+    {
+     "code": "02",
+     "name": "自然色",
+     "tone": "中性",
+     "fit": "自然色"
+    },
+    {
+     "code": "03",
+     "name": "黄调自然",
+     "tone": "暖调",
+     "fit": "黄调肤色"
+    }
+   ],
+   "selling_points": [
+    "轻薄",
+    "自然裸妆",
+    "性价比"
+   ],
+   "selling_point_details": [
+    {
+     "tag": "lightweight",
+     "label": "轻薄",
+     "proof": "薄涂一层上脸+质地特写",
+     "guard": "遮瑕弱需说明"
+    },
+    {
+     "tag": "natural_finish",
+     "label": "自然裸妆",
+     "proof": "素颜→上妆对比",
+     "guard": "不滤镜"
+    },
+    {
+     "tag": "value",
+     "label": "性价比",
+     "proof": "价格/容量折算",
+     "guard": "价格与直播间一致"
+    }
+   ],
+   "target_audience": [
+    "学生党",
+    "化妆新手"
+   ],
+   "target_skins": [
+    "中性",
+    "混合性"
+   ],
+   "skin_tones": [
+    "白皮",
+    "自然色"
+   ],
+   "scene": [
+    "日常",
+    "通勤上班"
+   ],
+   "pain_points": [
+    "假面厚重",
+    "色号假白"
+   ],
+   "materials_suggestion": [
+    "产品特写",
+    "上手试色",
+    "真人口播"
+   ],
+   "material_details": [
+    {
+     "type": "上手试色",
+     "how": "手背试色+推开",
+     "difficulty": "低",
+     "fallback": "官方图+字幕"
+    }
+   ],
+   "compliance_notes": [
+    "价格优惠需真实；不得贬低竞品"
+   ],
+   "script_hints": {
+    "recommended_duration_s": [
+     30
+    ],
+    "hook_directions": [
+     "痛点直击：想要自然不假面",
+     "人群点名：学生党/新手"
+    ],
+    "key_proof": "素颜→上妆自然妆效",
+    "cta_style": "轻量进房引导",
+    "archetype_candidates": [
+     "K2",
+     "K3"
+    ],
+    "preferred_duration_s": [
+     30
+    ],
+    "preferred_archetypes": [
+     "K2",
+     "K3"
+    ],
+    "key_proofs": [
+     "素颜→上妆自然妆效"
+    ]
+   },
+   "source": "示例产品（虚构品牌与资料，商家可替换）",
+   "category_label": "粉底液",
+   "price_band_enum": "60_120",
+   "price_band_label": "60–120 元",
+   "spec_summary": "30ml · 3 色号"
+  },
+  {
+   "id": "p_cus_long_01",
+   "brand": "SOIE",
+   "brand_is_sample": true,
+   "name": "持妆气垫",
+   "line": "丝缎持妆系列",
+   "category": "cushion",
+   "category_name": "气垫",
+   "price_band": "149-199元",
+   "price_band_id": "pb_150_200",
+   "specs": [
+    {
+     "name": "15g（正装+替换装）",
+     "sku": "SKU-CUS-001-15",
+     "id": "spec_1",
+     "label": "15g（正装+替换装）"
+    }
+   ],
+   "shades": [
+    {
+     "code": "01",
+     "name": "象牙白",
+     "tone": "冷调",
+     "fit": "白皙肤色"
+    },
+    {
+     "code": "02",
+     "name": "自然色",
+     "tone": "中性",
+     "fit": "自然色"
+    },
+    {
+     "code": "03",
+     "name": "暖调自然",
+     "tone": "暖调",
+     "fit": "黄调肤色"
+    }
+   ],
+   "selling_points": [
+    "便携补妆",
+    "持妆",
+    "柔雾哑光"
+   ],
+   "selling_point_details": [
+    {
+     "tag": "convenience",
+     "label": "便携补妆",
+     "proof": "包内取用+补妆演示",
+     "guard": "补妆效果真实"
+    },
+    {
+     "tag": "long_wear",
+     "label": "持妆",
+     "proof": "补妆后 4-8 小时对比",
+     "guard": "不承诺绝对不脱妆"
+    }
+   ],
+   "target_audience": [
+    "通勤上班族",
+    "约会党"
+   ],
+   "target_skins": [
+    "油性",
+    "混合性"
+   ],
+   "skin_tones": [
+    "白皮",
+    "自然色",
+    "黄调/黄黑皮"
+   ],
+   "scene": [
+    "通勤上班",
+    "约会聚会",
+    "直播带货"
+   ],
+   "pain_points": [
+    "补妆卡粉",
+    "持妆不够",
+    "补妆斑驳"
+   ],
+   "materials_suggestion": [
+    "产品特写",
+    "上手试色",
+    "真人口播",
+    "场景空镜"
+   ],
+   "material_details": [
+    {
+     "type": "场景空镜",
+     "how": "梳妆台/包内/办公室补妆场景",
+     "difficulty": "低",
+     "fallback": "无场景→纯色背景+手持补妆"
+    }
+   ],
+   "compliance_notes": [
+    "替换装/赠品需与直播间一致",
+    "补妆演示需真实"
+   ],
+   "script_hints": {
+    "recommended_duration_s": [
+     30,
+     60
+    ],
+    "hook_directions": [
+     "场景痛点：午后补妆卡粉",
+     "便携演示：3 秒补妆"
+    ],
+    "key_proof": "补妆前后对比",
+    "cta_style": "补妆场景→直播间专属",
+    "archetype_candidates": [
+     "K2",
+     "K5"
+    ],
+    "preferred_duration_s": [
+     30,
+     60
+    ],
+    "preferred_archetypes": [
+     "K2",
+     "K5"
+    ],
+    "key_proofs": [
+     "补妆前后对比"
+    ]
+   },
+   "source": "示例产品（虚构品牌与资料，商家可替换）",
+   "category_label": "气垫",
+   "price_band_enum": "120_300",
+   "price_band_label": "120–300 元",
+   "spec_summary": "15g（正装+替换装） · 3 色号"
+  },
+  {
+   "id": "p_cus_hydra_02",
+   "brand": "PÉTALE",
+   "brand_is_sample": true,
+   "name": "水润精华气垫",
+   "line": "花瓣水润系列",
+   "category": "cushion",
+   "category_name": "气垫",
+   "price_band": "120-160元",
+   "price_band_id": "pb_100_150",
+   "specs": [
+    {
+     "name": "15g（正装+替换装）",
+     "sku": "SKU-CUS-002-15",
+     "id": "spec_1",
+     "label": "15g（正装+替换装）"
+    }
+   ],
+   "shades": [
+    {
+     "code": "01",
+     "name": "透白",
+     "tone": "冷调",
+     "fit": "白皙肤色"
+    },
+    {
+     "code": "02",
+     "name": "自然",
+     "tone": "中性",
+     "fit": "自然色"
+    },
+    {
+     "code": "03",
+     "name": "暖杏",
+     "tone": "暖调",
+     "fit": "黄调肤色"
+    }
+   ],
+   "selling_points": [
+    "滋润养肤",
+    "水光提亮",
+    "便携补妆"
+   ],
+   "selling_point_details": [
+    {
+     "tag": "hydrating",
+     "label": "滋润养肤",
+     "proof": "干皮上脸服帖+精华成分展示",
+     "guard": "养肤≠医疗功效"
+    },
+    {
+     "tag": "glow",
+     "label": "水光提亮",
+     "proof": "自然光妆效",
+     "guard": "不承诺永久美白"
+    }
+   ],
+   "target_audience": [
+    "干皮姐妹",
+    "通勤上班族"
+   ],
+   "target_skins": [
+    "干性",
+    "混合偏干"
+   ],
+   "skin_tones": [
+    "白皮",
+    "自然色"
+   ],
+   "scene": [
+    "换季",
+    "约会聚会"
+   ],
+   "pain_points": [
+    "卡粉",
+    "干燥起皮",
+    "补妆卡粉"
+   ],
+   "materials_suggestion": [
+    "产品特写",
+    "上手试色",
+    "半脸/前后对比",
+    "成分/质地展示"
+   ],
+   "material_details": [
+    {
+     "type": "成分/质地展示",
+     "how": "粉扑取粉+精华拉丝特写",
+     "difficulty": "低",
+     "fallback": "官方图+字幕"
+    }
+   ],
+   "compliance_notes": [
+    "精华/养肤表述需依据",
+    "不承诺修复"
+   ],
+   "script_hints": {
+    "recommended_duration_s": [
+     30,
+     60
+    ],
+    "hook_directions": [
+     "痛点直击：干皮卡粉",
+     "效果前置：水光妆效"
+    ],
+    "key_proof": "干皮服帖度+妆效",
+    "cta_style": "种草+预约直播",
+    "archetype_candidates": [
+     "K2",
+     "K5"
+    ],
+    "preferred_duration_s": [
+     30,
+     60
+    ],
+    "preferred_archetypes": [
+     "K2",
+     "K5"
+    ],
+    "key_proofs": [
+     "干皮服帖度+妆效"
+    ]
+   },
+   "source": "示例产品（虚构品牌与资料，商家可替换）",
+   "category_label": "气垫",
+   "price_band_enum": "120_300",
+   "price_band_label": "120–300 元",
+   "spec_summary": "15g（正装+替换装） · 3 色号"
+  },
+  {
+   "id": "p_cus_cover_03",
+   "brand": "MIRRORÉ",
+   "brand_is_sample": true,
+   "name": "遮瑕气垫",
+   "line": "镜面遮瑕系列",
+   "category": "cushion",
+   "category_name": "气垫",
+   "price_band": "100-140元",
+   "price_band_id": "pb_100_150",
+   "specs": [
+    {
+     "name": "15g",
+     "sku": "SKU-CUS-003-15",
+     "id": "spec_1",
+     "label": "15g"
+    }
+   ],
+   "shades": [
+    {
+     "code": "01",
+     "name": "自然偏白",
+     "tone": "中性",
+     "fit": "自然色"
+    },
+    {
+     "code": "02",
+     "name": "自然色",
+     "tone": "中性",
+     "fit": "自然/黄调"
+    }
+   ],
+   "selling_points": [
+    "高遮瑕",
+    "便携补妆",
+    "色号适配"
+   ],
+   "selling_point_details": [
+    {
+     "tag": "high_coverage",
+     "label": "高遮瑕",
+     "proof": "痘印局部对比",
+     "guard": "不说 100% 遮瑕"
+    },
+    {
+     "tag": "convenience",
+     "label": "便携补妆",
+     "proof": "补妆演示",
+     "guard": "效果真实"
+    }
+   ],
+   "target_audience": [
+    "通勤上班族",
+    "油皮姐妹"
+   ],
+   "target_skins": [
+    "混合性",
+    "油性"
+   ],
+   "skin_tones": [
+    "自然色",
+    "黄调/黄黑皮"
+   ],
+   "scene": [
+    "通勤上班",
+    "拍照出镜"
+   ],
+   "pain_points": [
+    "遮瑕不够",
+    "补妆卡粉",
+    "色号不均"
+   ],
+   "materials_suggestion": [
+    "产品特写",
+    "半脸/前后对比",
+    "上手试色"
+   ],
+   "material_details": [
+    {
+     "type": "半脸/前后对比",
+     "how": "局部遮瑕前后对比",
+     "difficulty": "中",
+     "fallback": "手臂斑点演示"
+    }
+   ],
+   "compliance_notes": [
+    "遮瑕力需真实展示"
+   ],
+   "script_hints": {
+    "recommended_duration_s": [
+     30
+    ],
+    "hook_directions": [
+     "效果前置：补妆遮盖",
+     "痛点直击：痘印遮不住"
+    ],
+    "key_proof": "局部遮瑕对比",
+    "cta_style": "轻进房",
+    "archetype_candidates": [
+     "K2"
+    ],
+    "preferred_duration_s": [
+     30
+    ],
+    "preferred_archetypes": [
+     "K2"
+    ],
+    "key_proofs": [
+     "局部遮瑕对比"
+    ]
+   },
+   "source": "示例产品（虚构品牌与资料，商家可替换）",
+   "category_label": "气垫",
+   "price_band_enum": "120_300",
+   "price_band_label": "120–300 元",
+   "spec_summary": "15g · 2 色号"
+  },
+  {
+   "id": "p_pow_oil_01",
+   "brand": "CLOUD9",
+   "brand_is_sample": true,
+   "name": "控油定妆散粉",
+   "line": "云朵控油系列",
+   "category": "powder",
+   "category_name": "散粉",
+   "price_band": "50-100元",
+   "price_band_id": "pb_under_100",
+   "specs": [
+    {
+     "name": "8g",
+     "sku": "SKU-POW-001-8",
+     "id": "spec_1",
+     "label": "8g"
+    }
+   ],
+   "shades": [
+    {
+     "code": "TRANSLUCENT",
+     "name": "透明色",
+     "tone": "通用",
+     "fit": "多数肤色适用"
+    }
+   ],
+   "selling_points": [
+    "控油",
+    "隐形毛孔",
+    "柔雾哑光"
+   ],
+   "selling_point_details": [
+    {
+     "tag": "oil_control",
+     "label": "控油",
+     "proof": "T 区吸油纸前后对比",
+     "guard": "不承诺全天零油光"
+    },
+    {
+     "tag": "pore_blur",
+     "label": "隐形毛孔",
+     "proof": "毛孔区域微距对比",
+     "guard": "不承诺永久收缩毛孔"
+    },
+    {
+     "tag": "matte_finish",
+     "label": "柔雾哑光",
+     "proof": "定妆前后妆效对比",
+     "guard": "不滤镜"
+    }
+   ],
+   "target_audience": [
+    "油皮姐妹",
+    "通勤上班族"
+   ],
+   "target_skins": [
+    "油性",
+    "混合性"
+   ],
+   "skin_tones": [
+    "白皮",
+    "自然色",
+    "黄调/黄黑皮",
+    "健康色"
+   ],
+   "scene": [
+    "通勤上班",
+    "户外活动"
+   ],
+   "pain_points": [
+    "很快出油",
+    "卡粉浮粉",
+    "妆感重"
+   ],
+   "materials_suggestion": [
+    "产品特写",
+    "持妆实测",
+    "上手试色"
+   ],
+   "material_details": [
+    {
+     "type": "持妆实测",
+     "how": "定妆后 4-8 小时 T 区对比",
+     "difficulty": "中",
+     "fallback": "短时按压测试+真实时长标注"
+    }
+   ],
+   "compliance_notes": [
+    "控油效果需真实测试条件",
+    "粉质飞粉需如实说明"
+   ],
+   "script_hints": {
+    "recommended_duration_s": [
+     30
+    ],
+    "hook_directions": [
+     "痛点直击：午后出油",
+     "效果前置：定妆前后对比"
+    ],
+    "key_proof": "吸油纸/纸巾按压对比",
+    "cta_style": "组合搭配进房（与粉底液一起）",
+    "archetype_candidates": [
+     "K2",
+     "K3"
+    ],
+    "preferred_duration_s": [
+     30
+    ],
+    "preferred_archetypes": [
+     "K2",
+     "K3"
+    ],
+    "key_proofs": [
+     "吸油纸/纸巾按压对比"
+    ]
+   },
+   "source": "示例产品（虚构品牌与资料，商家可替换）",
+   "category_label": "散粉",
+   "price_band_enum": "60_120",
+   "price_band_label": "60–120 元",
+   "spec_summary": "8g · 1 色号"
+  },
+  {
+   "id": "p_pow_hydra_02",
+   "brand": "SOIE",
+   "brand_is_sample": true,
+   "name": "保湿蜜粉",
+   "line": "丝缎保湿系列",
+   "category": "powder",
+   "category_name": "散粉",
+   "price_band": "80-120元",
+   "price_band_id": "pb_under_100",
+   "specs": [
+    {
+     "name": "8g",
+     "sku": "SKU-POW-002-8",
+     "id": "spec_1",
+     "label": "8g"
+    }
+   ],
+   "shades": [
+    {
+     "code": "GLOW",
+     "name": "微光透明",
+     "tone": "通用",
+     "fit": "干皮/自然色"
+    }
+   ],
+   "selling_points": [
+    "滋润养肤",
+    "柔雾哑光",
+    "隐形毛孔"
+   ],
+   "selling_point_details": [
+    {
+     "tag": "hydrating",
+     "label": "滋润养肤",
+     "proof": "干皮定妆不拔干对比",
+     "guard": "养肤≠医疗功效"
+    },
+    {
+     "tag": "matte_finish",
+     "label": "柔雾哑光",
+     "proof": "自然光妆效",
+     "guard": "不滤镜"
+    }
+   ],
+   "target_audience": [
+    "干皮姐妹"
+   ],
+   "target_skins": [
+    "干性",
+    "混合偏干"
+   ],
+   "skin_tones": [
+    "白皮",
+    "自然色"
+   ],
+   "scene": [
+    "换季",
+    "日常"
+   ],
+   "pain_points": [
+    "卡粉浮粉",
+    "妆感重"
+   ],
+   "materials_suggestion": [
+    "产品特写",
+    "上手试色",
+    "场景空镜"
+   ],
+   "material_details": [
+    {
+     "type": "场景空镜",
+     "how": "梳妆台定妆过程",
+     "difficulty": "低",
+     "fallback": "纯色背景"
+    }
+   ],
+   "compliance_notes": [
+    "保湿宣称需依据"
+   ],
+   "script_hints": {
+    "recommended_duration_s": [
+     30
+    ],
+    "hook_directions": [
+     "痛点直击：干皮定妆拔干"
+    ],
+    "key_proof": "干皮定妆服帖度",
+    "cta_style": "轻进房",
+    "archetype_candidates": [
+     "K2",
+     "K5"
+    ],
+    "preferred_duration_s": [
+     30
+    ],
+    "preferred_archetypes": [
+     "K2",
+     "K5"
+    ],
+    "key_proofs": [
+     "干皮定妆服帖度"
+    ]
+   },
+   "source": "示例产品（虚构品牌与资料，商家可替换）",
+   "category_label": "散粉",
+   "price_band_enum": "60_120",
+   "price_band_label": "60–120 元",
+   "spec_summary": "8g · 1 色号"
+  },
+  {
+   "id": "p_pri_oil_01",
+   "brand": "AURORA",
+   "brand_is_sample": true,
+   "name": "控油持妆妆前乳",
+   "line": "控油打底系列",
+   "category": "primer",
+   "category_name": "妆前",
+   "price_band": "80-120元",
+   "price_band_id": "pb_under_100",
+   "specs": [
+    {
+     "name": "30ml",
+     "sku": "SKU-PRI-001-30",
+     "id": "spec_1",
+     "label": "30ml"
+    }
+   ],
+   "shades": [
+    {
+     "code": "UNIVERSAL",
+     "name": "通用",
+     "tone": "通用",
+     "fit": "全肤色"
+    }
+   ],
+   "selling_points": [
+    "控油",
+    "隐形毛孔",
+    "持妆"
+   ],
+   "selling_point_details": [
+    {
+     "tag": "oil_control",
+     "label": "控油",
+     "proof": "T 区控油前后对比",
+     "guard": "不承诺全天零油光"
+    },
+    {
+     "tag": "pore_blur",
+     "label": "隐形毛孔",
+     "proof": "毛孔区域微距",
+     "guard": "不承诺永久收缩"
+    },
+    {
+     "tag": "long_wear",
+     "label": "持妆",
+     "proof": "带妆 8 小时对比",
+     "guard": "需真实"
+    }
+   ],
+   "target_audience": [
+    "油皮姐妹",
+    "通勤上班族"
+   ],
+   "target_skins": [
+    "油性",
+    "混合性"
+   ],
+   "skin_tones": [
+    "白皮",
+    "自然色",
+    "黄调/黄黑皮",
+    "健康色"
+   ],
+   "scene": [
+    "通勤上班",
+    "户外活动"
+   ],
+   "pain_points": [
+    "搓泥",
+    "持妆不持久",
+    "很快出油"
+   ],
+   "materials_suggestion": [
+    "产品特写",
+    "上手试色",
+    "持妆实测"
+   ],
+   "material_details": [
+    {
+     "type": "上手试色",
+     "how": "手背涂抹推开+肤感",
+     "difficulty": "低",
+     "fallback": "官方图+字幕"
+    }
+   ],
+   "compliance_notes": [
+    "控油/毛孔表述需谨慎",
+    "搓泥风险需如实说明用法"
+   ],
+   "script_hints": {
+    "recommended_duration_s": [
+     30
+    ],
+    "hook_directions": [
+     "痛点直击：底妆搓泥/出油",
+     "教程：正确打底顺序"
+    ],
+    "key_proof": "左右脸打底对比",
+    "cta_style": "教程结论→进房",
+    "archetype_candidates": [
+     "K2",
+     "K3"
+    ],
+    "preferred_duration_s": [
+     30
+    ],
+    "preferred_archetypes": [
+     "K2",
+     "K3"
+    ],
+    "key_proofs": [
+     "左右脸打底对比"
+    ]
+   },
+   "source": "示例产品（虚构品牌与资料，商家可替换）",
+   "category_label": "妆前",
+   "price_band_enum": "60_120",
+   "price_band_label": "60–120 元",
+   "spec_summary": "30ml · 1 色号"
+  },
+  {
+   "id": "p_pri_glow_02",
+   "brand": "DEWLAB",
+   "brand_is_sample": true,
+   "name": "保湿提亮妆前乳",
+   "line": "原生提亮系列",
+   "category": "primer",
+   "category_name": "妆前",
+   "price_band": "90-130元",
+   "price_band_id": "pb_under_100",
+   "specs": [
+    {
+     "name": "30ml",
+     "sku": "SKU-PRI-002-30",
+     "id": "spec_1",
+     "label": "30ml"
+    }
+   ],
+   "shades": [
+    {
+     "code": "UNIVERSAL",
+     "name": "通用",
+     "tone": "通用",
+     "fit": "全肤色"
+    }
+   ],
+   "selling_points": [
+    "滋润养肤",
+    "水光提亮",
+    "自然裸妆"
+   ],
+   "selling_point_details": [
+    {
+     "tag": "hydrating",
+     "label": "滋润养肤",
+     "proof": "干皮打底服帖度",
+     "guard": "养肤≠医疗功效"
+    },
+    {
+     "tag": "glow",
+     "label": "水光提亮",
+     "proof": "自然光下提亮对比",
+     "guard": "不承诺美白"
+    }
+   ],
+   "target_audience": [
+    "干皮姐妹",
+    "化妆新手"
+   ],
+   "target_skins": [
+    "干性",
+    "中性"
+   ],
+   "skin_tones": [
+    "白皮",
+    "自然色"
+   ],
+   "scene": [
+    "日常",
+    "换季"
+   ],
+   "pain_points": [
+    "假白",
+    "卡粉",
+    "搓泥"
+   ],
+   "materials_suggestion": [
+    "产品特写",
+    "上手试色",
+    "半脸/前后对比"
+   ],
+   "material_details": [
+    {
+     "type": "半脸/前后对比",
+     "how": "半脸打底提亮对比",
+     "difficulty": "低",
+     "fallback": "手部提亮对比"
+    }
+   ],
+   "compliance_notes": [
+    "提亮/保湿宣称需依据",
+    "不得说“素颜神器/永久变白”"
+   ],
+   "script_hints": {
+    "recommended_duration_s": [
+     30
+    ],
+    "hook_directions": [
+     "效果前置：半脸提亮",
+     "痛点直击：底妆假白"
+    ],
+    "key_proof": "半脸提亮对比",
+    "cta_style": "轻进房",
+    "archetype_candidates": [
+     "K2",
+     "K5"
+    ],
+    "preferred_duration_s": [
+     30
+    ],
+    "preferred_archetypes": [
+     "K2",
+     "K5"
+    ],
+    "key_proofs": [
+     "半脸提亮对比"
+    ]
+   },
+   "source": "示例产品（虚构品牌与资料，商家可替换）",
+   "category_label": "妆前",
+   "price_band_enum": "60_120",
+   "price_band_label": "60–120 元",
+   "spec_summary": "30ml · 1 色号"
+  },
+  {
+   "id": "p_con_liquid_01",
+   "brand": "MIRRORÉ",
+   "brand_is_sample": true,
+   "name": "水润遮瑕液",
+   "line": "镜面水润系列",
+   "category": "concealer",
+   "category_name": "遮瑕",
+   "price_band": "60-100元",
+   "price_band_id": "pb_under_100",
+   "specs": [
+    {
+     "name": "6ml",
+     "sku": "SKU-CON-001-6",
+     "id": "spec_1",
+     "label": "6ml"
+    }
+   ],
+   "shades": [
+    {
+     "code": "01",
+     "name": "象牙白（提亮）",
+     "tone": "冷调",
+     "fit": "眼下提亮"
+    },
+    {
+     "code": "02",
+     "name": "自然色",
+     "tone": "中性",
+     "fit": "痘印/斑点"
+    },
+    {
+     "code": "03",
+     "name": "暖调自然",
+     "tone": "暖调",
+     "fit": "黄调肤色"
+    }
+   ],
+   "selling_points": [
+    "高遮瑕",
+    "滋润养肤",
+    "色号适配"
+   ],
+   "selling_point_details": [
+    {
+     "tag": "high_coverage",
+     "label": "高遮瑕",
+     "proof": "痘印/黑眼圈局部对比",
+     "guard": "不说 100% 遮瑕"
+    },
+    {
+     "tag": "hydrating",
+     "label": "滋润养肤",
+     "proof": "眼下卡纹测试",
+     "guard": "不承诺不长脂肪粒"
+    },
+    {
+     "tag": "shade_fit",
+     "label": "色号适配",
+     "proof": "多色号手部试色",
+     "guard": "以实物为准"
+    }
+   ],
+   "target_audience": [
+    "通勤上班族",
+    "约会党"
+   ],
+   "target_skins": [
+    "干性",
+    "混合性"
+   ],
+   "skin_tones": [
+    "白皮",
+    "自然色",
+    "黄调/黄黑皮"
+   ],
+   "scene": [
+    "通勤上班",
+    "约会聚会"
+   ],
+   "pain_points": [
+    "遮不住",
+    "卡纹",
+    "色号突兀"
+   ],
+   "materials_suggestion": [
+    "产品特写",
+    "上手试色",
+    "半脸/前后对比"
+   ],
+   "material_details": [
+    {
+     "type": "上手试色",
+     "how": "手背斑点/多色号试色",
+     "difficulty": "低",
+     "fallback": "官方图+字幕"
+    }
+   ],
+   "compliance_notes": [
+    "黑眼圈/痘印遮盖需真实展示",
+    "不得说“消除黑眼圈”"
+   ],
+   "script_hints": {
+    "recommended_duration_s": [
+     30
+    ],
+    "hook_directions": [
+     "效果前置：局部遮瑕对比",
+     "痛点直击：卡纹"
+    ],
+    "key_proof": "局部前后对比",
+    "cta_style": "轻进房",
+    "archetype_candidates": [
+     "K2"
+    ],
+    "preferred_duration_s": [
+     30
+    ],
+    "preferred_archetypes": [
+     "K2"
+    ],
+    "key_proofs": [
+     "局部前后对比"
+    ]
+   },
+   "source": "示例产品（虚构品牌与资料，商家可替换）",
+   "category_label": "遮瑕",
+   "price_band_enum": "60_120",
+   "price_band_label": "60–120 元",
+   "spec_summary": "6ml · 3 色号"
+  },
+  {
+   "id": "p_con_cream_02",
+   "brand": "VELVETINE",
+   "brand_is_sample": true,
+   "name": "持妆遮瑕膏",
+   "line": "丝绒持妆系列",
+   "category": "concealer",
+   "category_name": "遮瑕",
+   "price_band": "70-110元",
+   "price_band_id": "pb_under_100",
+   "specs": [
+    {
+     "name": "5g",
+     "sku": "SKU-CON-002-5",
+     "id": "spec_1",
+     "label": "5g"
+    }
+   ],
+   "shades": [
+    {
+     "code": "01",
+     "name": "自然色",
+     "tone": "中性",
+     "fit": "自然色"
+    },
+    {
+     "code": "02",
+     "name": "健康色",
+     "tone": "中性",
+     "fit": "健康肤色"
+    }
+   ],
+   "selling_points": [
+    "高遮瑕",
+    "持妆",
+    "柔雾哑光"
+   ],
+   "selling_point_details": [
+    {
+     "tag": "high_coverage",
+     "label": "高遮瑕",
+     "proof": "斑点局部前后对比",
+     "guard": "不说 100% 遮瑕"
+    },
+    {
+     "tag": "long_wear",
+     "label": "持妆",
+     "proof": "带妆 6-8 小时局部对比",
+     "guard": "需真实"
+    }
+   ],
+   "target_audience": [
+    "油皮姐妹"
+   ],
+   "target_skins": [
+    "油性",
+    "混合性"
+   ],
+   "skin_tones": [
+    "自然色",
+    "健康色"
+   ],
+   "scene": [
+    "婚礼/重要场合",
+    "拍照出镜"
+   ],
+   "pain_points": [
+    "卡纹",
+    "干裂",
+    "遮不住"
+   ],
+   "materials_suggestion": [
+    "产品特写",
+    "上手试色",
+    "半脸/前后对比"
+   ],
+   "material_details": [
+    {
+     "type": "半脸/前后对比",
+     "how": "局部斑点/痘印对比",
+     "difficulty": "中",
+     "fallback": "手臂斑点演示"
+    }
+   ],
+   "compliance_notes": [
+    "遮瑕膏干裂风险需如实提示",
+    "不承诺不卡纹"
+   ],
+   "script_hints": {
+    "recommended_duration_s": [
+     30
+    ],
+    "hook_directions": [
+     "痛点直击：遮瑕卡纹",
+     "效果前置：局部对比"
+    ],
+    "key_proof": "局部遮瑕+服帖度",
+    "cta_style": "效果后补进房",
+    "archetype_candidates": [
+     "K2"
+    ],
+    "preferred_duration_s": [
+     30
+    ],
+    "preferred_archetypes": [
+     "K2"
+    ],
+    "key_proofs": [
+     "局部遮瑕+服帖度"
+    ]
+   },
+   "source": "示例产品（虚构品牌与资料，商家可替换）",
+   "category_label": "遮瑕",
+   "price_band_enum": "60_120",
+   "price_band_label": "60–120 元",
+   "spec_summary": "5g · 2 色号"
+  }
+ ],
+ "total": 13
+}

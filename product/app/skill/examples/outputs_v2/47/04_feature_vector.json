@@ -1,0 +1,531 @@
+{
+  "schema_version": "1.0.0",
+  "video_id": "47",
+  "category_id": "beauty_base",
+  "extracted_at": "2026-11-06T14:03:24+08:00",
+  "mode": {
+    "text": "full",
+    "visual": "semantic_only"
+  },
+  "features": {
+    "has_transcript": {
+      "value": 1,
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "duration_s": {
+      "value": 54.27,
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "word_count": {
+      "value": 355,
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "speech_rate": {
+      "value": 6.54,
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "transcript_quality": {
+      "value": 3,
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "hook_type": {
+      "value": "优惠稀缺前置",
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "hook_strength": {
+      "value": 2,
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "audience_callout": {
+      "value": 1,
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "pain_point": {
+      "value": 1,
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "product_intro_type": {
+      "value": "效果实测对比",
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "has_demo_proof": {
+      "value": 1,
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "has_ingredient_tech": {
+      "value": 1,
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "has_specific_number": {
+      "value": 1,
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "has_comparison": {
+      "value": 1,
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "self_use_evidence": {
+      "value": 0,
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "shade_or_fit": {
+      "value": 1,
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "proof_strength": {
+      "value": 3,
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "has_gift_bundle": {
+      "value": 1,
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "has_price_anchor": {
+      "value": 0,
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "has_capacity_value": {
+      "value": 0,
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "has_urgency": {
+      "value": 1,
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "has_trial_guarantee": {
+      "value": 1,
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "has_experience_recommend": {
+      "value": 0,
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "mechanism_strength": {
+      "value": 2,
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "cta_live_instruction": {
+      "value": 1,
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "cta_time_info": {
+      "value": 0,
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "cta_urgency": {
+      "value": 1,
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "cta_exclusive": {
+      "value": 0,
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "cta_strength": {
+      "value": 2,
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "first_cta_time_s": {
+      "value": 13,
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "first_product_time_s": {
+      "value": 3.12,
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "first_price_time_s": {
+      "value": 0.0,
+      "status": "observed",
+      "confidence": 0.8,
+      "source": "script",
+      "evidence": "价格带/价格出现"
+    },
+    "stage_completeness": {
+      "value": 4,
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "hook_share": {
+      "value": 0.112,
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "intro_share": {
+      "value": 0.54,
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "cta_share": {
+      "value": 0.348,
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "info_focus": {
+      "value": 1,
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "colloquial_style": {
+      "value": 1,
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "repetition_emphasis": {
+      "value": 1,
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "benefit_led_weak_product": {
+      "value": 0,
+      "status": "observed",
+      "confidence": 1.0,
+      "source": "agent",
+      "evidence": "人工 rubric 编码（coded_features 覆盖规则初值）"
+    },
+    "first3s_visual": {
+      "value": "纯文字/标题卡",
+      "status": "observed",
+      "confidence": 0.8,
+      "source": "agent"
+    },
+    "first3s_face": {
+      "value": 0,
+      "status": "observed",
+      "confidence": 0.8,
+      "source": "agent"
+    },
+    "first3s_product": {
+      "value": 0,
+      "status": "observed",
+      "confidence": 0.8,
+      "source": "agent"
+    },
+    "face_presence": {
+      "value": 2,
+      "status": "observed",
+      "confidence": 0.8,
+      "source": "agent"
+    },
+    "face_frame_ratio": {
+      "value": 0.5,
+      "status": "observed",
+      "confidence": 0.8,
+      "source": "agent"
+    },
+    "person_demo": {
+      "value": 1,
+      "status": "observed",
+      "confidence": 0.8,
+      "source": "agent"
+    },
+    "product_visibility": {
+      "value": 3,
+      "status": "observed",
+      "confidence": 0.8,
+      "source": "agent"
+    },
+    "demo_type": {
+      "value": "上妆过程",
+      "status": "observed",
+      "confidence": 0.8,
+      "source": "agent"
+    },
+    "demo_presence": {
+      "value": 1,
+      "status": "observed",
+      "confidence": 0.8,
+      "source": "agent"
+    },
+    "before_after": {
+      "value": 0,
+      "status": "observed",
+      "confidence": 0.8,
+      "source": "agent"
+    },
+    "scene": {
+      "value": "其他",
+      "status": "observed",
+      "confidence": 0.8,
+      "source": "agent"
+    },
+    "subtitle_presence": {
+      "value": 1,
+      "status": "observed",
+      "confidence": 0.8,
+      "source": "agent"
+    },
+    "subtitle_density": {
+      "value": 2,
+      "status": "observed",
+      "confidence": 0.8,
+      "source": "agent"
+    },
+    "price_offer_sticker": {
+      "value": 1,
+      "status": "observed",
+      "confidence": 0.8,
+      "source": "agent"
+    },
+    "title_card": {
+      "value": 1,
+      "status": "observed",
+      "confidence": 0.8,
+      "source": "agent"
+    },
+    "countdown_or_urgency": {
+      "value": 0,
+      "status": "observed",
+      "confidence": 0.8,
+      "source": "agent"
+    },
+    "live_guide_visual": {
+      "value": 0,
+      "status": "observed",
+      "confidence": 0.8,
+      "source": "agent"
+    },
+    "brand_logo_visual": {
+      "value": 1,
+      "status": "observed",
+      "confidence": 0.8,
+      "source": "agent"
+    },
+    "cut_rate": {
+      "value": 0.516,
+      "status": "observed",
+      "confidence": 0.8,
+      "source": "agent"
+    },
+    "visual_pace": {
+      "value": 3,
+      "status": "observed",
+      "confidence": 0.8,
+      "source": "agent"
+    },
+    "brightness": {
+      "value": 0.542,
+      "status": "observed",
+      "confidence": 0.8,
+      "source": "agent"
+    },
+    "colorfulness": {
+      "value": 0.389,
+      "status": "observed",
+      "confidence": 0.8,
+      "source": "agent"
+    },
+    "sharpness": {
+      "value": 0.308,
+      "status": "observed",
+      "confidence": 0.8,
+      "source": "agent"
+    },
+    "closeup_ratio": {
+      "value": 0.67,
+      "status": "observed",
+      "confidence": 0.8,
+      "source": "agent"
+    },
+    "visual_quality_score": {
+      "value": 2,
+      "status": "observed",
+      "confidence": 0.8,
+      "source": "agent"
+    },
+    "v_text_consistency": {
+      "value": 2,
+      "status": "observed",
+      "confidence": 0.8,
+      "source": "agent"
+    },
+    "proof_moment_visual": {
+      "value": 1,
+      "status": "observed",
+      "confidence": 0.8,
+      "source": "agent"
+    },
+    "live_room_visual_cue": {
+      "value": 0,
+      "status": "observed",
+      "confidence": 0.8,
+      "source": "agent"
+    },
+    "visual_cta_strength": {
+      "value": 2,
+      "status": "observed",
+      "confidence": 0.8,
+      "source": "agent"
+    }
+  },
+  "stage_timeline": [
+    {
+      "stage": "S1",
+      "start": 3.12,
+      "end": 6.06,
+      "subtype": "优惠稀缺前置",
+      "text": "这次不拍佳丽马虾青素粉底液，你就真的亏大了。",
+      "estimated": false
+    },
+    {
+      "stage": "S3",
+      "start": 6.06,
+      "end": 24.53,
+      "subtype": "转化机制",
+      "text": "拍一瓶粉底液直接带走这么多，承包你一年的清透底妆，现在下单送10ml粉底液，中样送嘎嘎大粉扑，送全色号是色卡送来直播间活动，下周可就没有了，赶码持妆36个小时啊，直接给你用。 在包装上是真的有点东西的，延展性很好推，一开感觉立马就融进皮肤，",
+      "estimated": false
+    },
+    {
+      "stage": "S2",
+      "start": 24.53,
+      "end": 51.16,
+      "subtype": "效果实测对比",
+      "text": "拍开之后遮瑕力一层就可以达到七八成拉近看一下粉质妆感很细腻很服帖。 想要过年的时候，持妆一整天又不会化妆，懒得化妆的，就用这款爆火的嘉丽玛虾青素粉底液。 它比粉膏更轻薄，比气垫更遮瑕，出门涂一层就能搞定，水润透亮肌，里面添加了大半瓶精华，遮",
+      "estimated": false
+    },
+    {
+      "stage": "S3",
+      "start": 51.16,
+      "end": 54.175,
+      "subtype": "转化机制",
+      "text": "现在直播间还有拍一发六的活动，姐妹们还不冲吗？",
+      "estimated": false
+    }
+  ],
+  "derived": {
+    "text": {
+      "stage_durations": {
+        "S1": 2.94,
+        "S3": 21.49,
+        "S2": 26.63
+      },
+      "proof_item_count": 5,
+      "mechanism_item_count": 4,
+      "sell_point_count": 14,
+      "hook_window": "这次不拍佳丽马虾青素粉底液，你就真的亏大了。"
+    },
+    "visual": {
+      "auto_metrics": {}
+    }
+  },
+  "raw": {},
+  "quality": {
+    "coverage": 0.941,
+    "missing": [
+      "av_visual_dynamics_0_3",
+      "av_demo_proxy",
+      "av_pace_proxy",
+      "cta_destination"
+    ],
+    "warnings": [
+      "coded_features 覆盖了 39 个规则初值（source=agent）"
+    ],
+    "text_coverage": 0.778,
+    "visual_coverage": 1.0
+  }
+}

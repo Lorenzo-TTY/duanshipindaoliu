@@ -1,0 +1,229 @@
+{
+  "schema_version": "2.0",
+  "classified_at": "2026-11-06T14:03:24+08:00",
+  "video_id": "43",
+  "category_id": "beauty_base",
+  "archetype": {
+    "primary": "K1",
+    "primary_label": "利益机制型",
+    "secondary": "K2",
+    "secondary_label": "效果证明型",
+    "mixed": 1,
+    "label_weights": {
+      "K1": 0.6,
+      "K2": 0.4
+    },
+    "confidence": 0.8168,
+    "status": "low_confidence",
+    "scores": {
+      "K1": 8.5,
+      "K2": 2.0,
+      "K3": 0,
+      "K4": 0,
+      "K5": 0.5,
+      "K6": 0.5
+    },
+    "gate_hits": [
+      "K1"
+    ],
+    "evidence": [
+      {
+        "feature": "benefit_led_weak_product",
+        "value": 1,
+        "op": "==",
+        "expected": 1,
+        "weight": 1.0,
+        "text": "benefit_led_weak_product == 1"
+      },
+      {
+        "feature": "product_intro_type",
+        "value": "福利主导证据不足",
+        "op": "==",
+        "expected": "福利主导证据不足",
+        "weight": 1.0,
+        "text": "product_intro_type == 福利主导证据不足"
+      },
+      {
+        "feature": "mechanism_strength",
+        "value": 3,
+        "op": ">=",
+        "expected": 2,
+        "weight": 1.0,
+        "text": "mechanism_strength >= 2"
+      }
+    ],
+    "tie_break": "dual_label",
+    "missing_fields": [],
+    "calibration_scope": "calibratable",
+    "calibration_note": null
+  },
+  "intent": {
+    "primary": "B1",
+    "label": "弱进房-挂车",
+    "family": "B",
+    "confidence": 0.85,
+    "status": "ok",
+    "conflict": 0,
+    "evidence": [
+      {
+        "feature": "price_offer_sticker",
+        "value": 1,
+        "op": "==",
+        "expected": 1,
+        "weight": 1.0,
+        "text": "price_offer_sticker == 1"
+      },
+      {
+        "feature": "has_gift_bundle",
+        "value": 1,
+        "op": "==",
+        "expected": 1,
+        "weight": 1.0,
+        "text": "has_gift_bundle == 1"
+      },
+      {
+        "feature": "has_price_anchor",
+        "value": 1,
+        "op": "==",
+        "expected": 1,
+        "weight": 1.0,
+        "text": "has_price_anchor == 1"
+      },
+      {
+        "feature": "visual_cta_strength",
+        "value": 2,
+        "op": ">=",
+        "expected": 2,
+        "weight": 1.0,
+        "text": "visual_cta_strength >= 2"
+      }
+    ],
+    "missing_fields": [],
+    "id": "B1",
+    "score": 1.0,
+    "low_confidence": false,
+    "sublabel": {
+      "id": "B1",
+      "label": "弱进房-挂车",
+      "confidence": 0.85
+    }
+  },
+  "flags": {
+    "is_live_slice": 1,
+    "is_ai_generated": 0,
+    "needs_human_review": 0
+  },
+  "quality": {
+    "missing_field_count": 0,
+    "classification_version": "2.0",
+    "config_hash": "c3c5c05eda753809",
+    "available_feature_count": 69
+  },
+  "weight_profile": {
+    "dimension_weights": {
+      "D-A": 0.25,
+      "D-B": 0.25,
+      "D-C": 0.25,
+      "D-D": 0.25
+    },
+    "factor_weights": {
+      "F1_hook": 0.2841,
+      "F2_proof": 0.2081,
+      "F3_mechanism": 0.208,
+      "F4_visual": 0.1608,
+      "F5_structure": 0.1391
+    },
+    "dimension_delta": {
+      "D-A": 0.0,
+      "D-B": 0.0,
+      "D-C": 0.0,
+      "D-D": 0.0
+    },
+    "factor_delta": {
+      "F1_hook": 0.02,
+      "F2_proof": -0.05,
+      "F3_mechanism": 0.15,
+      "F4_visual": -0.05,
+      "F5_structure": -0.07
+    },
+    "method": "softmax(log(prior)+delta)",
+    "class_id": "K1",
+    "intent_family": "B"
+  },
+  "class": {
+    "id": "K1",
+    "label": "利益机制型",
+    "confidence": 0.8168,
+    "score": 8.5,
+    "low_confidence": true,
+    "status": "low_confidence",
+    "mixed": 1,
+    "primary_archetype": "K1",
+    "secondary_archetype": "K2",
+    "secondary_label": "效果证明型",
+    "label_weights": {
+      "K1": 0.6,
+      "K2": 0.4
+    },
+    "calibration_scope": "calibratable",
+    "calibration_note": null,
+    "evidence": [
+      {
+        "feature": "benefit_led_weak_product",
+        "value": 1,
+        "op": "==",
+        "expected": 1,
+        "weight": 1.0,
+        "text": "benefit_led_weak_product == 1"
+      },
+      {
+        "feature": "product_intro_type",
+        "value": "福利主导证据不足",
+        "op": "==",
+        "expected": "福利主导证据不足",
+        "weight": 1.0,
+        "text": "product_intro_type == 福利主导证据不足"
+      },
+      {
+        "feature": "mechanism_strength",
+        "value": 3,
+        "op": ">=",
+        "expected": 2,
+        "weight": 1.0,
+        "text": "mechanism_strength >= 2"
+      }
+    ]
+  },
+  "ranking": {
+    "class": [
+      {
+        "id": "K1",
+        "score": 8.5
+      },
+      {
+        "id": "K2",
+        "score": 2.0
+      },
+      {
+        "id": "K5",
+        "score": 0.5
+      },
+      {
+        "id": "K6",
+        "score": 0.5
+      },
+      {
+        "id": "K3",
+        "score": 0
+      },
+      {
+        "id": "K4",
+        "score": 0
+      }
+    ],
+    "gate_hits": [
+      "K1"
+    ]
+  },
+  "constraint_notes": []
+}

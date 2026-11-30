@@ -1,0 +1,74 @@
+{
+  "schema_version": "1.0.0",
+  "video_id": "43",
+  "category": {
+    "category_id": "beauty_base",
+    "subcategory": "粉底液",
+    "price_band": "89-119元",
+    "claim_confidence": 1.0
+  },
+  "duration_s": 33.7,
+  "transcript": {
+    "language": "zh",
+    "quality": 3,
+    "source": "manual_timeline",
+    "has_timestamps": true,
+    "segments": [
+      {
+        "start": 0.09,
+        "end": 6.29,
+        "text": "89不是一瓶，89，也不是2瓶，为了卡姿兰25周年宠粉，老板直接大放假。"
+      },
+      {
+        "start": 6.29,
+        "end": 19.189,
+        "text": "今天下单一瓶粉底液到手一瓶粉底液送便携卸妆湿巾，粉底液试用装，黑瓷贴贴霜爆款唇部精华面定制黑瓷散粉和定制绵软粉扑，买一次直接够用一整年。"
+      },
+      {
+        "start": 19.189,
+        "end": 19.734,
+        "text": "什么？"
+      },
+      {
+        "start": 20.12,
+        "end": 23.7,
+        "text": "你说的是那个妆前隔离遮瑕，提亮多效合一的小奶猫。"
+      },
+      {
+        "start": 23.7,
+        "end": 31.0,
+        "text": "粉底液是那个一秒遮瑕提亮3s，get高级清透柔雾妆，24h水润持妆不暗沉的。"
+      },
+      {
+        "start": 31.0,
+        "end": 33.415,
+        "text": "粉底液不说了，赶紧去拍吧。"
+      }
+    ]
+  },
+  "client": {
+    "account_type": "品牌自播",
+    "account_name": "卡姿兰诗唯雅专卖店（示例）",
+    "baseline": {
+      "live_viewers_per_session": 28000,
+      "avg_price": 104
+    }
+  },
+  "live_context": {
+    "platform_penetration": 0.03815620293156019,
+    "paid_ratio": 0.2755,
+    "live_viewers": 28000,
+    "live_time": "20:00",
+    "live_date": "2026-10-30"
+  },
+  "assumptions": {
+    "note": "来自本项目 E 批样本 43 的真实文案与人工编码特征；仅用于 skill 演示与回归测试，不代表真实投放结论。",
+    "transcript_quality": "人工核对过时间轴",
+    "frame_source": "未随包分发视频/帧，画面语义来自人工编码表"
+  },
+  "meta": {
+    "dataset": "E 批 43-54（金标校验集）",
+    "privacy": "未包含视频原文件/帧图片，仅含文案与特征；文案为商业广告口播，不含个人信息。",
+    "eval_note": "text only: no keyframes, expect degrade text_only and grade cap B"
+  }
+}

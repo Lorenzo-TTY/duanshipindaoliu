@@ -1,0 +1,238 @@
+{
+  "schema_version": "1.0.0",
+  "video_id": "53",
+  "category": {
+    "category_id": "beauty_base",
+    "subcategory": "粉底液",
+    "price_band": "141",
+    "claim_confidence": 1.0
+  },
+  "duration_s": 107.18,
+  "transcript": {
+    "language": "zh",
+    "quality": 3,
+    "source": "asr+manual",
+    "has_timestamps": true,
+    "segments": [
+      {
+        "start": 1.44,
+        "end": 6.68,
+        "text": "不好意思啊，这个二u二已已经小半年美国了，有一些姐妹等的已经不能再等了，已经等成这个样子了。"
+      },
+      {
+        "start": 6.68,
+        "end": 9.1,
+        "text": "说的已经在外面开始买小样了，就等着在我这儿买。"
+      },
+      {
+        "start": 9.1,
+        "end": 11.56,
+        "text": "因为确实我这机制好，并且新疆包邮。"
+      },
+      {
+        "start": 11.56,
+        "end": 14.0,
+        "text": "这个实打实的是我的一个爱用粉底液啊。"
+      },
+      {
+        "start": 14.0,
+        "end": 22.49,
+        "text": "我是去年夏天开始用他们家的这个粉底液，冬天在干燥的新疆也好，还是刚刚到杭州这个适应环境的时候也好，全程都是他在陪我去游泳池测评的。"
+      },
+      {
+        "start": 22.49,
+        "end": 24.89,
+        "text": "那个也是他在婚礼上哭的不成样子，也不脱妆的。"
+      },
+      {
+        "start": 24.89,
+        "end": 27.849,
+        "text": "还是他从那时候开始就一直在给朋友推荐，也给你们推荐。"
+      },
+      {
+        "start": 27.849,
+        "end": 32.39,
+        "text": "之前我觉得一个带货博主，你一年半快2年不换粉底液，实在是有点不好意思了吧。"
+      },
+      {
+        "start": 32.39,
+        "end": 36.129,
+        "text": "所以来来回回试了好多其他牌子的粉底液呀，气垫啊，上回回新疆带了没有？"
+      },
+      {
+        "start": 36.129,
+        "end": 47.66,
+        "text": "78瓶有56瓶了，但是之前因为在滋润的杭州，让我的皮肤有了一种，哎，我用啥都特别好的感觉，就这次回新疆待了一个多月，哎，老实了，又啥都不得劲儿整东西，然后我就把我妈买了玩，一又拿回来用。"
+      },
+      {
+        "start": 47.7,
+        "end": 53.4,
+        "text": "果然一到秋冬一到干燥的地方还得对，因为它就是那种奶油肌的感觉。"
+      },
+      {
+        "start": 53.4,
+        "end": 59.66,
+        "text": "润但是不水不会因为润就不遮，同时不会因为遮和持妆又搞得特别特别干。"
+      },
+      {
+        "start": 59.66,
+        "end": 62.41,
+        "text": "因为我从去年播到现在，好多姐妹也已经爱上它了。"
+      },
+      {
+        "start": 62.41,
+        "end": 73.47,
+        "text": "油皮姐妹给我的形容就是啥特别像那个两个字母，但是比它好伺候，不需要那种上妆手法呀，快速呀着急忙慌的干皮姐妹，那就不用说了，尤其是沙漠干皮简直遇到天才了。"
+      },
+      {
+        "start": 73.47,
+        "end": 81.08,
+        "text": "因为我妈，我妹就是服帖扒脸，关键不假，面粉质特别细，而且不挑上妆手法，甚至有些姐妹把它跟bb霜这样去涂。"
+      },
+      {
+        "start": 81.08,
+        "end": 88.24,
+        "text": "你无论用什么雷霆手法，最后你拿它给你赠的粉扑，给它拍开拍匀秒变那种上千块钱的粉霜，才能给你带来的那种贵妇奶油肌。"
+      },
+      {
+        "start": 88.24,
+        "end": 90.92,
+        "text": "秋冬换季的时候，真的一定要用这种滋润。"
+      },
+      {
+        "start": 90.92,
+        "end": 100.55,
+        "text": "但是持妆八脸的底妆，这次啊我准备出发去ioe的总部去给咱播专场，一直在等我播底妆去给iore，或者是还没用过它。"
+      },
+      {
+        "start": 100.57,
+        "end": 103.729,
+        "text": "大家秋冬想换一款粉底液的姐妹，一定别错过。"
+      },
+      {
+        "start": 103.729,
+        "end": 106.994,
+        "text": "蹲好直播，蹲好视频，这几天给新朋友们好好的种草一波。"
+      }
+    ],
+    "coded_features": {
+      "has_transcript": 1,
+      "duration_s": 107.18,
+      "word_count": 774,
+      "speech_rate": 7.22,
+      "transcript_quality": 3,
+      "hook_type": "真人体验背书",
+      "hook_strength": 1,
+      "audience_callout": 1,
+      "pain_point": 2,
+      "product_intro_type": "使用经历背书",
+      "has_demo_proof": 0,
+      "has_ingredient_tech": 0,
+      "has_specific_number": 0,
+      "has_comparison": 1,
+      "self_use_evidence": 1,
+      "shade_or_fit": 1,
+      "proof_strength": 3,
+      "has_gift_bundle": 1,
+      "has_price_anchor": 0,
+      "has_capacity_value": 0,
+      "has_urgency": 0,
+      "has_trial_guarantee": 0,
+      "has_experience_recommend": 1,
+      "mechanism_strength": 2,
+      "cta_live_instruction": 1,
+      "cta_time_info": 0,
+      "cta_urgency": 1,
+      "cta_exclusive": 0,
+      "cta_strength": 2,
+      "first_product_time_s": 11.56,
+      "first_cta_time_s": 103.73,
+      "stage_completeness": 4,
+      "hook_share": 0.108,
+      "intro_share": 0.74,
+      "cta_share": 0.152,
+      "benefit_led_weak_product": 0,
+      "info_focus": 1,
+      "colloquial_style": 1,
+      "repetition_emphasis": 1,
+      "coding_confidence": 0.75
+    },
+    "coded_note": "transcript.coded_features = 人工 rubric 编码（text_features.csv），用于 overrides 规则法初值；agent 复核后的真实值。"
+  },
+  "keyframes": {
+    "mode": "semantic",
+    "features": {
+      "first3s_visual": "真人口播",
+      "first3s_face": 1,
+      "first3s_product": 1,
+      "face_presence": 1,
+      "face_frame_ratio": 0.83,
+      "person_demo": 1,
+      "product_visibility": 2,
+      "demo_type": "上妆过程",
+      "demo_presence": 1,
+      "before_after": 0,
+      "scene": "居家",
+      "subtitle_presence": 1,
+      "subtitle_density": 2,
+      "price_offer_sticker": 0,
+      "title_card": 0,
+      "countdown_or_urgency": 0,
+      "live_guide_visual": 0,
+      "brand_logo_visual": 1,
+      "cut_rate": 0.28,
+      "visual_pace": 2,
+      "brightness": 0.504,
+      "colorfulness": 0.359,
+      "sharpness": 0.303,
+      "closeup_ratio": 0.33,
+      "visual_quality_score": 2,
+      "v_text_consistency": 2,
+      "proof_moment_visual": 1,
+      "live_room_visual_cue": 0,
+      "visual_cta_strength": 1
+    },
+    "evidence": {
+      "frames": [],
+      "notes": "107s长口播:托一托盘产品+微信聊天截图佐证+涂抹上脸;居家餐厅场景",
+      "source": "work/coding/visual/visual_features_a/b.csv（人工编码）"
+    }
+  },
+  "client": {
+    "account_type": "品牌自播",
+    "baseline": {
+      "live_viewers_per_session": 50000.0
+    }
+  },
+  "live_context": {
+    "live_viewers": 50000.0,
+    "video_exposure": 23738.0,
+    "platform_penetration": 0.13158252823513403,
+    "paid_ratio": 0.10790000000000001
+  },
+  "assumptions": {
+    "note": "来自本项目 54 条样本中的真实文案与人工编码特征；仅用于 skill 演示与回归，不代表真实投放结论。",
+    "frame_source": "未随包分发视频/帧，画面语义来自人工编码表"
+  },
+  "meta": {
+    "dataset": "E 批",
+    "reference": {
+      "y_share": 0.1368,
+      "e_group": "低",
+      "modeler_score": 55.62,
+      "modeler_tier": "D",
+      "note": "Y 来自模型目标表；modeler_score/tier 来自 per_video_scores.csv（对拍基准）"
+    },
+    "privacy": "仅含商业广告口播文案与特征，不含个人信息/视频文件。"
+  },
+  "indicator_scores": {
+    "I1": 17.6471,
+    "I2": 94.4444,
+    "I3": 29.0323,
+    "I4": 26.4706,
+    "I6": 91.6667,
+    "I7": 54.1667,
+    "I9": 91.6667
+  },
+  "measurement_source": "modeler indicator_scores.csv 的 P_I*（全局百分位子分；仅样例演示用）"
+}

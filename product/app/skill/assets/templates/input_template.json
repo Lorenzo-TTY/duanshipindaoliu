@@ -1,0 +1,92 @@
+{
+  "schema_version": "1.0.0",
+  "video_id": "demo_video_001",
+  "category": {
+    "category_id": "beauty_base",
+    "subcategory": "粉底液",
+    "price_band": "89-119元",
+    "claim_confidence": 1.0
+  },
+  "duration_s": 33.7,
+  "transcript": {
+    "language": "zh",
+    "quality": 3,
+    "source": "asr",
+    "has_timestamps": true,
+    "segments": [
+      {
+        "start": 0.09,
+        "end": 6.29,
+        "text": "89不是一瓶，89也不是2瓶，为了品牌周年宠粉，老板直接大放假。"
+      },
+      {
+        "start": 6.29,
+        "end": 19.19,
+        "text": "今天下单一瓶粉底液，到手送卸妆湿巾、试用装、散粉和粉扑，买一次够用一整年。"
+      },
+      {
+        "start": 19.19,
+        "end": 31.0,
+        "text": "粉底液是一秒遮瑕提亮，3s 成膜，24h 水润持妆不暗沉。"
+      },
+      {
+        "start": 31.0,
+        "end": 33.7,
+        "text": "粉底液不说了，赶紧去拍吧。"
+      }
+    ]
+  },
+  "keyframes": {
+    "mode": "semantic",
+    "features": {
+      "first3s_visual": "产品特写",
+      "first3s_face": 0,
+      "first3s_product": 1,
+      "face_presence": 1,
+      "face_frame_ratio": 0.17,
+      "person_demo": 0,
+      "product_visibility": 3,
+      "demo_type": "无演示",
+      "demo_presence": 0,
+      "before_after": 0,
+      "scene": "棚拍/纯色背景",
+      "subtitle_presence": 1,
+      "subtitle_density": 2,
+      "price_offer_sticker": 1,
+      "title_card": 1,
+      "countdown_or_urgency": 0,
+      "live_guide_visual": 1,
+      "brand_logo_visual": 1,
+      "visual_pace": 2,
+      "visual_quality_score": 3,
+      "v_text_consistency": 2,
+      "proof_moment_visual": 0,
+      "live_room_visual_cue": 1,
+      "visual_cta_strength": 2
+    },
+    "evidence": {
+      "note": "示例；真实使用时填关键帧路径/时间戳"
+    }
+  },
+  "client": {
+    "account_type": "品牌自播",
+    "account_name": "示例账号",
+    "baseline": {
+      "live_viewers_per_session": 28000,
+      "conversion_rate": 0.02,
+      "avg_price": 100
+    }
+  },
+  "live_context": {
+    "platform_penetration": 0.038,
+    "paid_ratio": 0.2755,
+    "live_viewers": 28000,
+    "live_time": "20:00"
+  },
+  "assumptions": {
+    "transcript_quality": "示例数据，不用于真实投放决策"
+  },
+  "meta": {
+    "note": "由 validate_input.py --template 生成"
+  }
+}

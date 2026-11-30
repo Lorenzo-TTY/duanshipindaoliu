@@ -1,0 +1,142 @@
+{
+  "schema_version": "1.0.0",
+  "advice_id": "advice-v2-31-2026-11-06T140325+0800",
+  "video_id": "31",
+  "category_id": "beauty_base",
+  "generated_at": "2026-11-06T14:03:25+08:00",
+  "items": [
+    {
+      "id": "V2-01",
+      "rule_id": "class:K2:K2",
+      "stage": "S3",
+      "category": "CTA机制",
+      "dimension_id": "",
+      "priority": "P0",
+      "effort": "中",
+      "issue": "证明充分但缺少明确购买理由",
+      "suggestion": "补 2 类机制（赠品/价格/限时）并给出算式",
+      "rewrite_example": "效果看完了，今天直播间拍一发六，算下来一件不到 30。",
+      "timeline": [
+        {
+          "start": 13.0,
+          "end": 17.0
+        },
+        {
+          "start": 20.0,
+          "end": 60.0
+        }
+      ],
+      "timeline_hint": "CTA 机制",
+      "expected_gain": "D-A/D-C",
+      "evidence": {
+        "features": [],
+        "quotes": [],
+        "frame_evidence": []
+      },
+      "playbook_ref": "class_advice#class:K2"
+    },
+    {
+      "id": "V2-03",
+      "rule_id": "dim:D-C",
+      "stage": "S3",
+      "category": "CTA机制",
+      "dimension_id": "D-C",
+      "priority": "P0",
+      "effort": "中",
+      "issue": "规模/承接潜力偏低：缺少让直播间接得住的明确承诺",
+      "suggestion": "把机制、库存、时间与直播承接动作（预约/专属）说清楚",
+      "rewrite_example": "今晚 8 点开播，点关注+预约；拍一发六只到今晚 24 点。",
+      "timeline": [
+        {
+          "start": 13.0,
+          "end": 17.0
+        },
+        {
+          "start": 20.0,
+          "end": 60.0
+        }
+      ],
+      "timeline_hint": "CTA 机制",
+      "expected_gain": "D-C 提升 8~15 分",
+      "evidence": {
+        "features": [],
+        "quotes": [],
+        "frame_evidence": []
+      },
+      "playbook_ref": "class_advice#dimension:D-C"
+    },
+    {
+      "id": "V2-02",
+      "rule_id": "class:K2:K2",
+      "stage": "S4",
+      "category": "引导话术",
+      "dimension_id": "",
+      "priority": "P1",
+      "effort": "中",
+      "issue": "缺少进房指令或进房理由",
+      "suggestion": "结尾 3-5 秒给「进直播间 + 时间 + 专属福利」",
+      "rewrite_example": "现在点左下角进直播间，报视频再送试用装，今晚 8 点等你。",
+      "timeline": [],
+      "timeline_hint": "引导话术",
+      "expected_gain": "导流意图 C/B→A",
+      "evidence": {
+        "features": [],
+        "quotes": [],
+        "frame_evidence": []
+      },
+      "playbook_ref": "class_advice#class:K2"
+    },
+    {
+      "id": "V2-04",
+      "rule_id": "dim:D-D",
+      "stage": "global",
+      "category": "画面",
+      "dimension_id": "D-D",
+      "priority": "P1",
+      "effort": "中",
+      "issue": "流量能力偏低：曝光/首帧吸引力不足（注意：曝光不是导流 Y）",
+      "suggestion": "提升前 3 秒画面冲击与信息密度，首帧给结果/反差",
+      "rewrite_example": "0-3 秒：半边脸对比 + 大字「8 小时不暗沉」，随后进入证明。",
+      "timeline": [],
+      "timeline_hint": "全片",
+      "expected_gain": "D-D 提升 8~15 分",
+      "evidence": {
+        "features": [],
+        "quotes": [],
+        "frame_evidence": []
+      },
+      "playbook_ref": "class_advice#dimension:D-D"
+    }
+  ],
+  "summary": {
+    "headline": "类别 K2 效果证明型 × 意图 A 强进房：DEI 70.25（S-标杆），共 4 条建议。",
+    "top_priorities": [
+      "CTA机制：证明充分但缺少明确购买理由",
+      "CTA机制：规模/承接潜力偏低：缺少让直播间接得住的明确承诺",
+      "引导话术：缺少进房指令或进房理由"
+    ],
+    "by_stage": {
+      "S3": 2,
+      "S4": 1,
+      "global": 1
+    },
+    "by_category": {
+      "CTA机制": 2,
+      "引导话术": 1,
+      "画面": 1
+    },
+    "estimated_grade_uplift": "框架占位估算：P0 落实可改善对应维度 8~15 分（非因果承诺）",
+    "class_focus": "证明力强、机制/进房可能弱：补购买理由与进房指令",
+    "intent_note": "意图已完整（进房指令+时间/专属），保持并检查声画一致",
+    "dei": {
+      "score": 70.25,
+      "tier": "S"
+    }
+  },
+  "disclaimers": [
+    "v2 建议由规则库 + 类别/意图 + 维度缺口自动生成；改写示例中的产品/价格/赠品/时间需客户确认。",
+    "DEI 权重当前为占位版（TODO model_spec_v2）：建议优先级为框架演示，不代表已校准因果增益。",
+    "不得把穿透率/付费占比当导流效果；不得使用绝对化违规表述。",
+    "低置信度类别判定（CLASS_LOW_CONFIDENCE）时，建议只作参考，需人工复核内容形态。"
+  ]
+}

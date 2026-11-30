@@ -1,0 +1,1424 @@
+{
+ "schema_version": "1.0.0",
+ "updated": "2026-11-06",
+ "note": "脚本生成参考数据：由 54 条公开投放视频的结构化统计与 daoliu-quant references 聚合而来；已脱敏（不含案例库 fid/品牌/原始长文案），仅作模板与选择提示，不承诺效果。",
+ "source": {
+  "type": "aggregated",
+  "basis": [
+   "54 条公开投放视频的结构化拆解与特征统计（仅聚合，不保留单条记录）",
+   "daoliu-quant references：optimization_playbook / taxonomy / limitations_and_guardrails",
+   "Round4 架构 v2 §3/§4（量表→脚本链路）"
+  ],
+  "redaction": "已去除案例库 fid/品牌/单条原始记录与逐字文案；仅保留结构类型、句式方向与聚合结论。",
+  "customer_visible": false,
+  "usage": "供 product-script 模板引擎与 backend brief_bridge 兜底；客户前端不直接展示本文件。"
+ },
+ "timeline_structures": {
+  "30s": [
+   {
+    "stage": "S1",
+    "label": "钩子",
+    "start": 0,
+    "end": 3,
+    "purpose": "点名人群/抛出问题或结果",
+    "ratio_hint": "5-15%",
+    "must": [
+     "人群或问题/结果",
+     "字幕关键词"
+    ]
+   },
+   {
+    "stage": "S2",
+    "label": "产品与利益",
+    "start": 3,
+    "end": 10,
+    "purpose": "说清是什么+主卖点1-2个",
+    "ratio_hint": "20-35%",
+    "must": [
+     "产品名/品类",
+     "主卖点"
+    ]
+   },
+   {
+    "stage": "S3",
+    "label": "证明与演示",
+    "start": 10,
+    "end": 20,
+    "purpose": "给可验证证据（上脸/对比/参数）",
+    "ratio_hint": "25-45%",
+    "must": [
+     "至少 1 个证明时刻",
+     "口播与画面同步"
+    ]
+   },
+   {
+    "stage": "S4",
+    "label": "机制与权益",
+    "start": 20,
+    "end": 28,
+    "purpose": "给购买理由（价格/赠品/限时/保障）",
+    "ratio_hint": "15-30%",
+    "must": [
+     "2 类以上理由或 1 类+进房理由"
+    ]
+   },
+   {
+    "stage": "S5",
+    "label": "进房引导",
+    "start": 28,
+    "end": 30,
+    "purpose": "明确进直播间+时间/专属",
+    "ratio_hint": "5-10%",
+    "must": [
+     "进房指令",
+     "时间或专属福利"
+    ]
+   }
+  ],
+  "60s": [
+   {
+    "stage": "S1",
+    "label": "钩子",
+    "start": 0,
+    "end": 4,
+    "purpose": "点名人群/抛出问题或结果",
+    "ratio_hint": "5-10%",
+    "must": [
+     "人群或问题/结果"
+    ]
+   },
+   {
+    "stage": "S2",
+    "label": "产品与人群",
+    "start": 4,
+    "end": 12,
+    "purpose": "产品是什么+适配人群",
+    "ratio_hint": "10-15%",
+    "must": [
+     "产品名/品类",
+     "目标人群"
+    ]
+   },
+   {
+    "stage": "S3",
+    "label": "证明与演示",
+    "start": 12,
+    "end": 22,
+    "purpose": "质地/上脸/第一组证据",
+    "ratio_hint": "15-18%",
+    "must": [
+     "画面证据",
+     "口播同步"
+    ]
+   },
+   {
+    "stage": "S3",
+    "label": "追加证明",
+    "start": 22,
+    "end": 32,
+    "purpose": "持妆/对比/色号",
+    "ratio_hint": "15-18%",
+    "must": [
+     "对比或实测"
+    ]
+   },
+   {
+    "stage": "S4",
+    "label": "机制",
+    "start": 32,
+    "end": 40,
+    "purpose": "价格/赠品/套装机制",
+    "ratio_hint": "12-15%",
+    "must": [
+     "机制真实可查"
+    ]
+   },
+   {
+    "stage": "S4",
+    "label": "权益与紧迫",
+    "start": 40,
+    "end": 48,
+    "purpose": "限时/限量/专属权益",
+    "ratio_hint": "10-15%",
+    "must": [
+     "权益真实"
+    ]
+   },
+   {
+    "stage": "S4",
+    "label": "人群适配与顾虑",
+    "start": 48,
+    "end": 55,
+    "purpose": "回应购买顾虑+选色/选款建议",
+    "ratio_hint": "10-12%",
+    "must": [
+     "回应至少 1 个顾虑"
+    ]
+   },
+   {
+    "stage": "S5",
+    "label": "进房",
+    "start": 55,
+    "end": 60,
+    "purpose": "明确进房+时间+专属",
+    "ratio_hint": "5-8%",
+    "must": [
+     "进房指令",
+     "时间/专属"
+    ]
+   }
+  ]
+ },
+ "hook_patterns": [
+  {
+   "id": "hook_pain",
+   "label": "痛点直击",
+   "archetypes": [
+    "K2",
+    "K5"
+   ],
+   "best_categories": [
+    "foundation",
+    "cushion",
+    "concealer"
+   ],
+   "template": "{audience}别再瞎买了——{pain}的，这条一定要看完",
+   "example": "黄黑皮别再瞎买粉底了——下午斑驳卡粉的，这条一定要看完",
+   "avoid": [
+    "只喊“绝绝子/太好用了”没有具体问题",
+    "痛点与产品无关"
+   ],
+   "proof_followup": "S3 给上脸/对比证据"
+  },
+  {
+   "id": "hook_result",
+   "label": "结果前置",
+   "archetypes": [
+    "K2",
+    "K3"
+   ],
+   "best_categories": [
+    "foundation",
+    "concealer",
+    "cushion"
+   ],
+   "template": "先看结果：{result}，30 秒告诉你怎么做到",
+   "example": "先看这半边脸——8 小时后还这么服帖，30 秒告诉你我怎么做到的",
+   "avoid": [
+    "结果造假/过度滤镜",
+    "结果与产品无关"
+   ],
+   "proof_followup": "S2/S3 回放过程与证据"
+  },
+  {
+   "id": "hook_offer",
+   "label": "优惠稀缺前置",
+   "archetypes": [
+    "K1"
+   ],
+   "best_categories": [
+    "foundation",
+    "cushion",
+    "powder",
+    "primer",
+    "concealer"
+   ],
+   "template": "为了这次{occasion}，{offer}，只到{deadline}",
+   "example": "为了这次宠粉，拍一发六还送替换装，只到今晚 24 点",
+   "avoid": [
+    "福利讲 30s 产品一句带过",
+    "活动信息未确认就写死"
+   ],
+   "proof_followup": "S2/S3 仍需补产品证据，避免只吸薅羊毛人群"
+  },
+  {
+   "id": "hook_suspense",
+   "label": "悬念反转",
+   "archetypes": [
+    "K4"
+   ],
+   "best_categories": [
+    "foundation",
+    "cushion"
+   ],
+   "template": "同样{condition}，为什么{对比}？",
+   "example": "同样带妆 8 小时，为什么左脸和右脸差这么多？",
+   "avoid": [
+    "悬念不落地，看完不知道卖什么",
+    "反转与产品无关"
+   ],
+   "proof_followup": "S2 立刻揭晓答案并落到产品"
+  },
+  {
+   "id": "hook_personal",
+   "label": "真人体验背书",
+   "archetypes": [
+    "K5"
+   ],
+   "best_categories": [
+    "foundation",
+    "cushion",
+    "concealer",
+    "powder"
+   ],
+   "template": "这个{product}我用了{period}，{身边人}都问链接",
+   "example": "这个粉底我用了小半年，我妈我妹全被我种草",
+   "avoid": [
+    "只讲“我是博主”没有产品证据",
+    "夸大使用时长"
+   ],
+   "proof_followup": "S3 给自用证据（空瓶/回购/对比）"
+  },
+  {
+   "id": "hook_scene",
+   "label": "剧情场景",
+   "archetypes": [
+    "K4"
+   ],
+   "best_categories": [
+    "foundation",
+    "cushion"
+   ],
+   "template": "{scene}冲突 → 产品出现解决问题",
+   "example": "约会前 10 分钟发现脱妆？我包里常年带它",
+   "avoid": [
+    "剧情占比过高产品证据不足",
+    "场景不真实"
+   ],
+   "proof_followup": "剧情高潮后 3 秒内切产品证据"
+  },
+  {
+   "id": "hook_question",
+   "label": "点名拷问",
+   "archetypes": [
+    "K2",
+    "K5"
+   ],
+   "best_categories": [
+    "foundation",
+    "primer",
+    "concealer"
+   ],
+   "template": "{audience}是不是也{problem}？",
+   "example": "油皮姐妹是不是一到下午 T 区就能煎蛋？",
+   "avoid": [
+    "点名人群过宽（“所有女生”）"
+   ],
+   "proof_followup": "S2 给对应方案"
+  },
+  {
+   "id": "hook_compare",
+   "label": "左右对比开场",
+   "archetypes": [
+    "K2"
+   ],
+   "best_categories": [
+    "foundation",
+    "concealer",
+    "primer"
+   ],
+   "template": "左边{before}，右边{after}——差距就在{step}",
+   "example": "左边没打底、右边打了底，同样的粉底差距这么大",
+   "avoid": [
+    "对比条件不同却不说",
+    "贬低竞品"
+   ],
+   "proof_followup": "S3 讲清对比条件"
+  },
+  {
+   "id": "hook_text_only",
+   "label": "纯画面字幕钩子",
+   "archetypes": [
+    "K6"
+   ],
+   "best_categories": [
+    "foundation",
+    "cushion",
+    "powder"
+   ],
+   "template": "无口播：3 屏字幕＝人群+效果+进房指令",
+   "example": "屏1「黄黑皮也敢用的底妆」→屏2「30s 成膜 持妆 8h」→屏3「今晚 8 点进直播间」",
+   "avoid": [
+    "纯产品图无信息",
+    "字幕过多看不清"
+   ],
+   "proof_followup": "字幕必须给证据与行动理由"
+  },
+  {
+   "id": "hook_unbox",
+   "label": "开箱第一视角",
+   "archetypes": [
+    "K5",
+    "K3"
+   ],
+   "best_categories": [
+    "cushion",
+    "powder",
+    "primer"
+   ],
+   "template": "刚到的{product}，先给你们看{detail}",
+   "example": "刚到的气垫，先给你们看这个粉扑和妆效",
+   "avoid": [
+    "开箱占全片、不进入产品证据"
+   ],
+   "proof_followup": "开箱后立刻进上脸/质地"
+  }
+ ],
+ "proof_patterns": [
+  {
+   "id": "proof_half_face",
+   "label": "半脸对比",
+   "types": [
+    "before_after",
+    "上脸实测"
+   ],
+   "requirement": "同角度、同光线、同距离；字幕标注对比条件",
+   "script_usage": "S3",
+   "fallback": "无对比素材→纸巾按压/色号对比+字幕说明"
+  },
+  {
+   "id": "proof_8h",
+   "label": "8 小时持妆打卡",
+   "types": [
+    "wear_test",
+    "时间戳"
+   ],
+   "requirement": "真实时间戳与场景；不得伪造时长",
+   "script_usage": "S3",
+   "fallback": "时间不够→做 4h 短测并如实标注"
+  },
+  {
+   "id": "proof_paper",
+   "label": "纸巾按压/防水测试",
+   "types": [
+    "测试",
+    "即时反馈"
+   ],
+   "requirement": "一镜到底或明显剪辑点；展示纸巾/水珠结果",
+   "script_usage": "S3",
+   "fallback": "无道具→手背轻蹭+近景"
+  },
+  {
+   "id": "proof_closeup",
+   "label": "质地特写",
+   "types": [
+    "产品特写",
+    "质地"
+   ],
+   "requirement": "微距、自然光；展示延展/服帖",
+   "script_usage": "S2/S3",
+   "fallback": "无微距→手机贴近+放大"
+  },
+  {
+   "id": "proof_shade",
+   "label": "色号试色",
+   "types": [
+    "试色",
+    "色号适配"
+   ],
+   "requirement": "多色号同框、标注适合肤色；给“谁不适合”",
+   "script_usage": "S3",
+   "fallback": "只有单色→讲清适合/不适合人群"
+  },
+  {
+   "id": "proof_ingredient",
+   "label": "成分/参数展示",
+   "types": [
+    "成分",
+    "参数"
+   ],
+   "requirement": "只用客户提供且可核对的成分/参数；不编造",
+   "script_usage": "S2/S3",
+   "fallback": "无成分表→讲质地/肤感与实测"
+  },
+  {
+   "id": "proof_before_after",
+   "label": "前后对比",
+   "types": [
+    "before_after"
+   ],
+   "requirement": "同人同角度；光线一致；不磨皮",
+   "script_usage": "S3",
+   "fallback": "素颜不可得→局部遮瑕对比"
+  },
+  {
+   "id": "proof_live_room",
+   "label": "直播间实测/主播反馈",
+   "types": [
+    "直播画面",
+    "口碑"
+   ],
+   "requirement": "真实直播画面/主播出镜；标注来源",
+   "script_usage": "S4",
+   "fallback": "未开播→用往期回放截图（需授权）"
+  },
+  {
+   "id": "proof_review",
+   "label": "真实评价/回购",
+   "types": [
+    "口碑",
+    "回购"
+   ],
+   "requirement": "真实可查评价（打码），不得编造",
+   "script_usage": "S3",
+   "fallback": "无评价→自用周期/空瓶证据"
+  },
+  {
+   "id": "proof_tutorial",
+   "label": "教程演示",
+   "types": [
+    "教程",
+    "步骤"
+   ],
+   "requirement": "步骤清晰、结论前置；避免只教学不导流",
+   "script_usage": "S2/S3",
+   "fallback": "时长不够→只演示关键一步"
+  }
+ ],
+ "mechanism_patterns": [
+  {
+   "id": "mech_bundle",
+   "label": "赠品/套装",
+   "template": "拍一发{count}：{items}",
+   "compliance": "件数/价值/赠品清单必须与直播间一致并经确认"
+  },
+  {
+   "id": "mech_price",
+   "label": "价格锚点",
+   "template": "平时{original_price}，今天直播间{price}",
+   "compliance": "价格必须真实且与直播间一致；避免虚假原价"
+  },
+  {
+   "id": "mech_capacity",
+   "label": "容量折算",
+   "template": "{size} 大容量，一件算下来不到{unit_price}",
+   "compliance": "折算口径写清楚，不能与实物矛盾"
+  },
+  {
+   "id": "mech_limited",
+   "label": "限时/限量",
+   "template": "只到{deadline}/库存最后 {qty} 件",
+   "compliance": "不得天天“最后一天”；需有依据"
+  },
+  {
+   "id": "mech_trial",
+   "label": "试用/退换保障",
+   "template": "先拿试用装试色，不满意{rule}",
+   "compliance": "规则需明确，不承诺无理由退换（除非平台/商家确认）"
+  },
+  {
+   "id": "mech_refill",
+   "label": "替换装/买赠",
+   "template": "正装+替换装，等于{count} 件",
+   "compliance": "替换装数量与规格需确认"
+  },
+  {
+   "id": "mech_exclusive",
+   "label": "直播间专属",
+   "template": "这个到手价只在直播间有效",
+   "compliance": "专属权益必须真实存在"
+  },
+  {
+   "id": "mech_member",
+   "label": "会员/粉丝专属",
+   "template": "粉丝团/会员额外送{extra}",
+   "compliance": "会员规则需平台可执行"
+  }
+ ],
+ "cta_patterns": [
+  {
+   "id": "cta_live_now",
+   "mode": "live_now",
+   "template": "现在点左下角进直播间，报“视频”再送试用装，我在直播间等你",
+   "timing_s": 3,
+   "compliance": "专属福利必须真实可执行"
+  },
+  {
+   "id": "cta_upcoming",
+   "mode": "upcoming",
+   "template": "今晚{time}开播，点关注+预约，开播第一时间提醒你，报视频多送{extra}",
+   "timing_s": 3,
+   "compliance": "开播时间需确认；预约动作平台可执行"
+  },
+  {
+   "id": "cta_undecided",
+   "mode": "undecided",
+   "template": "想要同款/完整试色和选色的，来直播间找我，按你的肤质帮你选",
+   "timing_s": 3,
+   "compliance": "不写未确认的时间/价格"
+  },
+  {
+   "id": "cta_soft",
+   "mode": "any",
+   "template": "完整试色和福利在直播间，先点关注别错过",
+   "timing_s": 2,
+   "compliance": "作为二次触达，不替代结尾强指令"
+  },
+  {
+   "id": "cta_live_visual",
+   "mode": "any",
+   "template": "画面：左下角箭头+“进直播间”贴片+时间角标（与口播同步）",
+   "timing_s": 2,
+   "compliance": "贴片信息与口播一致"
+  },
+  {
+   "id": "cta_shade_service",
+   "mode": "any",
+   "template": "不知道选哪个色号？进直播间报肤色/肤质，我帮你选",
+   "timing_s": 3,
+   "compliance": "不得承诺“绝对不会选错”"
+  }
+ ],
+ "material_alternatives": [
+  {
+   "need": "产品特写",
+   "if_missing": "没有实物/来不及拍",
+   "alternative": "官方图+包装正面+字幕放大卖点",
+   "notes": "官方素材需授权；字幕承担信息"
+  },
+  {
+   "need": "真人上脸",
+   "if_missing": "不露脸/没有模特",
+   "alternative": "手部试色+半脸局部+产品空镜",
+   "notes": "用字幕说明效果，避免夸大"
+  },
+  {
+   "need": "前后对比",
+   "if_missing": "没有素颜对照",
+   "alternative": "纸巾按压/持妆时间打卡/色号对比",
+   "notes": "对比条件要标注"
+  },
+  {
+   "need": "8 小时实测",
+   "if_missing": "时间不够",
+   "alternative": "做 2-4 小时短测并如实标注“短时测试”",
+   "notes": "不得伪造时长"
+  },
+  {
+   "need": "赠品素材",
+   "if_missing": "赠品不在手边",
+   "alternative": "活动贴片+口播清单（需商家确认）",
+   "notes": "未确认不写具体件数/价值"
+  },
+  {
+   "need": "价格贴片",
+   "if_missing": "价格未确认",
+   "alternative": "不含数字版本：只说“直播间专属/更划算”",
+   "notes": "确认后再加数字版"
+  },
+  {
+   "need": "直播画面",
+   "if_missing": "还没开播",
+   "alternative": "预告贴片/直播间门头照/预约引导",
+   "notes": "不得假装正在直播"
+  },
+  {
+   "need": "专业设备",
+   "if_missing": "只有手机",
+   "alternative": "自然光+白墙/纯色背景+手机支架+近景",
+   "notes": "避免逆光与杂乱背景"
+  },
+  {
+   "need": "多场景",
+   "if_missing": "没有场地",
+   "alternative": "单场景多机位（俯拍/平视/特写）",
+   "notes": "节奏用剪辑点而不是换场景"
+  },
+  {
+   "need": "出镜人",
+   "if_missing": "没人出镜",
+   "alternative": "手部/背影/产品拟人化字幕+场景空镜",
+   "notes": "纯画面型需 3 屏以上字幕信息层"
+  }
+ ],
+ "limitation_playbook": [
+  {
+   "limitation": "不露脸",
+   "label": "无法真人出镜",
+   "impact": "信任与真人证据弱",
+   "workaround": "手部试色+产品特写+场景空镜+字幕口播",
+   "timeline_adjust": "S1 用产品/手部+字幕后置钩子"
+  },
+  {
+   "limitation": "光线差",
+   "label": "室内暗/逆光",
+   "impact": "画质与妆效不可信",
+   "workaround": "靠窗自然光/补光灯/白墙背景；避免逆光",
+   "timeline_adjust": "S3 证明时刻集中到光线最好位置"
+  },
+  {
+   "limitation": "无场地",
+   "label": "只有小空间",
+   "impact": "场景单一",
+   "workaround": "桌面俯拍+纯色背景+近景特写",
+   "timeline_adjust": "用机位变化替代场景切换"
+  },
+  {
+   "limitation": "单人拍摄",
+   "label": "无人帮忙",
+   "impact": "镜头调度受限",
+   "workaround": "三脚架+固定机位分段拍+后期拼接",
+   "timeline_adjust": "每段 3-5s 独立拍摄"
+  },
+  {
+   "limitation": "不会剪辑",
+   "label": "只会简单拍",
+   "impact": "节奏与字幕质量",
+   "workaround": "提供逐段拍摄清单+字幕模板，按清单拍即可",
+   "timeline_adjust": "减少转场，用直切"
+  },
+  {
+   "limitation": "时间紧张",
+   "label": "当天要拍完",
+   "impact": "素材量与证明力",
+   "workaround": "优先拍 S3 证明时刻+产品特写，其余用字幕",
+   "timeline_adjust": "30s 版优先，60s 版素材多再上"
+  },
+  {
+   "limitation": "只有产品",
+   "label": "无模特无场景",
+   "impact": "真人证据缺失",
+   "workaround": "纯画面型：产品特写+手部+字幕信息层+直播画面",
+   "timeline_adjust": "S1 结果画面→S2 参数→S3 质地→S5 进房"
+  },
+  {
+   "limitation": "活动未确认",
+   "label": "价格/赠品未定",
+   "impact": "不能写具体数字",
+   "workaround": "生成不含数字版本；只讲“直播间专属/更划算”",
+   "timeline_adjust": "S4 改为权益方向性表述"
+  },
+  {
+   "limitation": "敏感肌相关",
+   "label": "功效/成分敏感",
+   "impact": "合规风险",
+   "workaround": "只说备案/检测支持的内容；提示先局部测试",
+   "timeline_adjust": "S3 用成分表+适用人群说明"
+  }
+ ],
+ "category_playbooks": {
+  "foundation": {
+   "default_duration_s": [
+    30,
+    60
+   ],
+   "preferred_archetypes": [
+    "K2",
+    "K1",
+    "K5"
+   ],
+   "hook_ids": [
+    "hook_pain",
+    "hook_result",
+    "hook_offer",
+    "hook_compare"
+   ],
+   "proof_ids": [
+    "proof_half_face",
+    "proof_8h",
+    "proof_paper",
+    "proof_shade"
+   ],
+   "mechanism_ids": [
+    "mech_bundle",
+    "mech_price",
+    "mech_trial",
+    "mech_limited"
+   ],
+   "cta_default": "undecided",
+   "focus_selling_points": [
+    "long_wear",
+    "high_coverage",
+    "shade_fit",
+    "lightweight"
+   ],
+   "duration_reason": "30s 冲进房；60s 能讲清持妆/遮瑕证明与机制",
+   "likely_pain_points": [
+    "pain_flakey",
+    "pain_oil_shine",
+    "pain_shade_wrong",
+    "pain_oxidize"
+   ],
+   "risk_notes": [
+    "色号假白风险",
+    "持妆时长需实测条件",
+    "厚重/假面需如实说明"
+   ],
+   "script_hints": {
+    "preferred_duration_s": [
+     30,
+     60
+    ],
+    "preferred_archetypes": [
+     "K2",
+     "K1",
+     "K5"
+    ],
+    "hook_directions": [
+     "痛点直击",
+     "结果前置",
+     "优惠稀缺前置",
+     "左右对比开场"
+    ],
+    "key_proofs": [
+     "半脸对比",
+     "8 小时持妆打卡",
+     "纸巾按压/防水测试",
+     "色号试色"
+    ],
+    "cta_style": "通用进房引导（不写未确认时间/价格）"
+   }
+  },
+  "cushion": {
+   "default_duration_s": [
+    30,
+    60
+   ],
+   "preferred_archetypes": [
+    "K2",
+    "K5",
+    "K1"
+   ],
+   "hook_ids": [
+    "hook_pain",
+    "hook_result",
+    "hook_personal"
+   ],
+   "proof_ids": [
+    "proof_closeup",
+    "proof_half_face",
+    "proof_paper"
+   ],
+   "mechanism_ids": [
+    "mech_bundle",
+    "mech_refill",
+    "mech_exclusive"
+   ],
+   "cta_default": "undecided",
+   "focus_selling_points": [
+    "convenience",
+    "long_wear",
+    "glow"
+   ],
+   "duration_reason": "补妆场景 30s 足够；素材多可 60s 讲补妆对比",
+   "likely_pain_points": [
+    "pain_refill_cakey",
+    "pain_short_wear",
+    "pain_low_cover"
+   ],
+   "risk_notes": [
+    "替换装/赠品需确认",
+    "补妆效果真实"
+   ],
+   "script_hints": {
+    "preferred_duration_s": [
+     30,
+     60
+    ],
+    "preferred_archetypes": [
+     "K2",
+     "K5",
+     "K1"
+    ],
+    "hook_directions": [
+     "痛点直击",
+     "结果前置",
+     "真人体验背书"
+    ],
+    "key_proofs": [
+     "质地特写",
+     "半脸对比",
+     "纸巾按压/防水测试"
+    ],
+    "cta_style": "通用进房引导（不写未确认时间/价格）"
+   }
+  },
+  "powder": {
+   "default_duration_s": [
+    30
+   ],
+   "preferred_archetypes": [
+    "K2",
+    "K3"
+   ],
+   "hook_ids": [
+    "hook_pain",
+    "hook_result",
+    "hook_text_only"
+   ],
+   "proof_ids": [
+    "proof_closeup",
+    "proof_paper",
+    "proof_8h"
+   ],
+   "mechanism_ids": [
+    "mech_bundle",
+    "mech_capacity"
+   ],
+   "cta_default": "undecided",
+   "focus_selling_points": [
+    "oil_control",
+    "pore_blur",
+    "matte_finish"
+   ],
+   "duration_reason": "单品 30s；与粉底液组合可做 60s",
+   "likely_pain_points": [
+    "pain_oil_back",
+    "pain_cakey_finish",
+    "pain_flashback"
+   ],
+   "risk_notes": [
+    "控油效果需真实测试",
+    "飞粉/妆感重需如实说"
+   ],
+   "script_hints": {
+    "preferred_duration_s": [
+     30
+    ],
+    "preferred_archetypes": [
+     "K2",
+     "K3"
+    ],
+    "hook_directions": [
+     "痛点直击",
+     "结果前置",
+     "纯画面字幕钩子"
+    ],
+    "key_proofs": [
+     "质地特写",
+     "纸巾按压/防水测试",
+     "8 小时持妆打卡"
+    ],
+    "cta_style": "通用进房引导（不写未确认时间/价格）"
+   }
+  },
+  "primer": {
+   "default_duration_s": [
+    30
+   ],
+   "preferred_archetypes": [
+    "K2",
+    "K3"
+   ],
+   "hook_ids": [
+    "hook_pain",
+    "hook_compare",
+    "hook_question"
+   ],
+   "proof_ids": [
+    "proof_half_face",
+    "proof_closeup",
+    "proof_tutorial"
+   ],
+   "mechanism_ids": [
+    "mech_bundle",
+    "mech_trial"
+   ],
+   "cta_default": "undecided",
+   "focus_selling_points": [
+    "pore_blur",
+    "oil_control",
+    "hydrating"
+   ],
+   "duration_reason": "打底步骤 30s 讲清顺序与对比",
+   "likely_pain_points": [
+    "pain_pilling",
+    "pain_white_cast",
+    "pain_short_wear_primer"
+   ],
+   "risk_notes": [
+    "搓泥与用法相关需说明",
+    "假白风险"
+   ],
+   "script_hints": {
+    "preferred_duration_s": [
+     30
+    ],
+    "preferred_archetypes": [
+     "K2",
+     "K3"
+    ],
+    "hook_directions": [
+     "痛点直击",
+     "左右对比开场",
+     "点名拷问"
+    ],
+    "key_proofs": [
+     "半脸对比",
+     "质地特写",
+     "教程演示"
+    ],
+    "cta_style": "通用进房引导（不写未确认时间/价格）"
+   }
+  },
+  "concealer": {
+   "default_duration_s": [
+    30
+   ],
+   "preferred_archetypes": [
+    "K2"
+   ],
+   "hook_ids": [
+    "hook_pain",
+    "hook_result",
+    "hook_compare"
+   ],
+   "proof_ids": [
+    "proof_closeup",
+    "proof_before_after",
+    "proof_shade"
+   ],
+   "mechanism_ids": [
+    "mech_bundle",
+    "mech_trial"
+   ],
+   "cta_default": "undecided",
+   "focus_selling_points": [
+    "high_coverage",
+    "shade_fit",
+    "hydrating"
+   ],
+   "duration_reason": "局部遮瑕 30s；重点讲遮盖与卡纹",
+   "likely_pain_points": [
+    "pain_creases",
+    "pain_not_cover",
+    "pain_shade_off"
+   ],
+   "risk_notes": [
+    "不得说消除黑眼圈",
+    "卡纹风险提示"
+   ],
+   "script_hints": {
+    "preferred_duration_s": [
+     30
+    ],
+    "preferred_archetypes": [
+     "K2"
+    ],
+    "hook_directions": [
+     "痛点直击",
+     "结果前置",
+     "左右对比开场"
+    ],
+    "key_proofs": [
+     "质地特写",
+     "前后对比",
+     "色号试色"
+    ],
+    "cta_style": "通用进房引导（不写未确认时间/价格）"
+   }
+  }
+ },
+ "compliance_blacklist": {
+  "absolute_terms": [
+   "绝对",
+   "100%",
+   "永久",
+   "最便宜",
+   "全网最低",
+   "第一",
+   "零瑕疵",
+   "永不脱妆",
+   "彻底",
+   "完全"
+  ],
+  "medical_terms": [
+   "治疗",
+   "消炎",
+   "修复受损屏障",
+   "医用",
+   "药妆",
+   "祛痘",
+   "抗敏",
+   "杀菌"
+  ],
+  "forbidden_claims": [
+   "保证不脱妆（无测试条件）",
+   "保证 100% 遮瑕/遮住所有瑕疵",
+   "永久美白/彻底改变肤色",
+   "保证进直播间/保证成交/保证 ROI",
+   "承诺零刺激/适合所有敏感肌",
+   "贬低竞品或使用绝对化排名",
+   "使用未备案/无依据的成分功效",
+   "伪造使用时长/前后对比"
+  ],
+  "replacements": [
+   {
+    "bad": "绝对不脱妆",
+    "good": "实测 8 小时持妆（需注明测试条件）"
+   },
+   {
+    "bad": "100% 遮瑕",
+    "good": "中高遮瑕，可叠涂加强（真人演示）"
+   },
+   {
+    "bad": "永久美白",
+    "good": "提亮气色（需有依据，不承诺改变肤色）"
+   },
+   {
+    "bad": "全网最低/最便宜",
+    "good": "直播间专属价（需与直播间一致）"
+   },
+   {
+    "bad": "零刺激/敏感肌随便用",
+    "good": "成分温和，敏感肌建议先局部测试"
+   },
+   {
+    "bad": "治疗痘痘/消炎",
+    "good": "妆效修饰（不得使用医疗表述）"
+   },
+   {
+    "bad": "保证进直播间有货",
+    "good": "开播时间已确认，库存以直播间为准"
+   }
+  ],
+  "activity_rules": [
+   "价格/赠品/活动时间必须商家确认后才写具体数字",
+   "未确认时生成“不含数字版本”",
+   "活动信息须与直播间实时信息一致"
+  ],
+  "platform_rules": [
+   "不得使用误导性对比/伪造效果",
+   "不得诱导未成年人/虚假宣传",
+   "素材需拥有授权（客户旧素材/官方图）"
+  ]
+ },
+ "sentence_slots": {
+  "note": "占位符与候选词：{audience}/{pain}/{point}/{shade}/{scene} 可自由使用；{price}/{origin_price}/{gifts}/{time}/{limit}/{live_time}/{special} 只在活动已确认时填具体值，未确认时不得填数字（用“直播间专属/开播时公布”等非数字表达）。",
+  "audience": [
+   "油皮姐妹",
+   "干皮姐妹",
+   "黄黑皮",
+   "通勤上班族",
+   "学生党",
+   "化妆新手",
+   "宝妈",
+   "约会党"
+  ],
+  "pain": [
+   "下午卡粉斑驳",
+   "出油脱妆",
+   "假面厚重",
+   "色号假白",
+   "暗沉",
+   "痘印遮不住",
+   "补妆卡粉",
+   "很快出油",
+   "搓泥",
+   "卡纹"
+  ],
+  "point": [
+   "持妆",
+   "控油",
+   "轻薄",
+   "高遮瑕",
+   "滋润养肤",
+   "水光提亮",
+   "色号适配",
+   "隐形毛孔",
+   "防水抗汗",
+   "不闷痘",
+   "性价比",
+   "便携补妆",
+   "新手友好",
+   "自然裸妆"
+  ],
+  "shade": [
+   "象牙白",
+   "自然色",
+   "暖调自然",
+   "健康色",
+   "01 号",
+   "02 号",
+   "03 号"
+  ],
+  "scene": [
+   "通勤",
+   "约会聚会",
+   "直播带货",
+   "户外",
+   "出差旅行",
+   "换季",
+   "婚礼",
+   "拍照出镜",
+   "熬夜急救"
+  ],
+  "price": [
+   "到手价 {price} 元",
+   "直播间专属价（待确认）"
+  ],
+  "origin_price": [
+   "日常价 {origin_price} 元",
+   "原价 {origin_price}"
+  ],
+  "gifts": [
+   "送 {gifts}",
+   "赠品清单：{gifts}"
+  ],
+  "time": [
+   "今晚 {time} 开播",
+   "{time} 开播"
+  ],
+  "limit": [
+   "只到 {limit}",
+   "限量 {limit} 件"
+  ],
+  "live_time": [
+   "{live_time}",
+   "开播时间：{live_time}"
+  ],
+  "special": [
+   "{special}",
+   "直播间专属：{special}"
+  ]
+ },
+ "variants": [
+  {
+   "id": "v30",
+   "label": "30 秒版",
+   "available": "always",
+   "description": "基础 5 段（钩子/产品/证明/机制/进房）"
+  },
+  {
+   "id": "v60",
+   "label": "60 秒版",
+   "available": "always",
+   "description": "8 段加强版（追加证明/权益与紧迫/人群适配与顾虑）"
+  },
+  {
+   "id": "no_activity",
+   "label": "无活动数字版",
+   "available": "activity_undecided",
+   "description": "不写未确认的价格/赠品/时间，只讲权益方向"
+  },
+  {
+   "id": "no_face",
+   "label": "不露脸版",
+   "available": "shoot_face_mode=no_face",
+   "description": "手部/产品/场景空镜 + 字幕信息层"
+  },
+  {
+   "id": "limited_materials",
+   "label": "素材受限版",
+   "available": "material_types=none",
+   "description": "最低素材要求的可拍版本"
+  }
+ ],
+ "variant_note": "供 product-script 参考：变体 id 与其引擎约定一致；主版由 options.duration 决定（v30/v60）。",
+ "hint_fields": {
+  "note": "供 product-ux-content / product-script 给每句台词标注扩展字段（只增可空）：proofHint 客户可折叠展示（来源 selling_point_details[].proof / material_details[].how / proof_patterns）；guard 仅内部合规提示（来源 selling_point_details[].guard / compliance_notes[] / compliance_blacklist），不对客户展示。",
+  "proof_hint_enum": [
+   {
+    "id": "proof_closeup",
+    "label": "产品特写/质地",
+    "material_types": [
+     "product_closeup",
+     "ingredient_show"
+    ],
+    "source_pattern": "proof_closeup"
+   },
+   {
+    "id": "proof_half_face",
+    "label": "半脸/前后对比",
+    "material_types": [
+     "half_face"
+    ],
+    "source_pattern": "proof_half_face"
+   },
+   {
+    "id": "proof_8h",
+    "label": "持妆实测/时间打卡",
+    "material_types": [
+     "wear_test"
+    ],
+    "source_pattern": "proof_8h"
+   },
+   {
+    "id": "proof_paper",
+    "label": "纸巾按压/防水测试",
+    "material_types": [
+     "wear_test"
+    ],
+    "source_pattern": "proof_paper"
+   },
+   {
+    "id": "proof_shade",
+    "label": "色号试色",
+    "material_types": [
+     "hand_swatch"
+    ],
+    "source_pattern": "proof_shade"
+   },
+   {
+    "id": "proof_ingredient",
+    "label": "成分/参数展示",
+    "material_types": [
+     "ingredient_show"
+    ],
+    "source_pattern": "proof_ingredient"
+   },
+   {
+    "id": "proof_before_after",
+    "label": "前后对比",
+    "material_types": [
+     "half_face",
+     "old_material"
+    ],
+    "source_pattern": "proof_before_after"
+   },
+   {
+    "id": "proof_live_room",
+    "label": "直播间实测/主播反馈",
+    "material_types": [
+     "live_screen"
+    ],
+    "source_pattern": "proof_live_room"
+   },
+   {
+    "id": "proof_review",
+    "label": "真实评价/回购/空瓶",
+    "material_types": [
+     "old_material",
+     "face_talk"
+    ],
+    "source_pattern": "proof_review"
+   },
+   {
+    "id": "proof_tutorial",
+    "label": "教程演示",
+    "material_types": [
+     "face_talk"
+    ],
+    "source_pattern": "proof_tutorial"
+   },
+   {
+    "id": "proof_unboxing",
+    "label": "包装开箱/赠品陈列",
+    "material_types": [
+     "unboxing"
+    ],
+    "source_pattern": null
+   },
+   {
+    "id": "proof_scene",
+    "label": "场景空镜/氛围",
+    "material_types": [
+     "lifestyle_broll"
+    ],
+    "source_pattern": null
+   },
+   {
+    "id": "proof_text_info",
+    "label": "纯字幕信息层",
+    "material_types": [
+     "text_only"
+    ],
+    "source_pattern": null
+   }
+  ],
+  "guard_categories": [
+   {
+    "id": "activity_unconfirmed",
+    "label": "活动未确认不得写数字",
+    "example": "价格/赠品/时间未确认时只写“直播间专属”，不写具体数字"
+   },
+   {
+    "id": "absolute_claim",
+    "label": "不得绝对化",
+    "example": "不写“绝对不脱妆/100% 遮瑕/永久美白/最便宜”"
+   },
+   {
+    "id": "medical_terms",
+    "label": "不得医疗化",
+    "example": "不写“治疗/消炎/修复受损屏障”"
+   },
+   {
+    "id": "material_real",
+    "label": "素材必须真实",
+    "example": "前后对比/持妆时长需真实拍摄，不伪造"
+   },
+   {
+    "id": "activity_consistent",
+    "label": "机制需与直播间一致",
+    "example": "价格/赠品/时间必须与直播间实时信息一致"
+   },
+   {
+    "id": "no_outcome_promise",
+    "label": "不承诺效果/成交",
+    "example": "不承诺进房人数/成交/ROI"
+   },
+   {
+    "id": "sensitive_skin_care",
+    "label": "敏感肌谨慎表述",
+    "example": "提示先局部测试，不承诺零刺激"
+   },
+   {
+    "id": "competitor_fair",
+    "label": "不贬低竞品",
+    "example": "不做拉踩式对比"
+   }
+  ]
+ },
+ "data_insights": [
+  {
+   "insight": "钩子类型主要影响曝光，不直接决定导流效率",
+   "action": "S1 不弱即可，把重点放在 S3 证明与 S5 进房链路",
+   "confidence": "中",
+   "source_label": "项目 B 组结论 + 54 条样本结构化统计"
+  },
+  {
+   "insight": "福利主导但产品证据不足，容易吸来薅羊毛人群",
+   "action": "先给 5-8 秒证明再报机制；K1 类重点补产品证据",
+   "confidence": "中",
+   "source_label": "54 条样本对比 + 优化 playbook"
+  },
+  {
+   "insight": "效果好视频时长 10-113s（中位约 59s），超 90s 需每 10s 有信息增量",
+   "action": "默认 30s/60s；素材多才做 60s+",
+   "confidence": "中",
+   "source_label": "54 条样本时长统计"
+  },
+  {
+   "insight": "演示 + 具体参数 + 对比三类叠加时证明力最高",
+   "action": "S3 尽量组合 2 种以上证明方式",
+   "confidence": "中",
+   "source_label": "优化 playbook 证明强度"
+  },
+  {
+   "insight": "口播卖点与画面证据需 0.5s 内同步",
+   "action": "逐句检查声画一致，无证据的卖点删掉或换画面",
+   "confidence": "中",
+   "source_label": "画面评分维度 + 54 条样本"
+  },
+  {
+   "insight": "直播中/预告/未定三种状态，CTA 写法不同",
+   "action": "直播中立即进房；预告用预约+时间；未定用通用引导",
+   "confidence": "高",
+   "source_label": "量表单测 + 架构 §4"
+  },
+  {
+   "insight": "30s 版适合冲进房，60s 版适合讲清证明与机制",
+   "action": "默认给 30s；60s 作为加强版",
+   "confidence": "中",
+   "source_label": "分镜结构 + 样本时长"
+  },
+  {
+   "insight": "不露脸/无素材/时间紧是最常见拍摄限制",
+   "action": "优先给替代方案，不因限制放弃证明时刻",
+   "confidence": "高",
+   "source_label": "架构 §3 量表 M7 + 拍摄条件分析"
+  },
+  {
+   "insight": "活动信息未确认时不能写具体数字",
+   "action": "自动生成不含数字版本，确认后再加数字",
+   "confidence": "高",
+   "source_label": "合规规则"
+  },
+  {
+   "insight": "脚本只能给内容侧建议，不承诺成交/效果/进房结果",
+   "action": "所有预测标注“非因果、供参考”",
+   "confidence": "高",
+   "source_label": "产品边界"
+  }
+ ]
+}

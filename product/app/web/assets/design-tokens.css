@@ -1,0 +1,496 @@
+/* ==========================================================================
+   LIVEFLOW Quant Studio · Design Tokens  v1.1
+   --------------------------------------------------------------------------
+   产品：导流短视频量化工作台（本地全栈 Web 产品，深色科技风）
+   视觉母版：deliverables/06_模型过程演示.mp4（片头/片尾）与 figures/v2/*_dark.png
+   调色板来源：work/video/lib/design.py（BG #0B1220→#101A2E / CYAN #35E0D0 /
+   ORANGE #FF7A45 / WHITE #F2F6FF / MUTED #8AA0B8 / GRID #1E2E46）
+
+   v1.1（2026-11-06）：动效基线并入 ui-animation easing defaults（MIT；与
+   work/product_research/samples/motion_gallery.html、product-motion 的 --m-* 对齐）
+   —— 新增 --lf-dur-press/tooltip/dropdown/move/enter/exit/modal/page/feedback/
+   illustrative/stagger 与 --lf-ease-enter/move/drawer/expo/press/onscreen；
+   --lf-transition-base 去掉 all；reduced-motion 保留颜色/透明度反馈。
+   新增 --lf-border-control（控件描边 ≥3:1，WCAG 1.4.11）。
+
+   用法
+   ----
+   <link rel="stylesheet" href="assets/design-tokens.css">   <!-- 先加载 -->
+   <link rel="stylesheet" href="css/app.css">                <!-- 再加载业务样式 -->
+   所有变量统一 `--lf-` 前缀，不覆盖前端自己的变量，可安全共存。
+   只包含 token 与动效基元（@keyframes lf-*），不含组件样式。
+   无外部依赖 / 无字体文件 / 无图片引用。
+
+   目录
+   ----
+   01 基础色 · 背景        02 文字
+   03 品牌色 / 语义色      04 DEI 分档
+   05 图表                 06 描边 / 分隔线
+   07 渐变 / 光效          08 字体
+   09 字号 / 行高 / 字重   10 间距
+   11 圆角                 12 阴影
+   13 动效                 14 层级
+   15 布局                 16 组件尺度
+   ========================================================================== */
+
+:root {
+  color-scheme: dark;
+
+  /* ======================================================================
+     01 基础色 · 背景（深蓝阶梯，屏幕由深到浅）
+     ====================================================================== */
+  --lf-bg-0: #070C16;              /* 最深：视频/片头底、页面外框 */
+  --lf-bg-1: #0B1220;              /* 页面主底色（品牌底） */
+  --lf-bg-2: #101A2E;              /* 抬升层：顶栏/侧栏/面板底 */
+  --lf-bg-3: #14223A;              /* 再抬升：hover、次级面板 */
+  --lf-bg-card: #121E32;           /* 卡片底色（与视频 stat_card 一致） */
+  --lf-bg-card-hover: #16253D;
+  --lf-bg-inset: #0C1524;          /* 凹陷：输入框、图表内衬、代码块 */
+  --lf-bg-topbar: rgba(11, 18, 32, .86);
+  --lf-bg-sidebar: #0A1120;
+  --lf-bg-overlay: rgba(6, 10, 18, .72);   /* 抽屉/弹窗遮罩 */
+  --lf-bg-scrim: rgba(6, 10, 18, .55);
+  --lf-surface-glass: rgba(18, 30, 50, .82);
+  --lf-surface-glass-strong: rgba(16, 26, 46, .94);
+
+  /* 交互态（青色调，低透明度叠加） */
+  --lf-state-hover: rgba(53, 224, 208, .08);
+  --lf-state-active: rgba(53, 224, 208, .14);
+  --lf-state-selected: rgba(53, 224, 208, .12);
+  --lf-state-disabled: rgba(242, 246, 255, .06);
+  --lf-state-danger: rgba(255, 90, 90, .12);
+
+  /* ======================================================================
+     02 文字
+     ====================================================================== */
+  --lf-text-1: #F2F6FF;            /* 主文字 / 标题 / 数字 */
+  --lf-text-2: #8AA0B8;            /* 次文字 / 说明 / 坐标轴标签 */
+  --lf-text-3: #5C7088;            /* 辅助 / 占位 / 弱标签 */
+  --lf-text-4: #3E4F66;            /* 禁用 */
+  --lf-text-inverse: #0B1220;      /* 浅底上的文字 */
+  --lf-text-on-cyan: #06121A;      /* 青色按钮上的文字 */
+  --lf-text-on-orange: #1A0A04;    /* 橙色按钮上的文字 */
+
+  /* ======================================================================
+     03 品牌色 / 语义色
+     ====================================================================== */
+  /* 青 · 主品牌色（数据/正向/在线/DEI） */
+  --lf-cyan: #35E0D0;
+  --lf-cyan-bright: #5BF2E4;
+  --lf-cyan-dark: #1C807C;
+  --lf-cyan-deep: #0E4F4C;
+  --lf-cyan-soft: rgba(53, 224, 208, .14);
+  --lf-cyan-soft-2: rgba(53, 224, 208, .08);
+  --lf-cyan-glow: rgba(53, 224, 208, .35);
+  --lf-cyan-contrast: #7BF4E8;     /* 小字/细线用高亮青 */
+
+  /* 橙 · 强调色（告警/重点 KPI/CTA 点缀/"可解释"） */
+  --lf-orange: #FF7A45;
+  --lf-orange-bright: #FF9B72;
+  --lf-orange-dark: #B85A32;
+  --lf-orange-soft: rgba(255, 122, 69, .14);
+
+  /* 扩展色（图表/标签，与 07 交互看板一致） */
+  --lf-blue: #5B8CFF;
+  --lf-blue-soft: rgba(91, 140, 255, .14);
+  --lf-violet: #B388FF;
+  --lf-violet-soft: rgba(179, 136, 255, .14);
+  --lf-yellow: #FFC94D;
+  --lf-yellow-soft: rgba(255, 201, 77, .16);
+  --lf-green: #3DDC97;
+  --lf-green-soft: rgba(61, 220, 151, .14);
+  --lf-pink: #FF6FA5;
+  --lf-pink-soft: rgba(255, 111, 165, .14);
+  --lf-red: #FF5A5A;
+  --lf-red-soft: rgba(255, 90, 90, .14);
+
+  /* 语义映射（不要直接记颜色，用语义 token） */
+  --lf-success: var(--lf-green);
+  --lf-success-soft: var(--lf-green-soft);
+  --lf-warning: var(--lf-yellow);
+  --lf-warning-soft: var(--lf-yellow-soft);
+  --lf-danger: var(--lf-red);
+  --lf-danger-soft: var(--lf-red-soft);
+  --lf-info: var(--lf-blue);
+  --lf-info-soft: var(--lf-blue-soft);
+  --lf-online: var(--lf-green);    /* DeepSeek 已连接 */
+  --lf-offline: var(--lf-text-2);  /* 离线模式 */
+  --lf-live: var(--lf-red);        /* 录制/直播中 */
+
+  /* ======================================================================
+     04 DEI 分档色（v2.0.0-frozen 阈值：S≥67.04 / A≥54.90 / B≥46.02 /
+        C≥38.52 / D<38.52）——徽标、阈值线、仪表、案例表格通用
+     ====================================================================== */
+  --lf-tier-s: #FFC94D;  --lf-tier-s-soft: rgba(255, 201, 77, .16);
+  --lf-tier-a: #35E0D0;  --lf-tier-a-soft: rgba(53, 224, 208, .16);
+  --lf-tier-b: #5B8CFF;  --lf-tier-b-soft: rgba(91, 140, 255, .16);
+  --lf-tier-c: #FF9B72;  --lf-tier-c-soft: rgba(255, 155, 114, .16);
+  --lf-tier-d: #8AA0B8;  --lf-tier-d-soft: rgba(138, 160, 184, .16);
+
+  /* ======================================================================
+     05 图表（内联 SVG/Canvas 自绘）
+     ====================================================================== */
+  --lf-chart-1: #35E0D0;
+  --lf-chart-2: #5B8CFF;
+  --lf-chart-3: #B388FF;
+  --lf-chart-4: #FFC94D;
+  --lf-chart-5: #FF7A45;
+  --lf-chart-6: #3DDC97;
+  --lf-chart-7: #FF6FA5;
+  --lf-chart-8: #8AA0B8;
+  --lf-chart-grid: rgba(34, 49, 79, .65);
+  --lf-chart-grid-strong: rgba(46, 68, 104, .8);
+  --lf-chart-axis: #22314F;
+  --lf-chart-label: #5C7088;
+  --lf-chart-crosshair: rgba(242, 246, 255, .28);
+  --lf-chart-area: rgba(53, 224, 208, .16);
+  --lf-chart-area-warm: rgba(255, 122, 69, .14);
+  --lf-chart-threshold: #FF7A45;       /* DEI 阈值线（虚线） */
+  --lf-chart-ref: #5C7088;             /* 参考线 */
+
+  /* 热力图色阶（0=最低/空 → 5=最高） */
+  --lf-heat-0: #101A2E;
+  --lf-heat-1: #123A46;
+  --lf-heat-2: #155F63;
+  --lf-heat-3: #1C807C;
+  --lf-heat-4: #2BB4A9;
+  --lf-heat-5: #35E0D0;
+
+  /* ======================================================================
+     06 描边 / 分隔线
+     ====================================================================== */
+  --lf-border-1: #22314F;               /* 卡片/表格默认描边 */
+  --lf-border-2: #2E4468;               /* 强描边 / active */
+  --lf-border-3: #3A557D;               /* hover 描边 */
+  --lf-border-control: #4C6B90;         /* 表单/按钮边界：深底 ≥3:1（WCAG 1.4.11） */
+  --lf-border-control-hover: #56779F;
+  --lf-border-accent: rgba(53, 224, 208, .45);
+  --lf-border-accent-soft: rgba(53, 224, 208, .18);
+  --lf-border-warm: rgba(255, 122, 69, .45);
+  --lf-border-focus: #35E0D0;
+  --lf-divider: rgba(34, 49, 79, .8);
+  --lf-divider-strong: #22314F;
+  --lf-hud-line: rgba(53, 224, 208, .55);   /* 视频 HUD 角标 */
+
+  /* ======================================================================
+     07 渐变 / 光效（Hero、KPI 卡、图表面积、品牌装饰）
+     ====================================================================== */
+  --lf-gradient-page:
+    radial-gradient(1200px 760px at 16% 6%, rgba(53, 224, 208, .10), transparent 62%),
+    radial-gradient(980px 680px at 92% 94%, rgba(255, 122, 69, .08), transparent 64%),
+    linear-gradient(160deg, #0B1220 0%, #101A2E 55%, #080D18 100%);
+  --lf-gradient-panel: linear-gradient(180deg, rgba(20, 34, 58, .92) 0%, rgba(16, 26, 46, .92) 100%);
+  --lf-gradient-cyan: linear-gradient(135deg, #5BF2E4 0%, #35E0D0 45%, #1C807C 100%);
+  --lf-gradient-orange: linear-gradient(135deg, #FFB18C 0%, #FF7A45 100%);
+  --lf-gradient-flow: linear-gradient(90deg, rgba(53,224,208,0) 0%, #35E0D0 42%, #F2F6FF 68%, #FF7A45 100%);
+  --lf-gradient-hud: linear-gradient(90deg, rgba(53,224,208,0) 0%, rgba(53,224,208,.55) 50%, rgba(53,224,208,0) 100%);
+  --lf-gradient-bar: linear-gradient(90deg, #35E0D0 0%, rgba(53, 224, 208, .05) 100%);
+  --lf-gradient-fade-bottom: linear-gradient(180deg, rgba(11,18,32,0) 0%, rgba(11,18,32,.85) 100%);
+  --lf-glow-cyan: 0 0 24px rgba(53, 224, 208, .28);
+  --lf-glow-cyan-strong: 0 0 42px rgba(53, 224, 208, .45);
+  --lf-glow-orange: 0 0 24px rgba(255, 122, 69, .28);
+  --lf-glow-text: 0 0 18px rgba(53, 224, 208, .45);
+
+  /* ======================================================================
+     08 字体（只使用系统字体，禁止 CDN / webfont）
+     ====================================================================== */
+  --lf-font-sans: "Microsoft YaHei", "PingFang SC", "Noto Sans SC",
+    "Source Han Sans SC", "Hiragino Sans GB", system-ui, -apple-system,
+    "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --lf-font-display: var(--lf-font-sans);
+  --lf-font-mono: "Cascadia Mono", Consolas, "SF Mono", Menlo,
+    "DejaVu Sans Mono", monospace;
+  --lf-font-num: var(--lf-font-sans);   /* KPI/DEI 等大数字 */
+  --lf-font-feature-num: "tnum" 1, "lnum" 1;  /* 表格数字等宽，用 font-variant-numeric */
+
+  /* ======================================================================
+     09 字号 / 行高 / 字重 / 字距
+     ====================================================================== */
+  --lf-fs-2xs: 11px;
+  --lf-fs-xs: 12px;
+  --lf-fs-sm: 13px;
+  --lf-fs-base: 14px;
+  --lf-fs-md: 16px;
+  --lf-fs-lg: 18px;
+  --lf-fs-xl: 20px;
+  --lf-fs-2xl: 24px;
+  --lf-fs-3xl: 28px;
+  --lf-fs-4xl: 32px;
+  --lf-fs-5xl: 40px;
+  --lf-fs-6xl: 48px;
+  --lf-fs-7xl: 56px;
+  --lf-fs-8xl: 64px;
+
+  --lf-lh-tight: 1.15;
+  --lf-lh-snug: 1.3;
+  --lf-lh-normal: 1.55;
+  --lf-lh-relaxed: 1.7;
+
+  --lf-fw-regular: 400;
+  --lf-fw-medium: 500;
+  --lf-fw-semibold: 600;
+  --lf-fw-bold: 700;
+
+  --lf-ls-tight: -0.01em;
+  --lf-ls-normal: 0;
+  --lf-ls-wide: 0.08em;
+  --lf-ls-wider: 0.16em;
+  --lf-ls-widest: 0.24em;      /* 视频里的英文小标签：MODEL v2.0 · MEASURED WEIGHTS */
+
+  /* ======================================================================
+     10 间距（4px 基准）
+     ====================================================================== */
+  --lf-space-0: 0;
+  --lf-space-1: 4px;
+  --lf-space-2: 8px;
+  --lf-space-3: 12px;
+  --lf-space-4: 16px;
+  --lf-space-5: 20px;
+  --lf-space-6: 24px;
+  --lf-space-7: 28px;
+  --lf-space-8: 32px;
+  --lf-space-9: 36px;
+  --lf-space-10: 40px;
+  --lf-space-12: 48px;
+  --lf-space-14: 56px;
+  --lf-space-16: 64px;
+  --lf-space-20: 80px;
+  --lf-space-24: 96px;
+
+  /* ======================================================================
+     11 圆角
+     ====================================================================== */
+  --lf-radius-xs: 4px;
+  --lf-radius-sm: 6px;
+  --lf-radius-md: 8px;
+  --lf-radius-lg: 12px;
+  --lf-radius-xl: 16px;     /* 卡片默认（与视频 card/stat_card 一致） */
+  --lf-radius-2xl: 20px;
+  --lf-radius-3xl: 24px;
+  --lf-radius-pill: 999px;
+  --lf-radius-full: 50%;
+
+  /* ======================================================================
+     12 阴影（深色底上用"光晕 + 描边"制造层次，不用重投影）
+     ====================================================================== */
+  --lf-shadow-xs: 0 1px 2px rgba(0, 0, 0, .30);
+  --lf-shadow-sm: 0 2px 8px rgba(0, 0, 0, .32);
+  --lf-shadow-md: 0 8px 24px rgba(0, 0, 0, .35);
+  --lf-shadow-lg: 0 16px 48px rgba(0, 0, 0, .50);
+  --lf-shadow-xl: 0 24px 80px rgba(0, 0, 0, .55);
+  --lf-shadow-card: 0 8px 24px rgba(0, 0, 0, .32), inset 0 1px 0 rgba(255, 255, 255, .03);
+  --lf-shadow-drawer: -24px 0 64px rgba(0, 0, 0, .55);
+  --lf-shadow-modal: 0 32px 96px rgba(0, 0, 0, .65);
+  --lf-shadow-focus: 0 0 0 3px rgba(53, 224, 208, .30);
+  --lf-shadow-focus-warm: 0 0 0 3px rgba(255, 122, 69, .28);
+  --lf-shadow-inset: inset 0 1px 0 rgba(255, 255, 255, .04);
+
+  /* ======================================================================
+     13 动效 Motion（v1.1 基线：ui-animation easing defaults / MIT）
+     ----------------------------------------------------------------------
+     原则：只动 transform / opacity；颜色、背景、透明度可做状态反馈；
+     禁止 transition: all，禁止过渡 width/height/top/left；常规交互 ≤300ms；
+     高频交互「进入即时、退出快速」；配对元素共享 easing + duration；
+     prefers-reduced-motion 下空间位移归零，保留颜色/透明度反馈。
+     可运行参考：work/product_research/samples/motion_gallery.html
+     落地实现：product-motion（css/motion.css + js/features/motion.js，--m-* 读取 --lf-*）
+     ====================================================================== */
+
+  /* 13.1 时长（ms） */
+  --lf-dur-instant: 80ms;
+  --lf-dur-fast: 120ms;          /* 按压 / 图标 hover：100–160 */
+  --lf-dur-base: 200ms;          /* 常规状态变化 */
+  --lf-dur-slow: 320ms;
+  --lf-dur-slower: 600ms;
+  --lf-dur-progress: 1200ms;
+  --lf-dur-press: 120ms;         /* 按钮按压 100–160 */
+  --lf-dur-tooltip: 150ms;       /* tooltip / 小浮层 125–200 */
+  --lf-dur-dropdown: 200ms;      /* 下拉 / 选择 150–250 */
+  --lf-dur-move: 240ms;          /* 页签 / 面板位移 200–300 */
+  --lf-dur-enter: 260ms;         /* 卡片 / 面板入场（低频） */
+  --lf-dur-exit: 120ms;          /* 退出更快 */
+  --lf-dur-modal: 280ms;         /* 弹窗 / 抽屉 200–350 */
+  --lf-dur-page: 320ms;          /* 页面 / 层级切换 250–400 */
+  --lf-dur-feedback: 160ms;      /* 颜色 / 透明度反馈；reduced-motion 下保留 */
+  --lf-dur-illustrative: 800ms;  /* 品牌 / 插画位，仅营销面使用 */
+  --lf-stagger: 45ms;            /* 列表错峰 30–50 */
+  --lf-stagger-fast: 30ms;
+
+  /* 13.2 缓动曲线 */
+  --lf-ease-standard: cubic-bezier(.4, 0, .2, 1);
+  --lf-ease-enter: cubic-bezier(.22, 1, .36, 1);          /* 入场 / transform hover（默认） */
+  --lf-ease-out: var(--lf-ease-enter);                    /* 兼容旧名（= 视频 ease_out） */
+  --lf-ease-move: cubic-bezier(.25, 1, .5, 1);            /* 页签 / 面板 / 抽屉位移 */
+  --lf-ease-drawer: cubic-bezier(.32, .72, 0, 1);         /* 长距离抽屉（iOS 风格） */
+  --lf-ease-expo: cubic-bezier(.19, 1, .22, 1);           /* 图表 draw-in / 文字揭示 */
+  --lf-ease-press: cubic-bezier(.25, .46, .45, .94);      /* 按压反馈 */
+  --lf-ease-onscreen: cubic-bezier(.645, .045, .355, 1);  /* 屏内往返移动 */
+  --lf-ease-in: cubic-bezier(.4, 0, 1, 1);
+  --lf-ease-in-out: cubic-bezier(.4, 0, .2, 1);
+  --lf-ease-spring: cubic-bezier(.34, 1.56, .64, 1);      /* 视频 ease_out_back */
+  --lf-ease-linear: linear;                               /* 只用于循环 / 滚动驱动 */
+
+  /* 13.3 组合过渡（直接引用；禁止 transition: all） */
+  --lf-transition-base: color var(--lf-dur-feedback) ease,
+    background-color var(--lf-dur-feedback) ease,
+    border-color var(--lf-dur-feedback) ease,
+    box-shadow var(--lf-dur-feedback) ease;
+  --lf-transition-colors: color var(--lf-dur-feedback) ease,
+    background-color var(--lf-dur-feedback) ease,
+    border-color var(--lf-dur-feedback) ease,
+    box-shadow var(--lf-dur-feedback) ease;
+  --lf-transition-transform: transform var(--lf-dur-base) var(--lf-ease-enter);
+  --lf-transition-hover-transform: transform var(--lf-dur-fast) var(--lf-ease-enter);
+  --lf-transition-opacity: opacity var(--lf-dur-feedback) ease;
+  --lf-transition-enter: transform var(--lf-dur-enter) var(--lf-ease-enter),
+    opacity var(--lf-dur-enter) var(--lf-ease-enter);
+  --lf-transition-exit: transform var(--lf-dur-exit) var(--lf-ease-in),
+    opacity var(--lf-dur-exit) var(--lf-ease-in);
+  --lf-transition-move: transform var(--lf-dur-move) var(--lf-ease-move);
+  --lf-transition-press: transform var(--lf-dur-press) var(--lf-ease-press);
+  --lf-transition-tooltip: opacity var(--lf-dur-tooltip) var(--lf-ease-enter),
+    transform var(--lf-dur-tooltip) var(--lf-ease-enter);
+  --lf-transition-modal: opacity var(--lf-dur-modal) var(--lf-ease-enter),
+    transform var(--lf-dur-modal) var(--lf-ease-enter);
+  --lf-transition-page: transform var(--lf-dur-page) var(--lf-ease-move),
+    opacity var(--lf-dur-page) var(--lf-ease-move);
+
+  /* ======================================================================
+     14 层级
+     ====================================================================== */
+  --lf-z-base: 0;
+  --lf-z-raised: 10;
+  --lf-z-sticky: 100;
+  --lf-z-header: 200;
+  --lf-z-dropdown: 1000;
+  --lf-z-drawer: 1100;
+  --lf-z-modal: 1200;
+  --lf-z-popover: 1300;
+  --lf-z-toast: 1400;
+  --lf-z-tooltip: 1500;
+
+  /* ======================================================================
+     15 布局
+     ====================================================================== */
+  --lf-topbar-h: 56px;
+  --lf-sidebar-w: 220px;
+  --lf-sidebar-w-collapsed: 64px;
+  --lf-container-max: 1600px;
+  --lf-content-max: 1440px;
+  --lf-page-pad: 32px;
+  --lf-page-pad-compact: 20px;
+  --lf-gutter: 24px;
+  --lf-gutter-compact: 16px;
+  --lf-chart-h-sm: 160px;
+  --lf-chart-h-md: 240px;
+  --lf-chart-h-lg: 320px;
+  --lf-icon-xs: 14px;
+  --lf-icon-sm: 16px;
+  --lf-icon-md: 20px;
+  --lf-icon-lg: 24px;
+  --lf-icon-xl: 28px;
+
+  /* ======================================================================
+     16 组件尺度（按钮/输入/表格/标签/卡片/滚动条）
+     ====================================================================== */
+  --lf-control-h-sm: 28px;
+  --lf-control-h-md: 32px;
+  --lf-control-h-lg: 36px;
+  --lf-control-h-xl: 40px;
+  --lf-control-radius: var(--lf-radius-md);
+  --lf-btn-radius: var(--lf-radius-md);
+  --lf-btn-pad-x: 16px;
+  --lf-card-radius: var(--lf-radius-xl);
+  --lf-card-pad: 20px;
+  --lf-card-border: 1px solid var(--lf-border-1);
+  --lf-chip-h: 24px;
+  --lf-chip-radius: var(--lf-radius-pill);
+  --lf-badge-h: 20px;
+  --lf-badge-radius: var(--lf-radius-sm);
+  --lf-table-row-h: 44px;
+  --lf-table-header-h: 40px;
+  --lf-table-border: 1px solid var(--lf-divider);
+  --lf-input-h: var(--lf-control-h-lg);
+  --lf-input-radius: var(--lf-radius-md);
+  --lf-tooltip-radius: var(--lf-radius-sm);
+  --lf-focus-ring: var(--lf-shadow-focus);
+  --lf-scrollbar-size: 10px;
+  --lf-scrollbar-thumb: rgba(58, 85, 125, .8);
+  --lf-scrollbar-thumb-hover: rgba(53, 224, 208, .45);
+  --lf-scrollbar-track: rgba(11, 18, 32, .6);
+  --lf-skeleton-base: #14223A;
+  --lf-skeleton-shine: rgba(242, 246, 255, .06);
+}
+
+/* ==========================================================================
+   动效基元（可选使用；统一 lf- 前缀，避免与业务样式冲突）
+   ========================================================================== */
+@keyframes lf-spin {
+  to { transform: rotate(360deg); }
+}
+@keyframes lf-pulse {
+  0%, 100% { opacity: .45; }
+  50% { opacity: 1; }
+}
+@keyframes lf-flow-dash {
+  to { stroke-dashoffset: -240; }
+}
+@keyframes lf-scan {
+  0% { transform: translateY(-40%); opacity: 0; }
+  12% { opacity: .9; }
+  88% { opacity: .9; }
+  100% { transform: translateY(340%); opacity: 0; }
+}
+@keyframes lf-fade-up {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes lf-skeleton {
+  from { background-position: -200% 0; }
+  to { background-position: 200% 0; }
+}
+@keyframes lf-glow-breathe {
+  0%, 100% { box-shadow: 0 0 18px rgba(53, 224, 208, .18); }
+  50% { box-shadow: 0 0 30px rgba(53, 224, 208, .38); }
+}
+@keyframes lf-radar-sweep {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes lf-pop-in {
+  from { opacity: 0; transform: scale(.96); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes lf-draw-x {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes lf-slide-in-right {
+  from { opacity: 0; transform: translateX(12px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    /* 空间运动降级为即时；--lf-dur-feedback 保持不变：颜色/透明度反馈仍可用 */
+    --lf-dur-instant: 1ms;
+    --lf-dur-fast: 1ms;
+    --lf-dur-base: 1ms;
+    --lf-dur-slow: 1ms;
+    --lf-dur-slower: 1ms;
+    --lf-dur-progress: 1ms;
+    --lf-dur-press: 1ms;
+    --lf-dur-tooltip: 1ms;
+    --lf-dur-dropdown: 1ms;
+    --lf-dur-move: 1ms;
+    --lf-dur-enter: 1ms;
+    --lf-dur-exit: 1ms;
+    --lf-dur-modal: 1ms;
+    --lf-dur-page: 1ms;
+    --lf-dur-illustrative: 1ms;
+    --lf-stagger: 0ms;
+    --lf-stagger-fast: 0ms;
+  }
+  /* 循环装饰动画：暂停而不是 display:none（元素与状态保留） */
+  [data-lf-autoplay] { animation-play-state: paused !important; }
+}

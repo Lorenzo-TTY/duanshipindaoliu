@@ -1,0 +1,301 @@
+{
+ "schema_version": "material_index.v1",
+ "video_id": "sample-43",
+ "project_id": "sample",
+ "name": "43.mp4",
+ "duration_s": 33.7,
+ "created_at": "2026-11-07T03:52:48+08:00",
+ "source": {
+  "video_path": "43.mp4",
+  "transcript": {
+   "source": "sidecar",
+   "file": "43.txt",
+   "has_timestamps": true,
+   "chars": 349
+  },
+  "decomposition_job_id": "344b53406f32"
+ },
+ "timeline": [
+  {
+   "id": "seg_01",
+   "start": 0.09,
+   "end": 6.29,
+   "role": "hook",
+   "role_label": "开头钩子",
+   "summary": "钩子（开头留人）｜画面：开场口播（近景特写，主体占画面较大）｜口播：89不是一瓶，89，也不是2瓶，为了卡姿兰25周年宠粉，老板直接大放假。",
+   "transcript": {
+    "text": "89不是一瓶，89，也不是2瓶，为了卡姿兰25周年宠粉，老板直接大放假。"
+   },
+   "visual": {
+    "summary": "开场口播（近景特写，主体占画面较大）",
+    "shot_size": "近景特写",
+    "camera": "固定机位",
+    "action": "口播/展示",
+    "keyframes": [
+     {
+      "t": 1.27,
+      "url": "/api/videos/sample-43/index/frames/f00002.jpg"
+     },
+     {
+      "t": 2.77,
+      "url": "/api/videos/sample-43/index/frames/f00004.jpg"
+     }
+    ]
+   },
+   "tags": [
+    "钩子"
+   ],
+   "quality": {
+    "transcript_available": true,
+    "keyframes_n": 2
+   }
+  },
+  {
+   "id": "seg_02",
+   "start": 6.29,
+   "end": 19.19,
+   "role": "mechanism",
+   "role_label": "福利机制",
+   "summary": "机制与权益｜画面：福利信息展示（近景特写，主体占画面较大）｜口播：今天下单一瓶粉底液到手一瓶粉底液送便携卸妆湿巾，粉底液试用装，黑瓷贴贴霜爆款唇部",
+   "transcript": {
+    "text": "今天下单一瓶粉底液到手一瓶粉底液送便携卸妆湿巾，粉底液试用装，黑瓷贴贴霜爆款唇部精华面定制黑瓷散粉和定制绵软粉扑，买一次直接够用一整年。"
+   },
+   "visual": {
+    "summary": "福利信息展示（近景特写，主体占画面较大）",
+    "shot_size": "近景特写",
+    "camera": "固定机位",
+    "action": "口播/展示",
+    "keyframes": [
+     {
+      "t": 17.3,
+      "url": "/api/videos/sample-43/index/frames/f00018.jpg"
+     },
+     {
+      "t": 19.1,
+      "url": "/api/videos/sample-43/index/frames/f00020.jpg"
+     }
+    ]
+   },
+   "tags": [
+    "证明",
+    "价格利益",
+    "权益",
+    "产品信息"
+   ],
+   "quality": {
+    "transcript_available": true,
+    "keyframes_n": 2
+   }
+  },
+  {
+   "id": "seg_03",
+   "start": 19.19,
+   "end": 19.73,
+   "role": "product",
+   "role_label": "产品与卖点",
+   "summary": "产品与利益｜画面：产品展示（近景特写，主体占画面较大）｜口播：什么？",
+   "transcript": {
+    "text": "什么？"
+   },
+   "visual": {
+    "summary": "产品展示（近景特写，主体占画面较大）",
+    "shot_size": "近景特写",
+    "camera": "固定机位",
+    "action": "口播/展示",
+    "keyframes": [
+     {
+      "t": 19.1,
+      "url": "/api/videos/sample-43/index/frames/f00020.jpg"
+     }
+    ]
+   },
+   "tags": [
+    "产品信息"
+   ],
+   "quality": {
+    "transcript_available": true,
+    "keyframes_n": 1
+   }
+  },
+  {
+   "id": "seg_04",
+   "start": 20.12,
+   "end": 23.7,
+   "role": "product",
+   "role_label": "产品与卖点",
+   "summary": "产品与利益｜画面：效果演示/对比画面（近景特写，主体占画面较大）｜口播：你说的是那个妆前隔离遮瑕，提亮多效合一的小奶猫。",
+   "transcript": {
+    "text": "你说的是那个妆前隔离遮瑕，提亮多效合一的小奶猫。"
+   },
+   "visual": {
+    "summary": "效果演示/对比画面（近景特写，主体占画面较大）",
+    "shot_size": "近景特写",
+    "camera": "固定机位",
+    "action": "口播/展示",
+    "keyframes": [
+     {
+      "t": 19.1,
+      "url": "/api/videos/sample-43/index/frames/f00020.jpg"
+     }
+    ]
+   },
+   "tags": [
+    "证明",
+    "产品信息"
+   ],
+   "quality": {
+    "transcript_available": true,
+    "keyframes_n": 1
+   }
+  },
+  {
+   "id": "seg_05",
+   "start": 23.7,
+   "end": 31.0,
+   "role": "product",
+   "role_label": "产品与卖点",
+   "summary": "产品与利益｜画面：效果演示/对比画面（近景特写，主体占画面较大）｜口播：粉底液是那个一秒遮瑕提亮3s，get高级清透柔雾妆，24h水润持妆不暗沉的。",
+   "transcript": {
+    "text": "粉底液是那个一秒遮瑕提亮3s，get高级清透柔雾妆，24h水润持妆不暗沉的。"
+   },
+   "visual": {
+    "summary": "效果演示/对比画面（近景特写，主体占画面较大）",
+    "shot_size": "近景特写",
+    "camera": "固定机位",
+    "action": "口播/展示",
+    "keyframes": [
+     {
+      "t": 24.37,
+      "url": "/api/videos/sample-43/index/frames/f00025.jpg"
+     },
+     {
+      "t": 26.97,
+      "url": "/api/videos/sample-43/index/frames/f00028.jpg"
+     }
+    ]
+   },
+   "tags": [
+    "痛点",
+    "证明",
+    "产品信息"
+   ],
+   "quality": {
+    "transcript_available": true,
+    "keyframes_n": 2
+   }
+  },
+  {
+   "id": "seg_06",
+   "start": 31.0,
+   "end": 33.41,
+   "role": "cta",
+   "role_label": "进房引导",
+   "summary": "进房引导｜画面：产品展示（近景特写，主体占画面较大）｜口播：粉底液不说了，赶紧去拍吧。",
+   "transcript": {
+    "text": "粉底液不说了，赶紧去拍吧。"
+   },
+   "visual": {
+    "summary": "产品展示（近景特写，主体占画面较大）",
+    "shot_size": "近景特写",
+    "camera": "固定机位",
+    "action": "口播/展示",
+    "keyframes": [
+     {
+      "t": 31.63,
+      "url": "/api/videos/sample-43/index/frames/f00033.jpg"
+     }
+    ]
+   },
+   "tags": [
+    "产品信息",
+    "进房引导"
+   ],
+   "quality": {
+    "transcript_available": true,
+    "keyframes_n": 1
+   }
+  }
+ ],
+ "summary": {
+  "hooks": [
+   {
+    "segment_id": "seg_01",
+    "time_range": {
+     "start": 0.09,
+     "end": 6.29
+    },
+    "text": "89不是一瓶，89，也不是2瓶，为了卡姿兰25周年宠粉，老板直接大放假。"
+   }
+  ],
+  "product_points": [
+   {
+    "segment_id": "seg_03",
+    "time_range": {
+     "start": 19.19,
+     "end": 19.73
+    },
+    "text": "什么？"
+   },
+   {
+    "segment_id": "seg_04",
+    "time_range": {
+     "start": 20.12,
+     "end": 23.7
+    },
+    "text": "你说的是那个妆前隔离遮瑕，提亮多效合一的小奶猫。"
+   },
+   {
+    "segment_id": "seg_05",
+    "time_range": {
+     "start": 23.7,
+     "end": 31.0
+    },
+    "text": "粉底液是那个一秒遮瑕提亮3s，get高级清透柔雾妆，24h水润持妆不暗沉的。"
+   }
+  ],
+  "proofs": [],
+  "mechanism": [
+   {
+    "segment_id": "seg_02",
+    "time_range": {
+     "start": 6.29,
+     "end": 19.19
+    },
+    "text": "今天下单一瓶粉底液到手一瓶粉底液送便携卸妆湿巾，粉底液试用装，黑瓷贴贴霜爆款唇部精华面定制黑瓷散粉和定制绵软粉扑，买一次直接够用一整年。"
+   }
+  ],
+  "cta": [
+   {
+    "segment_id": "seg_06",
+    "time_range": {
+     "start": 31.0,
+     "end": 33.41
+    },
+    "text": "粉底液不说了，赶紧去拍吧。"
+   }
+  ]
+ },
+ "metrics": {
+  "duration_s": 33.7,
+  "segments_n": 6,
+  "transcript_chars": 182,
+  "keyframes_n": 9,
+  "asr_confidence": null
+ },
+ "warnings": [],
+ "status": "indexed",
+ "ai": {
+  "mode": "offline",
+  "generated_by": "rule"
+ },
+ "index_summary": {
+  "segments_n": 6,
+  "keyframes_n": 9,
+  "transcript_source": "sidecar",
+  "transcript_chars": 182,
+  "duration_s": 33.7,
+  "asr_confidence": null,
+  "indexed_at": "2026-11-07T03:52:48+08:00",
+  "status": "indexed"
+ }
+}

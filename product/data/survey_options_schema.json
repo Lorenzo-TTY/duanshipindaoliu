@@ -1,0 +1,100 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "survey_options.json",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "updated",
+    "note",
+    "alignment_policy",
+    "survey_schema",
+    "product_library_adapter",
+    "question_bindings",
+    "value_aliases",
+    "problem_chips_by_category",
+    "duration_recommendation"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "updated": {
+      "type": "string",
+      "minLength": 8
+    },
+    "note": {
+      "type": "string",
+      "minLength": 10
+    },
+    "alignment_policy": {
+      "type": "object",
+      "required": [
+        "source_of_truth",
+        "rule"
+      ]
+    },
+    "survey_schema": {
+      "type": "object",
+      "required": [
+        "path",
+        "survey_id",
+        "schema_version",
+        "modules",
+        "questions"
+      ]
+    },
+    "product_library_adapter": {
+      "type": "object",
+      "required": [
+        "file",
+        "list_path",
+        "fields_for_m1"
+      ]
+    },
+    "question_bindings": {
+      "type": "object",
+      "minProperties": 20,
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "group",
+          "usage"
+        ]
+      }
+    },
+    "value_aliases": {
+      "type": "object",
+      "minProperties": 10
+    },
+    "problem_chips_by_category": {
+      "type": "object",
+      "required": [
+        "foundation",
+        "cushion",
+        "powder",
+        "primer",
+        "concealer"
+      ]
+    },
+    "problem_chips_by_scenario": {
+      "type": "object"
+    },
+    "duration_recommendation": {
+      "type": "object",
+      "required": [
+        "foundation",
+        "cushion",
+        "powder",
+        "primer",
+        "concealer"
+      ]
+    },
+    "schema_value_enums": {
+      "type": "object"
+    },
+    "binding_check": {
+      "type": "object"
+    }
+  }
+}

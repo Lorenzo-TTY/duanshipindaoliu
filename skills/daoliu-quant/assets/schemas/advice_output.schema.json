@@ -1,0 +1,70 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://daoliu-quant.local/schemas/advice_output.schema.json",
+  "title": "daoliu-quant 优化建议输出（advice output）",
+  "description": "advice.py 输出：五类（钩子/产品介绍/CTA机制/引导话术/画面）分阶段建议，每条含优先级、问题、建议、改写示例、时间轴位置与证据。",
+  "type": "object",
+  "required": ["schema_version", "advice_id", "video_id", "generated_at", "items", "summary", "disclaimers"],
+  "properties": {
+    "schema_version": {"type": "string", "const": "1.0.0"},
+    "advice_id": {"type": "string"},
+    "video_id": {"type": "string"},
+    "category_id": {"type": "string"},
+    "generated_at": {"type": "string"},
+    "items": {
+      "type": "array",
+      "minItems": 0,
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "required": ["id", "rule_id", "stage", "category", "dimension_id", "priority", "issue", "suggestion", "rewrite_example", "timeline", "evidence"],
+        "properties": {
+          "id": {"type": "string"},
+          "rule_id": {"type": "string"},
+          "stage": {"type": "string", "enum": ["S1", "S2", "S3", "S4", "global"]},
+          "category": {"type": "string", "enum": ["钩子", "产品介绍", "CTA机制", "引导话术", "画面"]},
+          "dimension_id": {"type": "string"},
+          "priority": {"type": "string", "enum": ["P0", "P1", "P2"]},
+          "effort": {"type": "string", "enum": ["低", "中", "高"]},
+          "issue": {"type": "string", "minLength": 1},
+          "suggestion": {"type": "string", "minLength": 1},
+          "rewrite_example": {"type": "string", "minLength": 1},
+          "timeline": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "start": {"type": "number", "minimum": 0},
+                "end": {"type": "number", "minimum": 0}
+              }
+            }
+          },
+          "timeline_hint": {"type": "string"},
+          "expected_gain": {"type": "string"},
+          "evidence": {
+            "type": "object",
+            "required": ["features", "quotes"],
+            "properties": {
+              "features": {"type": "array", "items": {"type": "object"}},
+              "quotes": {"type": "array", "items": {"type": "string"}},
+              "frame_evidence": {"type": "array", "items": {"type": "string"}}
+            }
+          },
+          "playbook_ref": {"type": "string"}
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "required": ["headline", "top_priorities", "by_stage", "estimated_grade_uplift"],
+      "properties": {
+        "headline": {"type": "string"},
+        "top_priorities": {"type": "array", "items": {"type": "string"}},
+        "by_stage": {"type": "object"},
+        "by_category": {"type": "object"},
+        "estimated_grade_uplift": {"type": "string"}
+      }
+    },
+    "disclaimers": {"type": "array", "items": {"type": "string"}, "minItems": 1}
+  }
+}

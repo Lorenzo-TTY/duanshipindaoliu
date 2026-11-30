@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>导流短视频量化诊断报告 · 15</title>
+<style>
+  :root {
+    --bg: #f7f5fb; --card: #ffffff; --ink: #1f1b2e; --muted: #6b6478;
+    --line: #e8e3f0; --accent: #7c4dff; --accent2: #ff5c8a; --ok: #16a34a;
+    --warn: #d97706; --bad: #dc2626; --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+    font-family: -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+    line-height: 1.65; font-size: 15px; }
+  .page { max-width: 1080px; margin: 0 auto; padding: 32px 20px 64px; }
+  header.hero { background: linear-gradient(135deg, #2a1a4a 0%, #5b2f8f 55%, #b03a6e 100%);
+    color: #fff; border-radius: 20px; padding: 30px 32px; margin-bottom: 22px; }
+  header.hero .kicker { letter-spacing: .18em; font-size: 12px; text-transform: uppercase; opacity: .85; }
+  header.hero h1 { margin: 8px 0 6px; font-size: 27px; line-height: 1.3; }
+  header.hero .meta { font-size: 13px; opacity: .85; display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 10px; }
+  .badge { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12px;
+    background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.28); margin-right: 6px; }
+  .badge.warn { background: rgba(255,180,60,.22); border-color: rgba(255,200,90,.55); }
+  section.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 22px 26px; margin: 16px 0; box-shadow: 0 1px 2px rgba(31,27,46,.04); }
+  section.card h2 { margin: 0 0 14px; font-size: 19px; display: flex; align-items: center; gap: 8px; }
+  section.card h2 .num { display: inline-flex; width: 26px; height: 26px; align-items: center;
+    justify-content: center; border-radius: 8px; font-size: 13px; color: #fff;
+    background: linear-gradient(135deg, var(--accent), var(--accent2)); }
+  h3 { font-size: 16px; margin: 18px 0 8px; }
+  p, li { color: var(--ink); }
+  .muted { color: var(--muted); font-size: 13px; }
+  .summary-grid { display: grid; grid-template-columns: 220px 1fr; gap: 22px; align-items: center; }
+  @media (max-width: 720px) { .summary-grid { grid-template-columns: 1fr; } }
+  .gauge { text-align: center; }
+  .gauge .score { font-size: 46px; font-weight: 800; letter-spacing: -1px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2)); -webkit-background-clip: text;
+    background-clip: text; color: transparent; line-height: 1.1; }
+  .gauge .grade { font-size: 20px; font-weight: 700; margin-top: 2px; }
+  .gauge .sub { color: var(--muted); font-size: 12px; margin-top: 6px; }
+  .kv { display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: 13.5px; }
+  .kv b { font-weight: 600; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: 12.5px; background: #faf8fe; }
+  tr:last-child td { border-bottom: none; }
+  .bar { height: 8px; border-radius: 999px; background: #efeaf8; overflow: hidden; min-width: 90px; }
+  .bar > i { display: block; height: 100%; border-radius: 999px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2)); }
+  .num-cell { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .pill { display: inline-block; border-radius: 999px; padding: 1px 9px; font-size: 12px; font-weight: 600; }
+  .pill.P0 { background: #fdecec; color: #b91c1c; }
+  .pill.P1 { background: #fef3e2; color: #b45309; }
+  .pill.P2 { background: #eef2ff; color: #4338ca; }
+  .pill.cat { background: #f3edff; color: #6d28d9; }
+  .pill.g-S { background: #e9f9ef; color: #15803d; }
+  .pill.g-A { background: #eef7e8; color: #3f6212; }
+  .pill.g-B { background: #fff7e6; color: #a16207; }
+  .pill.g-C { background: #fdf0e6; color: #c2410c; }
+  .pill.g-待优化 { background: #fdecec; color: #b91c1c; }
+  .advice { border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 10px;
+    padding: 14px 16px; margin: 12px 0; background: #fdfcff; }
+  .advice h4 { margin: 0 0 6px; font-size: 15px; }
+  .advice .rewrite { background: #f6f2ff; border: 1px dashed #c9b6ff; border-radius: 8px;
+    padding: 10px 12px; margin-top: 8px; font-size: 13.5px; }
+  .advice .evidence { color: var(--muted); font-size: 12.5px; margin-top: 8px; }
+  .timeline { display: flex; gap: 3px; margin: 10px 0 4px; border-radius: 8px; overflow: hidden; }
+  .timeline .seg { padding: 6px 8px; font-size: 11.5px; color: #fff; white-space: nowrap; overflow: hidden;
+    text-overflow: ellipsis; }
+  .seg.S1 { background: #7c4dff; } .seg.S2 { background: #4f8cff; }
+  .seg.S3 { background: #ff8a3d; } .seg.S4 { background: #ff5c8a; }
+  .legend { display: flex; gap: 16px; font-size: 12px; color: var(--muted); flex-wrap: wrap; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  @media (max-width: 760px) { .grid2 { grid-template-columns: 1fr; } }
+  .callout { border-radius: 10px; padding: 12px 14px; font-size: 13.5px; }
+  .callout.warn { background: #fff8ec; border: 1px solid #f3d9a4; }
+  .callout.info { background: #f2f6ff; border: 1px solid #cddcff; }
+  .callout.bad { background: #fdf0f0; border: 1px solid #f3c4c4; }
+  ul.tight { margin: 8px 0; padding-left: 20px; }
+  ul.tight li { margin: 3px 0; }
+  footer { margin-top: 22px; color: var(--muted); font-size: 12px; text-align: center; }
+  .small { font-size: 12.5px; }
+  .mono { font-family: ui-monospace, Consolas, "Courier New", monospace; font-size: 12.5px; }
+  .tag { display: inline-block; background: #f2eefc; color: #5b21b6; border-radius: 5px;
+    padding: 0 6px; font-size: 12px; margin-right: 4px; }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="hero">
+    <div class="kicker">DAOLIU-QUANT · 导流短视频量化诊断</div>
+    <h1>导流短视频量化诊断报告 · 15</h1>
+    <div class="meta">
+      <span>视频 ID：<b>15</b></span>
+      <span>品类：<b>底妆（粉底液/气垫/粉霜/遮瑕/定妆）</b></span>
+      <span>模型：<b>1.0-frozen</b></span>
+      <span>生成时间：<b>2026-11-06T05:18:13+08:00</b></span>
+      <span class="badge ">v1.0-frozen · 已冻结（校准证据 provisional）</span>
+    </div>
+  </header>
+
+  
+<section class="card">
+  <h2><span class="num">1</span>结论摘要</h2>
+  <div class="summary-grid">
+    <div class="gauge">
+      <div class="score">82.36</div>
+      <div class="grade"><span class="pill g-S">S-标杆</span></div>
+      <div class="sub">综合得分（0-100）<br>1.0-frozen 版本不提供百分位（仅覆盖率/置信度）</div>
+    </div>
+    <div>
+      <div class="kv">
+        <span>覆盖率 coverage <b>1.0</b></span>
+        <span>模型状态 <b>v1.0-frozen · 已冻结</b></span>
+        <span>校准证据 <b>provisional</b></span>
+        <span>真实档位参照 <b>高</b></span>
+      </div>
+      <ul class="tight"><li>最大短板：<b>价值证明力</b>（45.0 分），对应 2 条建议。</li><li>相对优势：<b>图文一致性（耦合，仅增量检验）</b>（100.0 分）。</li><li>必须先改：<b>1</b> 条 P0 建议（不解决则导流链路不成立）。</li><li>模态：text=full / visual=semantic_only；置信度 1.0（high）。</li></ul>
+      <div class="callout info small">当前 82.36 分（S-标杆），共 5 条建议（P0 1/P1 2/P2 2）。优先改：产品介绍——产品价值证明过弱：只有形容词（好用/服帖/绝了），没有可验证的证据。</div>
+    </div>
+  </div>
+</section>
+
+<section class="card">
+  <h2><span class="num">2</span>分维度得分</h2>
+  <div class="grid2">
+    <div><svg viewBox="0 0 360 360" width="100%" style="max-width:360px" role="img" aria-label="维度雷达图"><polygon points="180.0,162.2 196.8,169.2 203.8,186.0 196.8,202.8 180.0,209.8 163.2,202.8 156.2,186.0 163.2,169.2" fill="none" stroke="#e2d9f3" stroke-width="1" opacity="0.55"/><polygon points="180.0,138.5 213.6,152.4 227.5,186.0 213.6,219.6 180.0,233.5 146.4,219.6 132.5,186.0 146.4,152.4" fill="none" stroke="#e2d9f3" stroke-width="1" opacity="0.55"/><polygon points="180.0,114.7 230.4,135.6 251.3,186.0 230.4,236.4 180.0,257.3 129.6,236.4 108.7,186.0 129.6,135.6" fill="none" stroke="#e2d9f3" stroke-width="1" opacity="0.55"/><polygon points="180.0,91.0 247.2,118.8 275.0,186.0 247.2,253.2 180.0,281.0 112.8,253.2 85.0,186.0 112.8,118.8" fill="none" stroke="#e2d9f3" stroke-width="1" opacity="0.55"/><polygon points="180.0,67.2 264.0,102.0 298.8,186.0 264.0,270.0 180.0,304.8 96.0,270.0 61.2,186.0 96.0,102.0" fill="none" stroke="#e2d9f3" stroke-width="1" opacity="0.9"/><line x1="180.0" y1="186.0" x2="180.0" y2="67.2" stroke="#e2d9f3" stroke-width="1"/><line x1="180.0" y1="186.0" x2="264.0" y2="102.0" stroke="#e2d9f3" stroke-width="1"/><line x1="180.0" y1="186.0" x2="298.8" y2="186.0" stroke="#e2d9f3" stroke-width="1"/><line x1="180.0" y1="186.0" x2="264.0" y2="270.0" stroke="#e2d9f3" stroke-width="1"/><line x1="180.0" y1="186.0" x2="180.0" y2="304.8" stroke="#e2d9f3" stroke-width="1"/><line x1="180.0" y1="186.0" x2="96.0" y2="270.0" stroke="#e2d9f3" stroke-width="1"/><line x1="180.0" y1="186.0" x2="61.2" y2="186.0" stroke="#e2d9f3" stroke-width="1"/><line x1="180.0" y1="186.0" x2="96.0" y2="102.0" stroke="#e2d9f3" stroke-width="1"/><polygon points="180.0,80.3 247.2,118.8 233.5,186.0 264.0,270.0 180.0,294.9 131.7,234.3 113.7,186.0 96.0,102.0" fill="rgba(124,77,255,.22)" stroke="#7c4dff" stroke-width="2"/><circle cx="180.0" cy="80.3" r="4" fill="#ff5c8a"/><text x="180.0" y="41.2" text-anchor="middle" font-size="12" fill="#4b4459">钩子力</text><text x="180.0" y="55.2" text-anchor="middle" font-size="11" fill="#968fa6">89</text><circle cx="247.2" cy="118.8" r="4" fill="#ff5c8a"/><text x="282.4" y="83.6" text-anchor="start" font-size="12" fill="#4b4459">痛点人群匹配</text><text x="282.4" y="97.6" text-anchor="start" font-size="11" fill="#968fa6">80</text><circle cx="233.5" cy="186.0" r="4" fill="#ff5c8a"/><text x="324.8" y="186.0" text-anchor="start" font-size="12" fill="#4b4459">价值证明力</text><text x="324.8" y="200.0" text-anchor="start" font-size="11" fill="#968fa6">45</text><circle cx="264.0" cy="270.0" r="4" fill="#ff5c8a"/><text x="282.4" y="288.4" text-anchor="start" font-size="12" fill="#4b4459">转化机制力</text><text x="282.4" y="302.4" text-anchor="start" font-size="11" fill="#968fa6">100</text><circle cx="180.0" cy="294.9" r="4" fill="#ff5c8a"/><text x="180.0" y="330.8" text-anchor="middle" font-size="12" fill="#4b4459">进房引导力</text><text x="180.0" y="344.8" text-anchor="middle" font-size="11" fill="#968fa6">92</text><circle cx="131.7" cy="234.3" r="4" fill="#ff5c8a"/><text x="77.6" y="288.4" text-anchor="end" font-size="12" fill="#4b4459">结构效率</text><text x="77.6" y="302.4" text-anchor="end" font-size="11" fill="#968fa6">58</text><circle cx="113.7" cy="186.0" r="4" fill="#ff5c8a"/><text x="35.2" y="186.0" text-anchor="end" font-size="12" fill="#4b4459">画面说服力</text><text x="35.2" y="200.0" text-anchor="end" font-size="11" fill="#968fa6">56</text><circle cx="96.0" cy="102.0" r="4" fill="#ff5c8a"/><text x="77.6" y="83.6" text-anchor="end" font-size="12" fill="#4b4459">图文一致性（耦合，仅增量检验）</text><text x="77.6" y="97.6" text-anchor="end" font-size="11" fill="#968fa6">100</text></svg></div>
+    <div>
+      <table>
+        <thead><tr><th>维度</th><th>得分</th><th>强度</th><th>覆盖</th><th>缺失特征</th></tr></thead>
+        <tbody><tr>
+          <td><b>钩子力</b><br><span class="muted small">hook · 计分 · 权重 80.0%</span></td>
+          <td class="num-cell">89.0</td>
+          <td><div class="bar"><i style="width:89%"></i></div></td>
+          <td class="num-cell">100%</td>
+          <td class="muted small">—</td>
+        </tr><tr>
+          <td><b>痛点人群匹配</b><br><span class="muted small">pain · 诊断 · 权重 0.0%</span></td>
+          <td class="num-cell">80.0</td>
+          <td><div class="bar"><i style="width:80%"></i></div></td>
+          <td class="num-cell">100%</td>
+          <td class="muted small">—</td>
+        </tr><tr>
+          <td><b>价值证明力</b><br><span class="muted small">proof · 诊断 · 权重 0.0%</span></td>
+          <td class="num-cell">45.0</td>
+          <td><div class="bar"><i style="width:45%"></i></div></td>
+          <td class="num-cell">100%</td>
+          <td class="muted small">—</td>
+        </tr><tr>
+          <td><b>转化机制力</b><br><span class="muted small">mech · 诊断 · 权重 0.0%</span></td>
+          <td class="num-cell">100.0</td>
+          <td><div class="bar"><i style="width:100%"></i></div></td>
+          <td class="num-cell">100%</td>
+          <td class="muted small">—</td>
+        </tr><tr>
+          <td><b>进房引导力</b><br><span class="muted small">cta · 诊断 · 权重 0.0%</span></td>
+          <td class="num-cell">91.7</td>
+          <td><div class="bar"><i style="width:92%"></i></div></td>
+          <td class="num-cell">100%</td>
+          <td class="muted small">—</td>
+        </tr><tr>
+          <td><b>结构效率</b><br><span class="muted small">struct · 诊断 · 权重 0.0%</span></td>
+          <td class="num-cell">57.5</td>
+          <td><div class="bar"><i style="width:58%"></i></div></td>
+          <td class="num-cell">100%</td>
+          <td class="muted small">—</td>
+        </tr><tr>
+          <td><b>画面说服力</b><br><span class="muted small">visual · 计分 · 权重 20.0%</span></td>
+          <td class="num-cell">55.8</td>
+          <td><div class="bar"><i style="width:56%"></i></div></td>
+          <td class="num-cell">100%</td>
+          <td class="muted small">—</td>
+        </tr><tr>
+          <td><b>图文一致性</b><br><span class="muted small">coupling · 诊断 · 权重 0.0%</span></td>
+          <td class="num-cell">100.0</td>
+          <td><div class="bar"><i style="width:100%"></i></div></td>
+          <td class="num-cell">100%</td>
+          <td class="muted small">—</td>
+        </tr></tbody>
+      </table>
+      <p class="muted small">只有 <b>钩子力（80%）+ 画面说服力（20%）</b> 进入总分；其余 5 维 + 耦合维度照常算分但仅作诊断（本样本中方向不显著/相悖，不得据此给出“越高越好”的产品规则）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="card">
+  <h2><span class="num">3</span>分阶段时间轴</h2>
+  <div class="timeline"><div class="seg S1" style="flex:0 0 20.59%" title="S1 优惠稀缺前置 0.0-12.0s">S1</div><div class="seg S3" style="flex:0 0 12.99%" title="S3 转化机制 12.0-19.6s">S3</div><div class="seg S2" style="flex:0 0 69.37%" title="S2 功能机制 19.6-60.0s">S2</div></div>
+  <div class="legend"><span><i style="background:#7c4dff"></i>S1 钩子</span><span><i style="background:#4f8cff"></i>S2 产品介绍</span><span><i style="background:#ff8a3d"></i>S3 CTA 机制</span></div>
+  <table style="margin-top:12px">
+    <thead><tr><th>阶段</th><th>时间窗</th><th>关键文本</th></tr></thead>
+    <tbody><tr><td><b>S1</b> 优惠稀缺前置</td><td class='num-cell'>0.0–12.0s</td><td class='small'>我的心情，你买一瓶，我再送你一瓶，你不知道，那我再送你定制粉扑，你又错过了，那我再送你同款。 试色卡和卸妆湿巾算了算了不卖了不卖了，有机会再给次机会。</td></tr><tr><td><b>S3</b> 转化机制</td><td class='num-cell'>12.0–19.6s</td><td class='small'>那就点击头像进入直播间吧，再加19 块九就可以得到。 第二些机会可不是天天都有，赶快来看看吧。</td></tr><tr><td><b>S2</b> 功能机制</td><td class='num-cell'>19.6–60.0s</td><td class='small'>遮瑕力在八成，你脸上的斑点痘印，瑕疵七七八八都能遮干净。 然后呢，打完底妆之后，他也可以不用定妆，妆前用个水用个贴贴霜，直接上粉底就可以了。 你的乳液，精华面霜都不需要用啊，越精简粉底，越扒脸，越持妆，而且越经典。 你的粉底扒到脸上，你出门</td></tr></tbody>
+  </table>
+  <p class="muted small">阶段切分由规则法自动识别（钩子/产品/机制/引导），允许阶段缺失或顺序调整；无时间戳时按字数均分估算。</p>
+</section>
+
+<section class="card">
+  <h2><span class="num">4</span>关键特征证据</h2>
+  <table>
+    <thead><tr><th>特征</th><th>取值</th><th>状态</th><th>证据</th></tr></thead>
+    <tbody><tr><td class='mono'>hook_strength</td><td><b>3</b><br><span class='muted small'>钩子强度</span></td><td class='small'>observed</td><td class='small'>人工 rubric 编码（coded_features 覆盖规则初值）</td></tr><tr><td class='mono'>hook_type</td><td><b>优惠稀缺前置</b><br><span class='muted small'>钩子类型</span></td><td class='small'>observed</td><td class='small'>人工 rubric 编码（coded_features 覆盖规则初值）</td></tr><tr><td class='mono'>pain_point</td><td><b>1</b><br><span class='muted small'>痛点具象度</span></td><td class='small'>observed</td><td class='small'>人工 rubric 编码（coded_features 覆盖规则初值）</td></tr><tr><td class='mono'>audience_callout</td><td><b>1</b><br><span class='muted small'>人群点名</span></td><td class='small'>observed</td><td class='small'>人工 rubric 编码（coded_features 覆盖规则初值）</td></tr><tr><td class='mono'>proof_strength</td><td><b>1</b><br><span class='muted small'>证明力</span></td><td class='small'>observed</td><td class='small'>人工 rubric 编码（coded_features 覆盖规则初值）</td></tr><tr><td class='mono'>demo_presence</td><td><b>1</b><br><span class='muted small'>有画面演示</span></td><td class='small'>observed</td><td class='small'>—</td></tr><tr><td class='mono'>mechanism_strength</td><td><b>3</b><br><span class='muted small'>转化机制强度</span></td><td class='small'>observed</td><td class='small'>人工 rubric 编码（coded_features 覆盖规则初值）</td></tr><tr><td class='mono'>has_price_anchor</td><td><b>1</b><br><span class='muted small'>价格锚点</span></td><td class='small'>observed</td><td class='small'>人工 rubric 编码（coded_features 覆盖规则初值）</td></tr><tr><td class='mono'>cta_strength</td><td><b>3</b><br><span class='muted small'>引导强度</span></td><td class='small'>observed</td><td class='small'>人工 rubric 编码（coded_features 覆盖规则初值）</td></tr><tr><td class='mono'>cta_live_instruction</td><td><b>1</b><br><span class='muted small'>进房指令</span></td><td class='small'>observed</td><td class='small'>人工 rubric 编码（coded_features 覆盖规则初值）</td></tr><tr><td class='mono'>stage_completeness</td><td><b>4</b><br><span class='muted small'>四阶段完整度</span></td><td class='small'>observed</td><td class='small'>人工 rubric 编码（coded_features 覆盖规则初值）</td></tr><tr><td class='mono'>info_focus</td><td><b>1</b><br><span class='muted small'>卖点聚焦度</span></td><td class='small'>observed</td><td class='small'>人工 rubric 编码（coded_features 覆盖规则初值）</td></tr><tr><td class='mono'>visual_quality_score</td><td><b>2</b><br><span class='muted small'>画面质量</span></td><td class='small'>observed</td><td class='small'>—</td></tr><tr><td class='mono'>product_visibility</td><td><b>2</b><br><span class='muted small'>产品可见度</span></td><td class='small'>observed</td><td class='small'>—</td></tr></tbody>
+  </table>
+  <p class="muted small">只展示各维度贡献最高的代表性特征；完整特征见 feature_vector.json，人工编码交叉核对见 work/coding/。</p>
+</section>
+
+<section class="card">
+  <h2><span class="num">5</span>分阶段优化建议</h2>
+  <p class="muted small">共 5 条（P0 1 / P1 2 / P2 2）。
+  P0 = 影响导流链路成立；P1 = 显著影响效率；P2 = 加分项。改写示例中的产品/价格/赠品需客户确认后使用。</p>
+  
+<div class="advice">
+  <h4><span class="pill P0">P0</span>
+    <span class="pill cat">产品介绍</span> 产品价值证明过弱：只有形容词（好用/服帖/绝了），没有可验证的证据。</h4>
+  <div class="small"><b>怎么改：</b>至少补 2 类证据：①上脸/上手演示；②具体参数或成分；③前后/竞品对比。三者叠加最佳。</div>
+  <div class="rewrite small"><b>改写示例（占位信息需客户确认）：</b><br>直接上脸给你看：左脸粉底液、右脸旧粉底，8 小时后左脸依旧服帖；它含服帖持妆、越夜越好看，成膜只要 30 秒。</div>
+  <div class="evidence">
+    <span class="tag">时间窗</span>19.6–60.0s
+    <span class="tag" style="margin-left:8px">预计</span>D2 +12~20 分
+    <br><span class="tag">证据</span>“人工 rubric 编码（coded_features 覆盖规则初值）”
+    
+  </div>
+</div>
+<div class="advice">
+  <h4><span class="pill P1">P1</span>
+    <span class="pill cat">产品介绍</span> 缺少成分/技术名词，价值主张不可信、不可复述。</h4>
+  <div class="small"><b>怎么改：</b>把 1 个核心成分或技术讲成“利益翻译”：成分名 + 解决什么问题 + 多久见效。</div>
+  <div class="rewrite small"><b>改写示例（占位信息需客户确认）：</b><br>它加了服帖持妆、越夜越好看，说人话就是：出油也不容易氧化暗沉，带妆一天脸色不发灰。</div>
+  <div class="evidence">
+    <span class="tag">时间窗</span>19.6–60.0s
+    <span class="tag" style="margin-left:8px">预计</span>D2 +4~8 分
+    <br><span class="tag">证据</span>“人工 rubric 编码（coded_features 覆盖规则初值）”
+    
+  </div>
+</div>
+<div class="advice">
+  <h4><span class="pill P1">P1</span>
+    <span class="pill cat">引导话术</span> 没有直播时间信息，观众不知道什么时候来。</h4>
+  <div class="small"><b>怎么改：</b>口播 + 字幕双写直播时间（日期/时段），并提示“先点预约/关注”。</div>
+  <div class="rewrite small"><b>改写示例（占位信息需客户确认）：</b><br>今晚 8 点准时开播，点个关注+预约，开播第一时间提醒你。</div>
+  <div class="evidence">
+    <span class="tag">时间窗</span>S4
+    <span class="tag" style="margin-left:8px">预计</span>D4 +4~8 分
+    <br><span class="tag">证据</span>“人工 rubric 编码（coded_features 覆盖规则初值）”
+    
+  </div>
+</div>
+<div class="advice">
+  <h4><span class="pill P2">P2</span>
+    <span class="pill cat">画面</span> 画面节奏偏慢，前 3 秒容易流失。</h4>
+  <div class="small"><b>怎么改：</b>前 3 秒切 2-3 个镜头；把长镜头拆成“特写 + 演示 + 贴片”，或加快剪辑点。</div>
+  <div class="rewrite small"><b>改写示例（占位信息需客户确认）：</b><br>0-3s：痛点字幕卡 → 素颜特写 → 上妆涂抹；每镜 1-1.5s，配节奏点音效。</div>
+  <div class="evidence">
+    <span class="tag">时间窗</span>0-3s / 全片
+    <span class="tag" style="margin-left:8px">预计</span>D1+D5 +4~8 分
+    
+    
+  </div>
+</div>
+<div class="advice">
+  <h4><span class="pill P2">P2</span>
+    <span class="pill cat">引导话术</span> 没有体现“直播间专属”，观众缺少必须在直播间的理由。</h4>
+  <div class="small"><b>怎么改：</b>明确“这个价/赠品只在直播间”，制造渠道专属感。</div>
+  <div class="rewrite small"><b>改写示例（占位信息需客户确认）：</b><br>这个到手价只在直播间有效，视频里下单没有赠品，别买错地方。</div>
+  <div class="evidence">
+    <span class="tag">时间窗</span>S4
+    <span class="tag" style="margin-left:8px">预计</span>D4 +3~6 分
+    <br><span class="tag">证据</span>“人工 rubric 编码（coded_features 覆盖规则初值）”
+    
+  </div>
+</div>
+</section>
+
+<section class="card">
+  <h2><span class="num">6</span>对标基准与口径</h2>
+  <ul class="tight"><li>主目标 Y：<b>Y = 短视频引流占比（平台&#x27;视频XX%&#x27;胶囊 / E批核验sheet&#x27;短视频引流占比&#x27;）</b></li><li>适用样本：L1 高置信 n=17：E批43-54(12) + D批31,32,33,34 + B批15</li><li>适用人群/品类：底妆类（粉底液为主，少量气垫/遮瑕/腮红）抖音直播导流短视频；L1 集中在 E/D/B 三批</li><li>短视频引流占比健康线：<b>15%</b>（行业实践，见 references/metric_definitions.md）</li><li>本项目 L1 参考样本（n=17）Y 值域：13.7% / 中位 33.9% / 最大 50.5%</li><li>优秀样本时长区间：10–113s（中位 59s）</li><li>不是本模型目标：平台穿透率（直播观看人次/直播曝光量）= 直播间承接效率，与Y在E批内 ρ≈-0.76~-0.87（构念相反）；付费/feed占比胶囊（D35-42）= 流量来源结构，非短视频内容效果；RPM（考古加分钟带货产出）= 直播场次效率，依赖直播时长/账号体量；曝光量/观看人次 = 流量能力与场次规模，不作Y</li></ul>
+  <div class="callout warn small"><b>口径提醒：</b>主目标 Y = 短视频引流占比（平台“视频XX%”胶囊）；穿透率（直播观看/直播曝光）、曝光量、RPM、付费占比都不是本模型的 Y。跨批次/跨口径数值不得直接比较。
+  <br>E 批付费占比 6.7%-33.7%，与视频占比样本内 r≈+0.77：高占比可能部分是投放买来的，报告必须声明未观测投放混杂。</div>
+</section>
+
+<section class="card">
+  <h2><span class="num">7</span>校验状态与免责声明</h2>
+  <ul class='tight'><li><span class='tag'>CALIBRATION_PROVISIONAL</span>模型结构已冻结（model_spec v1.0-frozen），但校准证据为 provisional（n=17、跨批未通过、中/低档不可分）：可用作内部排序/诊断，对外须声明不承诺点预测精度。</li></ul>
+  <ul class="tight"><li>建议由规则库 + rubric 自动生成，改写示例中的产品/价格/赠品信息必须由客户确认后才可使用。</li><li>评分卡为 model_spec v1.0-provisional：总分只由钩子力(80%)与画面说服力(20%)驱动，其余维度只作诊断；建议中的“预计增益”为规则粗估，非因果承诺。</li><li>不得把“平台穿透率/付费占比”当作导流效果；不得承诺“绝对不脱妆/100%遮瑕”等违规表述。</li><li>低置信度输入（仅文本/仅画面、文案质量差）下，建议只覆盖已有模态，缺失侧需人工补看。</li><li>评分卡为 model_spec v1.0-provisional（待 Lead 审定冻结）：总分 = 0.80×钩子力 + 0.20×画面说服力；其余 5 维与耦合维度仅作诊断，不进入总分。</li><li>模型只解释“内容对进房/流量结构的贡献”，不能声称预测直播间成交；成交受货品、场次、投放、主播承接影响。</li><li>适用边界：与 E 批同口径（平台“视频XX%”）、同为底妆类、直播间付费占比 ≤35% 的场次；跨批次（D/B）外推未通过，中/低档区分力弱。</li><li>低置信度/降级模态（仅文本或仅画面）下结论范围有限，需人工复核缺失侧。</li></ul>
+</section>
+
+  <footer>
+    <p>本报告由 daoliu-quant Agent Skill 自动生成（daoliu-quant v1.0-frozen）。分数、分档、建议均为模型输出，<b>不构成对实际投放效果的承诺</b>。</p>
+    <p>报告口径：主目标 = 短视频引流占比（视频XX%）；穿透率/曝光量/RPM 不是本模型的目标变量。</p>
+  </footer>
+</div>
+</body>
+</html>

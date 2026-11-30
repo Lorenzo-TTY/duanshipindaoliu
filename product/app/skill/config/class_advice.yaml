@@ -1,0 +1,85 @@
+schema_version: "1.0.0"
+updated: "2026-11-06"
+status: placeholder
+notes:
+  - "v2 类内建议库：类别（K1-K6）× 导流意图（A/B/C）× 维度缺口 → 建议模板。advice_v2 读取本文件生成建议，不改代码。"
+  - "改写示例中的产品/价格/赠品/时间必须由客户确认；不得承诺绝对效果。"
+  - "TODO(model_results_v2)：类内建议优先级与预期增益可用 modeler 类内数据校准。"
+class_advice:
+  K1:
+    label: "利益机制型"
+    focus: "机制很强、证明偏弱：补产品证据 + 明确进房指令，避免只吸薅羊毛人群"
+    items:
+      - {priority: P0, category: "产品介绍", issue: "机制密集但产品证明不足", suggestion: "福利段压缩到 1/3，先用 5-8 秒演示/成分/对比证明效果，再报机制", rewrite: "先看上脸效果——确认好用，我再告诉你今天拍一发六送什么。", expected_gain: "D-A/D-C 提升、降低低质人群"}
+      - {priority: P1, category: "画面", issue: "机制贴片可能压过产品展示", suggestion: "关键证明时刻让产品/上脸占画面 1/2，价格贴片退到角标", rewrite: "讲效果时全屏上脸特写；报机制时才切回贴片。", expected_gain: "画面说服力 + 进房后承接"}
+  K2:
+    label: "效果证明型"
+    focus: "证明力强、机制/进房可能弱：补购买理由与进房指令"
+    items:
+      - {priority: P0, category: "CTA机制", issue: "证明充分但缺少明确购买理由", suggestion: "补 2 类机制（赠品/价格/限时）并给出算式", rewrite: "效果看完了，今天直播间拍一发六，算下来一件不到 30。", expected_gain: "D-A/D-C"}
+      - {priority: P1, category: "引导话术", issue: "缺少进房指令或进房理由", suggestion: "结尾 3-5 秒给「进直播间 + 时间 + 专属福利」", rewrite: "现在点左下角进直播间，报视频再送试用装，今晚 8 点等你。", expected_gain: "导流意图 C/B→A"}
+  K3:
+    label: "教程演示型"
+    focus: "教程易收藏、导流偏弱：把教程结论前置并绑定直播福利"
+    items:
+      - {priority: P0, category: "钩子", issue: "教程开头偏慢，前 3 秒缺少利益/悬念", suggestion: "先给结果画面（上妆后/对比）再进入步骤，0-3 秒点明人群", rewrite: "手残党 30 秒学会底妆——先看结果，再教你三步。", expected_gain: "D-D/D-A"}
+      - {priority: P1, category: "引导话术", issue: "教程与直播承接脱节", suggestion: "把「完整版/一对一选色」搬到直播间，给进房理由", rewrite: "完整步骤和选色答疑在直播间，点进来我按你的肤质配色号。", expected_gain: "D-B/D-C"}
+  K4:
+    label: "剧情情绪型"
+    focus: "流量爆发强、产品证明与机制弱：剧情要落到产品证据与行动"
+    items:
+      - {priority: P0, category: "产品介绍", issue: "剧情/情绪占比高，产品证据不足", suggestion: "剧情高潮后 3 秒内切到产品证据（对比/实测/成分）", rewrite: "（剧情反转）…所以我直接拿它做了半边脸实测，你自己看差别。", expected_gain: "D-B/D-C"}
+      - {priority: P1, category: "CTA机制", issue: "情绪收尾没有行动理由", suggestion: "结尾把情绪转成机制+进房指令", rewrite: "别光笑，今天直播间这个机制只到今晚，点进来我讲给你听。", expected_gain: "导流意图提升"}
+  K5:
+    label: "真人种草型"
+    focus: "信任强、证据/机制中等：补可验证证明与明确行动"
+    items:
+      - {priority: P1, category: "产品介绍", issue: "自用分享多、可验证证据少", suggestion: "补 1-2 个可验证证据：具体色号/持妆时长/前后对比", rewrite: "我自用半年，黄一白选 01；今天直接给你看 8 小时后的鼻翼。", expected_gain: "D-B/D-C"}
+      - {priority: P1, category: "引导话术", issue: "分享结尾没有强进房指令", suggestion: "把「想要同款」转成进房动作+时间", rewrite: "想要同款的姐妹，今晚 8 点进直播间，我按肤质帮你选。", expected_gain: "导流意图 C/B→A"}
+  K6:
+    label: "无口播/纯画面型"
+    focus: "画面/音乐驱动、信息密度低：加字幕信息层与字幕 CTA"
+    items:
+      - {priority: P0, category: "画面", issue: "无口播：卖点与行动理由只能靠字幕/贴片承载", suggestion: "加 3 屏关键字幕：人群+效果、成分/参数、进房指令；关键帧配大字", rewrite: "屏1「黄黑皮也敢用的底妆」→屏2「30s 成膜 持妆 8h」→屏3「今晚 8 点进直播间」。", expected_gain: "D-B/D-D"}
+      - {priority: P1, category: "引导话术", issue: "纯画面缺少明确导流意图", suggestion: "结尾 2 秒固定贴片：直播间入口+时间+福利", rewrite: "最后 2 秒：左下角进直播间｜今晚 8 点｜报视频送小样。", expected_gain: "导流意图 C→B/A"}
+intent_advice:
+  A:
+    label: "强进房"
+    note: "意图已完整（进房指令+时间/专属），保持并检查声画一致"
+    items: []
+  B:
+    label: "弱进房"
+    note: "有行动指令但缺明确进房理由"
+    items:
+      - {priority: P0, category: "引导话术", issue: "只挂车/去拍，没有明确进直播间指令", suggestion: "补进房指令 + 直播间专属福利 + 时间，一句话说完", rewrite: "先别拍——进直播间报视频，多送一份试用装，今晚 8 点开播。", expected_gain: "导流意图 B→A"}
+  C:
+    label: "无导流意图"
+    note: "纯种草、无行动指令：导流链路缺失"
+    items:
+      - {priority: P0, category: "引导话术", issue: "全程没有任何行动指令，导流链路断裂", suggestion: "结尾 3-5 秒补「同款/完整试色/福利在直播间」+ 时间", rewrite: "想要同款和完整试色的，今晚 8 点进直播间，报视频多送小样。", expected_gain: "导流意图 C→A"}
+dimension_advice:
+  D-A:
+    low_below: 70
+    issue: "导流份额潜力偏低：内容没有给出「为什么这条视频能带来直播间流量」"
+    suggestion: "强化机制/证据与进房钩子的组合：前 3 秒点名人群与利益，中段给证明，结尾绑定直播间"
+    rewrite: "（结合类别建议：K1 补证明 / K2 补机制 / K3 结论前置 / K4 剧情落产品）"
+  D-B:
+    low_below: 70
+    issue: "引流效率潜力偏低：内容偏泛人群或缺少精准适配信息"
+    suggestion: "补人群/肤质/色号适配与效果证据，提高「看到的人正好是想买的人」"
+    rewrite: "黄一白选 01、自然白选 02；油皮选持妆版——按肤质对号入座。"
+  D-C:
+    low_below: 70
+    issue: "规模/承接潜力偏低：缺少让直播间接得住的明确承诺"
+    suggestion: "把机制、库存、时间与直播承接动作（预约/专属）说清楚"
+    rewrite: "今晚 8 点开播，点关注+预约；拍一发六只到今晚 24 点。"
+  D-D:
+    low_below: 70
+    issue: "流量能力偏低：曝光/首帧吸引力不足（注意：曝光不是导流 Y）"
+    suggestion: "提升前 3 秒画面冲击与信息密度，首帧给结果/反差"
+    rewrite: "0-3 秒：半边脸对比 + 大字「8 小时不暗沉」，随后进入证明。"
+general_disclaimers:
+  - "v2 建议由规则库 + 类别/意图 + 维度缺口自动生成；改写示例中的产品/价格/赠品/时间需客户确认。"
+  - "DEI 权重当前为占位版（TODO model_spec_v2）：建议优先级为框架演示，不代表已校准因果增益。"
+  - "不得把穿透率/付费占比当导流效果；不得使用绝对化违规表述。"
+  - "低置信度类别判定（CLASS_LOW_CONFIDENCE）时，建议只作参考，需人工复核内容形态。"

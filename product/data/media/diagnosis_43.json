@@ -1,0 +1,977 @@
+{
+ "schema_version": "1.0.0",
+ "source": "sample-43",
+ "media": "43.mp4",
+ "generated_at": "2026-11-07T06:13:59+08:00",
+ "generator": "material_index+diagnosis v3.2 (estimated charts snapshot)",
+ "record": {
+  "diagnosis_id": "sample-43-aef6749b86b5",
+  "video_id": "sample-43",
+  "project_id": "sample",
+  "path": "43.mp4",
+  "sha256": "aef6749b86b551d507a7e4d24a69dadb2882cc6819ded13770d337222dd0ad55",
+  "version": 1,
+  "created_at": "2026-11-07T06:13:59+08:00",
+  "duration_s": 33.7,
+  "score": {
+   "value": 90.7,
+   "display": "90.7 / 100",
+   "metric": "v1_content_score",
+   "metric_label": "内容导流力（内置内容评估模型）",
+   "confidence": "normal",
+   "provisional": false
+  },
+  "level": {
+   "code": "S",
+   "label": "S-标杆样板",
+   "meaning": "同类里领先，可当模板复用",
+   "basis": "v1_content_score",
+   "basis_label": "内容导流力（内置内容评估模型）",
+   "confidence": "normal",
+   "provisional": false
+  },
+  "confidence": "normal",
+  "level_basis": {
+   "metric": "v1_content_score",
+   "metric_label": "内容导流力（内置内容评估模型）",
+   "tier_source": "v1_content_score",
+   "tier": "S",
+   "low_confidence": false
+  },
+  "l1": {
+   "score": 90.7,
+   "grade": "S",
+   "grade_label": "S-标杆",
+   "grade_plain": "标杆样板",
+   "dei_content": null,
+   "dei_content_tier": "S",
+   "dei_measured": null,
+   "dei_measured_tier": null,
+   "confidence": {
+    "value": 0.05,
+    "label": "low",
+    "factors": {
+     "coverage": 0,
+     "proxy_only": true,
+     "measured_dimensions": 0,
+     "available_dimensions": 4
+    }
+   }
+  },
+  "conclusion": "这条视频的内容导流力是 90.7 分（标杆样板）；最值得先改的是「证明充分但缺少明确购买理由」——补 2 类机制（赠品/价格/限时）并给出算式。",
+  "issues": [
+   {
+    "id": "V2-01",
+    "title": "证明充分但缺少明确购买理由",
+    "detail": "补 2 类机制（赠品/价格/限时）并给出算式",
+    "severity": "high",
+    "evidence": {
+     "time_window": null,
+     "segment_id": "S3",
+     "dimension": null,
+     "dimension_name": null
+    }
+   },
+   {
+    "id": "V2-03",
+    "title": "引流效率潜力偏低：内容偏泛人群或缺少精准适配信息",
+    "detail": "补人群/肤质/色号适配与效果证据，提高「看到的人正好是想买的人」",
+    "severity": "high",
+    "evidence": {
+     "time_window": null,
+     "segment_id": "S2",
+     "dimension": null,
+     "dimension_name": null
+    }
+   },
+   {
+    "id": "CTA-001-07",
+    "title": "没有明确“进直播间”指令，导流链路在最后一环断裂。",
+    "detail": "结尾 3-5 秒必须出现清晰进房指令，并让画面同步出现直播间入口/箭头/福利贴片。",
+    "severity": "high",
+    "evidence": {
+     "time_window": null,
+     "segment_id": "S4",
+     "dimension": null,
+     "dimension_name": null
+    }
+   }
+  ],
+  "advice_top3": [
+   {
+    "id": "V2-01",
+    "priority": "P0",
+    "priority_label": "立改",
+    "title": "证明充分但缺少明确购买理由",
+    "before": "CTA 机制",
+    "after": "效果看完了，今天直播间拍一发六，算下来一件不到 30。",
+    "expected": "导流份额/规模承接",
+    "why": "导流份额/规模承接"
+   },
+   {
+    "id": "V2-03",
+    "priority": "P0",
+    "priority_label": "立改",
+    "title": "引流效率潜力偏低：内容偏泛人群或缺少精准适配信息",
+    "before": "产品介绍",
+    "after": "黄一白选 01、自然白选 02；油皮选持妆版——按肤质对号入座。",
+    "expected": "引流效率 提升 8~15 分",
+    "why": "引流效率 提升 8~15 分"
+   },
+   {
+    "id": "CTA-001-07",
+    "priority": "P0",
+    "priority_label": "立改",
+    "title": "没有明确“进直播间”指令，导流链路在最后一环断裂。",
+    "before": "S4 结尾 3-5s",
+    "after": "现在点左下角进直播间，报“视频”两个字，我再给你加一份服帖持妆、越夜越好看——本场直播，我在直播间等你。",
+    "expected": "D4 +15~25 分（导流链路成立）",
+    "why": "D4 +15~25 分（导流链路成立）"
+   }
+  ],
+  "advice": [
+   {
+    "id": "V2-01",
+    "priority": "P0",
+    "priority_label": "立改",
+    "title": "证明充分但缺少明确购买理由",
+    "before": "CTA 机制",
+    "after": "效果看完了，今天直播间拍一发六，算下来一件不到 30。",
+    "expected": "导流份额/规模承接",
+    "why": "导流份额/规模承接"
+   },
+   {
+    "id": "V2-03",
+    "priority": "P0",
+    "priority_label": "立改",
+    "title": "引流效率潜力偏低：内容偏泛人群或缺少精准适配信息",
+    "before": "产品介绍",
+    "after": "黄一白选 01、自然白选 02；油皮选持妆版——按肤质对号入座。",
+    "expected": "引流效率 提升 8~15 分",
+    "why": "引流效率 提升 8~15 分"
+   },
+   {
+    "id": "CTA-001-07",
+    "priority": "P0",
+    "priority_label": "立改",
+    "title": "没有明确“进直播间”指令，导流链路在最后一环断裂。",
+    "before": "S4 结尾 3-5s",
+    "after": "现在点左下角进直播间，报“视频”两个字，我再给你加一份服帖持妆、越夜越好看——本场直播，我在直播间等你。",
+    "expected": "D4 +15~25 分（导流链路成立）",
+    "why": "D4 +15~25 分（导流链路成立）"
+   }
+  ],
+  "evidence": {
+   "dimensions": [
+    {
+     "name": "导流份额",
+     "id": null,
+     "score": 89.67
+    },
+    {
+     "name": "引流效率",
+     "id": null,
+     "score": 66.83
+    },
+    {
+     "name": "规模与承接",
+     "id": null,
+     "score": 79.14
+    },
+    {
+     "name": "内容流量能力",
+     "id": null,
+     "score": 90.06
+    }
+   ],
+   "indicators": [],
+   "flags": [
+    {
+     "code": null,
+     "level": "warning",
+     "message": "没有任何实测效果指标（短视频引流占比/平台穿透率/引流观看人次-引导销量增量）：DEI 由内容因子代理构成，只能解释为「内容导流潜力」，不是实测效果。"
+    },
+    {
+     "code": null,
+     "level": "critical",
+     "message": "DEI 无法计算：指标与内容因子均缺失。"
+    },
+    {
+     "code": null,
+     "level": "info",
+     "message": "缺失/未提供的指标：['短视频引流占比', '自然流量占比', '平台穿透率', '进房效率', '引流观看人次', '承接质量', '成交效率', '引导销量增量', '视频曝光量']（对应维度用内容代理）"
+    },
+    {
+     "code": null,
+     "level": "warning",
+     "message": "content→DEI 为弱证据（v1 dim_hook/dim_visual，advanced 评估方法 Q²≤0）：不宣称内容决定导流分。"
+    },
+    {
+     "code": null,
+     "level": "warning",
+     "message": "实测维度 0 < 2（DEI 需要 短视频引流占比/平台穿透率/承接质量 等至少 2 个维度有实测指标），自动回退 v1 两维评分卡并标注原因（详见 fallback_v1 字段）"
+    },
+    {
+     "code": null,
+     "level": "info",
+     "message": "v2 评估占比为 评估口径 冻结版（当前版本）：measurement model 可用；content→DEI 仍为弱证据（见 content_structural_model），对外按冻结口径披露。"
+    }
+   ],
+   "advice_count": 9,
+   "source": {
+    "engine": "内置评估",
+    "advice_count": 9,
+    "measured": false
+   },
+   "caliber": {
+    "label": "内容评估口径",
+    "note": "还没有足够实测数据，用内容结构推算，只代表「内容导流潜力」，不代表真实效果。",
+    "confidence": "normal",
+    "not_promise": "分档是相对同类参考样本的位置，不是平台流量评级或成交承诺。"
+   },
+   "key_reasons": 3
+  },
+  "caliber": {
+   "label": "内容导流力（内置内容评估模型）",
+   "note": "内容评估值：基于视频文案/画面特征 + 类别先验估算的「内容导流潜力」，不是直播间实测数据；仅用于内容优化排序，不宣称成交预测。",
+   "not_promise": "诊断分数为内容侧评估，不承诺成交/ROI。",
+   "confidence": "normal",
+   "caliber": "content_proxy",
+   "metric": "v1_content_score",
+   "level_basis": "v1_content_score"
+  },
+  "caliber_note": "内容评估值：基于视频文案/画面特征 + 类别先验估算的「内容导流潜力」，不是直播间实测数据；仅用于内容优化排序，不宣称成交预测。",
+  "disclaimer": "本诊断由产品内置评估能力基于视频内容与可用数据生成，仅供优化参考；不承诺成交额、ROI、GMV 或点预测精度，活动/价格信息以直播间实际为准。",
+  "predicted": {
+   "metric": "v1_content_score",
+   "provisional": false,
+   "note": "诊断=内容侧评估；预测=同一模型框架的拍摄前口径，均不承诺成交。"
+  },
+  "engine": {
+   "analysis": "v1_fallback",
+   "advice": "v2+v1（合并去重）",
+   "diagnosis": "builtin",
+   "ai_mode": "offline",
+   "generated_by_raw": null,
+   "llm_used": 0,
+   "mode_scope": "customer"
+  },
+  "warnings": [],
+  "poster_url": "/api/videos/sample-43/poster.jpg",
+  "video_url": "/api/media/43.mp4",
+  "media_url": "/api/media/43.mp4",
+  "index_summary": {
+   "segments_n": 6,
+   "keyframes_n": 9,
+   "keyframes_unique_n": 7,
+   "external_keyframes": 0,
+   "transcript_source": "sidecar",
+   "transcript": {
+    "source": "sidecar",
+    "model": null
+   },
+   "transcript_chars": 182,
+   "duration_s": 33.7,
+   "asr_confidence": null,
+   "indexed_at": "2026-11-07T03:52:48+08:00",
+   "status": "indexed"
+  },
+  "assessment": {
+   "content_power_basic": 63.8,
+   "dimensions": [
+    {
+     "id": "D-A",
+     "name": "导流份额",
+     "score": 59.9,
+     "estimated": true,
+     "source": "estimated"
+    },
+    {
+     "id": "D-B",
+     "name": "引流效率",
+     "score": 68.9,
+     "estimated": true,
+     "source": "estimated"
+    },
+    {
+     "id": "D-C",
+     "name": "规模与承接",
+     "score": 53.2,
+     "estimated": true,
+     "source": "estimated"
+    },
+    {
+     "id": "D-D",
+     "name": "内容流量能力",
+     "score": 72.8,
+     "estimated": true,
+     "source": "estimated"
+    }
+   ],
+   "explanation": "离线基础评估：内容导流力约 63.8 分（字幕/文案文件，6 段/9 帧）；钩子 66 分；证明 67 分；机制 46 分；CTA 50 分；四维基础：导流份额 60、引流效率 69、规模承接 53、流量能力 73。估算值仅供参考，非实测效果，不承诺成交/ROI。",
+   "features": {
+    "hook": 66.0,
+    "proof": 67.0,
+    "mechanism": 45.5,
+    "cta": 50.0,
+    "structure": 93.0,
+    "duration_s": 33.7,
+    "segments_n": 6,
+    "keyframes_n": 9,
+    "transcript_source": "字幕/文案文件",
+    "transcript_missing": false
+   },
+   "estimated": true,
+   "generated_by": "rule",
+   "mode": "offline",
+   "summary": "离线基础评估：内容导流力约 63.8 分（字幕/文案文件，6 段/9 帧）；钩子 66 分；证明 67 分；机制 46 分；CTA 50 分；四维基础：导流份额 60、引流效率 69、规模承接 53、流量能力 73。估算值仅供参考，非实测效果，不承诺成交/ROI。"
+  },
+  "charts": {
+   "dimensions": [
+    {
+     "id": "D-A",
+     "name": "导流份额",
+     "plain": "视频带来的进房人数占比",
+     "score": 59.9,
+     "level": "low",
+     "estimated": true,
+     "source": "estimated"
+    },
+    {
+     "id": "D-B",
+     "name": "引流效率",
+     "plain": "看到的人有多大比例真的进房",
+     "score": 68.9,
+     "level": "medium",
+     "estimated": true,
+     "source": "estimated"
+    },
+    {
+     "id": "D-C",
+     "name": "规模与承接",
+     "plain": "来的人多不多、接不接得住",
+     "score": 53.2,
+     "level": "low",
+     "estimated": true,
+     "source": "estimated"
+    },
+    {
+     "id": "D-D",
+     "name": "内容流量能力",
+     "plain": "视频本身拿流量的能力",
+     "score": 72.8,
+     "level": "medium",
+     "estimated": true,
+     "source": "estimated"
+    }
+   ],
+   "content_dimensions": [
+    {
+     "id": "",
+     "name": "导流份额",
+     "plain": null,
+     "score": 89.67,
+     "level": "high"
+    },
+    {
+     "id": "",
+     "name": "引流效率",
+     "plain": null,
+     "score": 66.83,
+     "level": "medium"
+    },
+    {
+     "id": "",
+     "name": "规模与承接",
+     "plain": null,
+     "score": 79.14,
+     "level": "medium"
+    },
+    {
+     "id": "",
+     "name": "内容流量能力",
+     "plain": null,
+     "score": 90.06,
+     "level": "high"
+    }
+   ],
+   "estimated_count": 4,
+   "estimated": true,
+   "estimated_version": "r8",
+   "features": {
+    "hook": 58.0,
+    "proof": 57.0,
+    "mechanism": 66.0,
+    "cta": 56.0
+   },
+   "basic_assessment": {
+    "content_power_basic": 63.8,
+    "dimensions": [
+     {
+      "id": "D-A",
+      "name": "导流份额",
+      "score": 59.9,
+      "estimated": true,
+      "source": "estimated"
+     },
+     {
+      "id": "D-B",
+      "name": "引流效率",
+      "score": 68.9,
+      "estimated": true,
+      "source": "estimated"
+     },
+     {
+      "id": "D-C",
+      "name": "规模与承接",
+      "score": 53.2,
+      "estimated": true,
+      "source": "estimated"
+     },
+     {
+      "id": "D-D",
+      "name": "内容流量能力",
+      "score": 72.8,
+      "estimated": true,
+      "source": "estimated"
+     }
+    ],
+    "explanation": "离线基础评估：内容导流力约 63.8 分（字幕/文案文件，6 段/9 帧）；钩子 66 分；证明 67 分；机制 46 分；CTA 50 分；四维基础：导流份额 60、引流效率 69、规模承接 53、流量能力 73。估算值仅供参考，非实测效果，不承诺成交/ROI。",
+    "features": {
+     "hook": 66.0,
+     "proof": 67.0,
+     "mechanism": 45.5,
+     "cta": 50.0,
+     "structure": 93.0,
+     "duration_s": 33.7,
+     "segments_n": 6,
+     "keyframes_n": 9,
+     "transcript_source": "字幕/文案文件",
+     "transcript_missing": false
+    },
+    "estimated": true,
+    "generated_by": "rule",
+    "mode": "offline",
+    "summary": "离线基础评估：内容导流力约 63.8 分（字幕/文案文件，6 段/9 帧）；钩子 66 分；证明 67 分；机制 46 分；CTA 50 分；四维基础：导流份额 60、引流效率 69、规模承接 53、流量能力 73。估算值仅供参考，非实测效果，不承诺成交/ROI。"
+   },
+   "indicators": [],
+   "series": [
+    {
+     "segment_id": "seg_01",
+     "start": 0.09,
+     "end": 6.29,
+     "role": "hook",
+     "label": "开头钩子",
+     "heat": 50.0,
+     "level": "low"
+    },
+    {
+     "segment_id": "seg_02",
+     "start": 6.29,
+     "end": 19.19,
+     "role": "mechanism",
+     "label": "福利机制",
+     "heat": 50.0,
+     "level": "low"
+    },
+    {
+     "segment_id": "seg_03",
+     "start": 19.19,
+     "end": 19.73,
+     "role": "product",
+     "label": "产品与卖点",
+     "heat": 50.0,
+     "level": "low"
+    },
+    {
+     "segment_id": "seg_04",
+     "start": 20.12,
+     "end": 23.7,
+     "role": "product",
+     "label": "产品与卖点",
+     "heat": 50.0,
+     "level": "low"
+    },
+    {
+     "segment_id": "seg_05",
+     "start": 23.7,
+     "end": 31.0,
+     "role": "product",
+     "label": "产品与卖点",
+     "heat": 50.0,
+     "level": "low"
+    },
+    {
+     "segment_id": "seg_06",
+     "start": 31.0,
+     "end": 33.41,
+     "role": "cta",
+     "label": "进房引导",
+     "heat": 50.0,
+     "level": "low"
+    }
+   ],
+   "chart_types": [
+    "radar",
+    "dimension_bars",
+    "indicator_table",
+    "timeline_heat"
+   ],
+   "explain": {
+    "score_100": "分数为 0-100 的内容侧评估，越高代表导流潜力越好",
+    "confidence_low": "缺少口播或数据不足时，结论仅供参考",
+    "estimated": "标记「估算」的维度由内容特征估算，非实测"
+   }
+  },
+  "segment_advice": [
+   {
+    "id": "sa_step_01",
+    "time_range": {
+     "start": 0.09,
+     "end": 6.29,
+     "label": "0.09-6.29s"
+    },
+    "segment_id": null,
+    "role": "hook",
+    "role_label": "开头钩子",
+    "transcript": "89不是一瓶，89，也不是2瓶，为了卡姿兰25周年宠粉，老板直接大放假。",
+    "visual_fact": "",
+    "keyframe_url": null,
+    "issue": "开头这句「89不是一瓶，89，也不是2瓶，为了卡姿兰25周年宠粉，老板直接大放假。」没有点名人群或具体问题，观众缺少停下来的理由",
+    "before": "89不是一瓶，89，也不是2瓶，为了卡姿兰25周年宠粉，老板直接大放假。",
+    "after": "把开头改成点名人群+问题：例如「目标人群、89不是一瓶，89，也不是2瓶，为了卡姿…」；先给结果/冲突，再展开",
+    "visual_fix": {
+     "time_range": "0.09-6.29s",
+     "keyframe_url": null,
+     "action": "在 1.3 秒的关键帧上放大/加字幕，突出画面重点"
+    },
+    "expected": "前 3 秒决定观众是否继续看，点名人群+问题比平铺直叙更有效",
+    "priority": "P0",
+    "why": "前 3 秒决定观众是否继续看，点名人群+问题比平铺直叙更有效"
+   },
+   {
+    "id": "sa_step_02",
+    "time_range": {
+     "start": 6.29,
+     "end": 19.19,
+     "label": "6.29-19.19s"
+    },
+    "segment_id": null,
+    "role": "mechanism",
+    "role_label": "福利机制",
+    "transcript": "今天下单一瓶粉底液到手一瓶粉底液送便携卸妆湿巾，粉底液试用装，黑瓷贴贴霜爆款唇部精华面定制黑瓷散粉和定制绵软粉扑，买一次直接够用一整年。",
+    "visual_fact": "",
+    "keyframe_url": null,
+    "issue": "机制信息已有，但「今天下单一瓶粉底液到手一瓶粉底液送便携卸妆湿巾，粉底液试用装」缺少适用条件/限制说明",
+    "before": "今天下单一瓶粉底液到手一瓶粉底液送便携卸妆湿巾，粉底液试用装，黑瓷贴贴霜爆款唇部精华面定制黑瓷散粉和定制绵软粉扑，买一次直接够用一整年。",
+    "after": "在「今天下单一瓶粉底液到手一瓶粉底液」后补适用条件（人群/库存/时间限制）和进房动作，避免误解",
+    "visual_fix": {
+     "time_range": "6.29-19.19s",
+     "keyframe_url": null,
+     "action": "在 17.3 秒的关键帧上放大/加字幕，突出画面重点"
+    },
+    "expected": "说清能拿到什么，观众才更愿意进直播间",
+    "priority": "P1",
+    "why": "说清能拿到什么，观众才更愿意进直播间"
+   },
+   {
+    "id": "sa_step_03",
+    "time_range": {
+     "start": 19.19,
+     "end": 19.73,
+     "label": "19.19-19.73s"
+    },
+    "segment_id": null,
+    "role": "product",
+    "role_label": "产品与卖点",
+    "transcript": "什么？",
+    "visual_fact": "",
+    "keyframe_url": null,
+    "issue": "产品这一段「什么？」没有说清这是什么产品/适合谁",
+    "before": "什么？",
+    "after": "在「什么？」后补一句产品和适用人群/场景（按本片实际产品填），让观众对号入座",
+    "visual_fix": {
+     "time_range": "19.19-19.73s",
+     "keyframe_url": null,
+     "action": "在 19.1 秒的关键帧上放大/加字幕，突出画面重点"
+    },
+    "expected": "观众需要快速知道这是什么产品、对谁有用",
+    "priority": "P1",
+    "why": "观众需要快速知道这是什么产品、对谁有用"
+   },
+   {
+    "id": "sa_step_04",
+    "time_range": {
+     "start": 20.12,
+     "end": 23.7,
+     "label": "20.12-23.7s"
+    },
+    "segment_id": null,
+    "role": "product",
+    "role_label": "产品与卖点",
+    "transcript": "你说的是那个妆前隔离遮瑕，提亮多效合一的小奶猫。",
+    "visual_fact": "",
+    "keyframe_url": null,
+    "issue": "产品信息已有，但「你说的是那个妆前隔离遮瑕，提亮多效合一的小奶猫。」偏泛，没有和具体人群/场景绑定",
+    "before": "你说的是那个妆前隔离遮瑕，提亮多效合一的小奶猫。",
+    "after": "把「你说的是那个妆前隔离遮瑕，提亮多效合一的」的卖点翻译成「对谁、在什么场景有用」，再补一个画面证明",
+    "visual_fix": {
+     "time_range": "20.12-23.7s",
+     "keyframe_url": null,
+     "action": "在 19.1 秒的关键帧上放大/加字幕，突出画面重点"
+    },
+    "expected": "观众需要快速知道这是什么产品、对谁有用",
+    "priority": "P1",
+    "why": "观众需要快速知道这是什么产品、对谁有用"
+   },
+   {
+    "id": "sa_step_05",
+    "time_range": {
+     "start": 23.7,
+     "end": 31.0,
+     "label": "23.7-31s"
+    },
+    "segment_id": null,
+    "role": "product",
+    "role_label": "产品与卖点",
+    "transcript": "粉底液是那个一秒遮瑕提亮3s，get高级清透柔雾妆，24h水润持妆不暗沉的。",
+    "visual_fact": "",
+    "keyframe_url": null,
+    "issue": "产品信息已有，但「粉底液是那个一秒遮瑕提亮3s，get高级清透柔雾妆，24h水」偏泛，没有和具体人群/场景绑定",
+    "before": "粉底液是那个一秒遮瑕提亮3s，get高级清透柔雾妆，24h水润持妆不暗沉的。",
+    "after": "把「粉底液是那个一秒遮瑕提亮3s，get高级」的卖点翻译成「对谁、在什么场景有用」，再补一个画面证明",
+    "visual_fix": {
+     "time_range": "23.7-31s",
+     "keyframe_url": null,
+     "action": "在 24.4 秒的关键帧上放大/加字幕，突出画面重点"
+    },
+    "expected": "观众需要快速知道这是什么产品、对谁有用",
+    "priority": "P1",
+    "why": "观众需要快速知道这是什么产品、对谁有用"
+   },
+   {
+    "id": "sa_step_06",
+    "time_range": {
+     "start": 31.0,
+     "end": 33.41,
+     "label": "31-33.41s"
+    },
+    "segment_id": null,
+    "role": "cta",
+    "role_label": "进房引导",
+    "transcript": "粉底液不说了，赶紧去拍吧。",
+    "visual_fact": "",
+    "keyframe_url": null,
+    "issue": "结尾「粉底液不说了，赶紧去拍吧。」没有明确的进直播间指令",
+    "before": "粉底液不说了，赶紧去拍吧。",
+    "after": "把结尾「粉底液不说了，赶紧去拍吧。」换成明确动作：点关注+预约，开播进直播间看实物；补一个现在进的理由（权益/时间，未确认不写）",
+    "visual_fix": {
+     "time_range": "31-33.41s",
+     "keyframe_url": null,
+     "action": "在 31.6 秒的关键帧上放大/加字幕，突出画面重点"
+    },
+    "expected": "观众需要被明确告知下一步动作",
+    "priority": "P0",
+    "why": "观众需要被明确告知下一步动作"
+   }
+  ],
+  "structured_advice": {
+   "summary": "这条视频的内容导流力是 90.7 分（标杆样板）；最值得先改的是「证明充分但缺少明确购买理由」——补 2 类机制（赠品/价格/限时）并给出算式；优先改：开头这句「89不是一瓶，89，也不是2瓶，为了卡姿兰25周年宠粉，老板直接大放假。」没有点名人群或具体问题，观众缺少停下。",
+   "steps": [
+    {
+     "order": 1,
+     "time_range": "0.09-6.29s",
+     "start": 0.09,
+     "end": 6.29,
+     "role": "hook",
+     "quote": "89不是一瓶，89，也不是2瓶，为了卡姿兰25周年宠粉，老板直接大放假。",
+     "issue": "开头这句「89不是一瓶，89，也不是2瓶，为了卡姿兰25周年宠粉，老板直接大放假。」没有点名人群或具体问题，观众缺少停下来的理由",
+     "rewrite": "把开头改成点名人群+问题：例如「目标人群、89不是一瓶，89，也不是2瓶，为了卡姿…」；先给结果/冲突，再展开",
+     "visual": "在 1.3 秒的关键帧上放大/加字幕，突出画面重点",
+     "why": "前 3 秒决定观众是否继续看，点名人群+问题比平铺直叙更有效",
+     "priority": "P0"
+    },
+    {
+     "order": 2,
+     "time_range": "6.29-19.19s",
+     "start": 6.29,
+     "end": 19.19,
+     "role": "mechanism",
+     "quote": "今天下单一瓶粉底液到手一瓶粉底液送便携卸妆湿巾，粉底液试用装，黑瓷贴贴霜爆款唇部精华面定制黑瓷散粉和定制绵软粉扑，买一次直接够用一整年。",
+     "issue": "机制信息已有，但「今天下单一瓶粉底液到手一瓶粉底液送便携卸妆湿巾，粉底液试用装」缺少适用条件/限制说明",
+     "rewrite": "在「今天下单一瓶粉底液到手一瓶粉底液」后补适用条件（人群/库存/时间限制）和进房动作，避免误解",
+     "visual": "在 17.3 秒的关键帧上放大/加字幕，突出画面重点",
+     "why": "说清能拿到什么，观众才更愿意进直播间",
+     "priority": "P1"
+    },
+    {
+     "order": 3,
+     "time_range": "19.19-19.73s",
+     "start": 19.19,
+     "end": 19.73,
+     "role": "product",
+     "quote": "什么？",
+     "issue": "产品这一段「什么？」没有说清这是什么产品/适合谁",
+     "rewrite": "在「什么？」后补一句产品和适用人群/场景（按本片实际产品填），让观众对号入座",
+     "visual": "在 19.1 秒的关键帧上放大/加字幕，突出画面重点",
+     "why": "观众需要快速知道这是什么产品、对谁有用",
+     "priority": "P1"
+    },
+    {
+     "order": 4,
+     "time_range": "20.12-23.7s",
+     "start": 20.12,
+     "end": 23.7,
+     "role": "product",
+     "quote": "你说的是那个妆前隔离遮瑕，提亮多效合一的小奶猫。",
+     "issue": "产品信息已有，但「你说的是那个妆前隔离遮瑕，提亮多效合一的小奶猫。」偏泛，没有和具体人群/场景绑定",
+     "rewrite": "把「你说的是那个妆前隔离遮瑕，提亮多效合一的」的卖点翻译成「对谁、在什么场景有用」，再补一个画面证明",
+     "visual": "在 19.1 秒的关键帧上放大/加字幕，突出画面重点",
+     "why": "观众需要快速知道这是什么产品、对谁有用",
+     "priority": "P1"
+    },
+    {
+     "order": 5,
+     "time_range": "23.7-31s",
+     "start": 23.7,
+     "end": 31.0,
+     "role": "product",
+     "quote": "粉底液是那个一秒遮瑕提亮3s，get高级清透柔雾妆，24h水润持妆不暗沉的。",
+     "issue": "产品信息已有，但「粉底液是那个一秒遮瑕提亮3s，get高级清透柔雾妆，24h水」偏泛，没有和具体人群/场景绑定",
+     "rewrite": "把「粉底液是那个一秒遮瑕提亮3s，get高级」的卖点翻译成「对谁、在什么场景有用」，再补一个画面证明",
+     "visual": "在 24.4 秒的关键帧上放大/加字幕，突出画面重点",
+     "why": "观众需要快速知道这是什么产品、对谁有用",
+     "priority": "P1"
+    },
+    {
+     "order": 6,
+     "time_range": "31-33.41s",
+     "start": 31.0,
+     "end": 33.41,
+     "role": "cta",
+     "quote": "粉底液不说了，赶紧去拍吧。",
+     "issue": "结尾「粉底液不说了，赶紧去拍吧。」没有明确的进直播间指令",
+     "rewrite": "把结尾「粉底液不说了，赶紧去拍吧。」换成明确动作：点关注+预约，开播进直播间看实物；补一个现在进的理由（权益/时间，未确认不写）",
+     "visual": "在 31.6 秒的关键帧上放大/加字幕，突出画面重点",
+     "why": "观众需要被明确告知下一步动作",
+     "priority": "P0"
+    }
+   ],
+   "generated_by": "rule"
+  },
+  "glossary": [
+   {
+    "id": "content_power",
+    "label": "内容导流力",
+    "definition": "这条视频把观众带进直播间的综合能力",
+    "how_to_judge": "看总分和四个方向：越高说明内容越能带来直播间流量。",
+    "for_value": "本片 90.7 / 100 分：S-标杆样板。",
+    "current_value": "本片 90.7 / 100 分：S-标杆样板。",
+    "current_reading": "诊断后显示",
+    "aliases": [
+     "导流力",
+     "内容分",
+     "content_score"
+    ],
+    "related": [],
+    "level": "basic",
+    "current_value_display": "本片 90.7 / 100 分：S-标杆样板。"
+   },
+   {
+    "id": "hook_power",
+    "label": "钩子力",
+    "definition": "开头 3 秒能不能让人停下来",
+    "how_to_judge": "看前 3 秒有没有点名人群、说清问题或利益。",
+    "for_value": "本片开头：89不是一瓶，89，也不是2瓶，为了卡姿兰25周年宠粉，老板直接大放假。…",
+    "current_value": "本片开头：89不是一瓶，89，也不是2瓶，为了卡姿兰25周年宠粉，老板直接大放假。…",
+    "current_reading": "诊断后显示",
+    "aliases": [
+     "钩子",
+     "hook"
+    ],
+    "related": [],
+    "level": "basic",
+    "current_value_display": "本片开头：89不是一瓶，89，也不是2瓶，为了卡姿兰25周年宠粉，老板直接大放假。…"
+   },
+   {
+    "id": "proof_power",
+    "label": "证明力",
+    "definition": "有没有让人看到效果的真实证据",
+    "how_to_judge": "看有没有上脸、对比、测试或具体参数。",
+    "for_value": "本片有 2 段出现证明/演示内容，例如「今天下单一瓶粉底液到手一瓶粉底液送便携卸妆湿巾，粉底液试用装，黑瓷贴贴霜…」",
+    "current_value": "本片有 2 段出现证明/演示内容，例如「今天下单一瓶粉底液到手一瓶粉底液送便携卸妆湿巾，粉底液试用装，黑瓷贴贴霜…」",
+    "current_reading": "诊断后显示",
+    "aliases": [
+     "证据力",
+     "proof"
+    ],
+    "related": [],
+    "level": "basic",
+    "current_value_display": "本片有 2 段出现证明/演示内容，例如「今天下单一瓶粉底液到手一瓶粉底液送便携卸妆湿巾，粉底液试用装，黑瓷贴贴霜…」"
+   },
+   {
+    "id": "mechanism_power",
+    "label": "机制力",
+    "definition": "有没有给出“现在买”的理由",
+    "how_to_judge": "看赠品、价格、限时或保障有没有讲清楚。",
+    "for_value": "本片有 1 段讲到权益/机制，例如「今天下单一瓶粉底液到手一瓶粉底液送便携卸妆湿巾，粉底液试用装，黑瓷贴贴霜…」",
+    "current_value": "本片有 1 段讲到权益/机制，例如「今天下单一瓶粉底液到手一瓶粉底液送便携卸妆湿巾，粉底液试用装，黑瓷贴贴霜…」",
+    "current_reading": "诊断后显示",
+    "aliases": [
+     "转化机制",
+     "mechanism"
+    ],
+    "related": [],
+    "level": "basic",
+    "current_value_display": "本片有 1 段讲到权益/机制，例如「今天下单一瓶粉底液到手一瓶粉底液送便携卸妆湿巾，粉底液试用装，黑瓷贴贴霜…」"
+   },
+   {
+    "id": "cta_power",
+    "label": "进房引导（CTA）",
+    "definition": "结尾有没有让观众进直播间的明确动作",
+    "how_to_judge": "看有没有“点进直播间”的指令 + 时间 + 专属福利。",
+    "for_value": "本片结尾有进房相关表述，例如「粉底液不说了，赶紧去拍吧。…」",
+    "current_value": "本片结尾有进房相关表述，例如「粉底液不说了，赶紧去拍吧。…」",
+    "current_reading": "诊断后显示",
+    "aliases": [
+     "CTA",
+     "引导力",
+     "进房引导",
+     "cta"
+    ],
+    "related": [],
+    "level": "basic",
+    "current_value_display": "本片结尾有进房相关表述，例如「粉底液不说了，赶紧去拍吧。…」"
+   },
+   {
+    "id": "dei",
+    "label": "DEI（导流效果指数）",
+    "definition": "把多个效果方向合成的一个 0–100 综合分",
+    "how_to_judge": "看总分和档位；分数越高，整体导流效果越好。",
+    "for_value": "本片 90.7：表现优秀。",
+    "current_value": 90.7,
+    "current_reading": "暂无",
+    "aliases": [
+     "DEI",
+     "导流效果指数",
+     "导流效果分"
+    ],
+    "related": [],
+    "level": "basic"
+   },
+   {
+    "id": "score_total",
+    "label": "综合得分",
+    "definition": "所有评估项汇总后的 0–100 分",
+    "how_to_judge": "先看档位，再看四个方向里最低的一项。",
+    "for_value": "本片 90.7：表现优秀。",
+    "current_value": 90.7,
+    "current_reading": "暂无",
+    "aliases": [
+     "总分",
+     "综合分"
+    ],
+    "related": [],
+    "level": "basic"
+   },
+   {
+    "id": "tier",
+    "label": "分数档位",
+    "definition": "把分数分成标杆/值得/及格/待改/重做五档",
+    "how_to_judge": "看档位标签，并和同类视频比位置；档位是相对的。",
+    "for_value": "本片分档：S-标杆样板",
+    "current_value": "本片分档：S-标杆样板",
+    "current_reading": "诊断后显示",
+    "aliases": [
+     "档位",
+     "分档",
+     "分档"
+    ],
+    "related": [],
+    "level": "basic",
+    "current_value_display": "本片分档：S-标杆样板"
+   },
+   {
+    "id": "dimension_score",
+    "label": "维度分",
+    "definition": "几个评估方向各自的 0–100 分",
+    "how_to_judge": "看每个方向的高低，先补最低的那个方向。",
+    "for_value": "本片 暂无：诊断后显示。",
+    "current_value": "暂无",
+    "current_reading": "暂无",
+    "aliases": [
+     "维度得分",
+     "方向分"
+    ],
+    "related": [],
+    "level": "basic"
+   },
+   {
+    "id": "indicator_score",
+    "label": "指标分",
+    "definition": "每个观察点各自的 0–100 分",
+    "how_to_judge": "用来定位问题出在哪：先看低分观察点，再看它属于哪个方向。",
+    "for_value": "本片 暂无：诊断后显示。",
+    "current_value": "暂无",
+    "current_reading": "暂无",
+    "aliases": [
+     "指标得分",
+     "观察点分"
+    ],
+    "related": [],
+    "level": "basic"
+   },
+   {
+    "id": "timeline_segment",
+    "label": "时间轴分段",
+    "definition": "按时间把视频分成开场/产品/证明/引导等段",
+    "how_to_judge": "一段一段看：每段说了什么、画面给了什么、建议改什么。",
+    "for_value": "本片共 6 段，可按时间段逐段看建议",
+    "current_value": "本片共 6 段，可按时间段逐段看建议",
+    "current_reading": "诊断后显示",
+    "aliases": [
+     "分段",
+     "时间轴"
+    ],
+    "related": [],
+    "level": "basic",
+    "current_value_display": "本片共 6 段，可按时间段逐段看建议"
+   },
+   {
+    "id": "keyframe",
+    "label": "关键帧",
+    "definition": "视频里关键时刻的截图",
+    "how_to_judge": "点任意关键帧，画面会跳到对应时间，方便对照台词。",
+    "for_value": "本片索引含 9 张关键帧",
+    "current_value": "本片索引含 9 张关键帧",
+    "current_reading": "诊断后显示",
+    "aliases": [
+     "关键画面",
+     "截图"
+    ],
+    "related": [],
+    "level": "basic",
+    "current_value_display": "本片索引含 9 张关键帧"
+   }
+  ],
+  "glossary_ids": [
+   "content_power",
+   "hook_power",
+   "proof_power",
+   "mechanism_power",
+   "cta_power",
+   "dei",
+   "score_total",
+   "tier",
+   "dimension_score",
+   "indicator_score",
+   "timeline_segment",
+   "keyframe",
+   "timeline",
+   "hook",
+   "proof"
+  ],
+  "index_status": "indexed",
+  "index_url": "/api/videos/sample-43/index"
+ }
+}

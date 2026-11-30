@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LIVEFLOW Quant Studio · 导流短视频量化工作台</title>
+<meta name="description" content="LIVEFLOW · 美妆导流短视频工作台：填写推广信息生成可照拍脚本，拍完上传视频做内容诊断；本地运行，数据留在你的电脑。">
+<meta name="theme-color" content="#0B1220">
+<link rel="icon" type="image/svg+xml" href="assets/brand/favicon.svg">
+<link rel="icon" sizes="32x32" href="assets/brand/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/brand/favicon-180.png">
+<link rel="stylesheet" href="assets/design-tokens.css">
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/motion.css">
+<link rel="stylesheet" href="css/workspace.css">
+<link rel="stylesheet" href="assets/design-tokens-v2.css">
+<link rel="stylesheet" href="css/theme-customer.css">
+<link rel="stylesheet" href="assets/design-tokens-v3.css">
+<link rel="stylesheet" href="assets/design-tokens-v3_1.css">
+<link rel="stylesheet" href="assets/design-tokens-v3_2.css">
+</head>
+<body>
+<a class="skip-link" href="#view">跳到主内容</a>
+<div class="bg-fx" aria-hidden="true">
+  <div class="bg-grid"></div>
+  <div class="bg-glow bg-glow-a"></div>
+  <div class="bg-glow bg-glow-b"></div>
+</div>
+
+<div class="app" id="app">
+  <!-- ============================ Sidebar ============================ -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <img class="brand-logo" src="assets/brand/logo-lockup-dark.svg" alt="LIVEFLOW Quant Studio" width="151" height="44">
+    </div>
+    <div class="brand-sub">
+      <span>美妆导流短视频工作台</span>
+      <span class="ver" data-provider-only>v2.0.0-frozen</span>
+    </div>
+
+    <nav class="nav" id="nav" aria-label="主导航">
+      <div class="nav-label">我的工作</div>
+      <a class="nav-item" href="#/home" data-route="home">
+        <span class="nav-ico" data-icon="home"></span><span class="nav-txt">首页</span>
+      </a>
+      <a class="nav-item" href="#/survey" data-route="survey">
+        <span class="nav-ico" data-icon="edit"></span><span class="nav-txt">量表填写</span>
+      </a>
+      <a class="nav-item" href="#/workspace" data-route="workspace">
+        <span class="nav-ico" data-icon="workspace"></span><span class="nav-txt">我的视频</span>
+      </a>
+      <a class="nav-item" href="#/diagnose" data-route="diagnose">
+        <span class="nav-ico" data-icon="analyze"></span><span class="nav-txt">视频诊断</span>
+      </a>
+      <a class="nav-item" href="#/assistant" data-route="assistant">
+        <span class="nav-ico" data-icon="assistant"></span><span class="nav-txt">帮我看看</span>
+      </a>
+      <div class="nav-label" data-provider-only>服务商内部</div>
+      <a class="nav-item" href="#/dashboard" data-route="dashboard" data-provider-only>
+        <span class="nav-ico" data-icon="dashboard"></span><span class="nav-txt">工作台</span>
+      </a>
+      <a class="nav-item" href="#/cases" data-route="cases" data-provider-only>
+        <span class="nav-ico" data-icon="cases"></span><span class="nav-txt">案例库</span><span class="nav-count" id="navCaseCount">54</span>
+      </a>
+      <a class="nav-item" href="#/model" data-route="model" data-provider-only>
+        <span class="nav-ico" data-icon="model"></span><span class="nav-txt">模型与口径</span>
+      </a>
+      <a class="nav-item" href="#/skill" data-route="skill" data-provider-only>
+        <span class="nav-ico" data-icon="skill"></span><span class="nav-txt">技能与评测</span>
+      </a>
+      <a class="nav-item" href="#/provider" data-route="provider" data-provider-only>
+        <span class="nav-ico" data-icon="settings"></span><span class="nav-txt">模式与数据</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-foot">
+      <div class="status-card" id="sysStatus" role="status">
+        <div class="status-row"><span class="status-dot" data-k="api"></span><span class="status-label">服务状态</span><span class="status-val" data-k="apiVal">检测中…</span></div>
+        <div class="status-row"><span class="status-dot" data-k="ai"></span><span class="status-label">AI 助手</span><span class="status-val" data-k="aiVal">检测中…</span></div>
+        <div class="status-row"><span class="status-dot" data-k="data"></span><span class="status-label">数据</span><span class="status-val" data-k="dataVal">本地内置</span></div>
+      </div>
+      <div class="sidebar-note">本地全栈原型 · 零 CDN · 离线可用</div>
+    </div>
+  </aside>
+
+  <!-- ============================ Main ============================ -->
+  <div class="main">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" id="menuBtn" type="button" aria-label="打开导航" aria-expanded="false" aria-controls="sidebar">
+        <span data-icon="menu"></span>
+      </button>
+      <div class="topbar-inner">
+        <div class="crumb" id="crumb">
+          <span class="crumb-root">LIVEFLOW</span><span class="crumb-sep">/</span><span class="crumb-page" id="crumbPage">工作台</span>
+        </div>
+        <div class="topbar-badges">
+          <span class="badge" id="badgeApi" data-state="pending"><i class="bdot"></i><span class="btxt">API 检测中</span></span>
+          <span class="badge" id="badgeAI" data-state="pending"><i class="bdot"></i><span class="btxt">DeepSeek 检测中</span></span>
+          <span class="badge badge-ghost" id="badgeModel" data-provider-only><i class="bdot"></i><span class="btxt">model_spec_v2 · frozen</span></span>
+          <button class="icon-btn" type="button" data-action="settings" title="设置（AI 助手 / 模型）" aria-label="设置">
+            <span data-icon="settings"></span>
+          </button>
+          <a class="icon-btn" href="#/skill" title="服务商功能" aria-label="服务商功能" data-provider-only>
+            <span data-icon="help"></span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main class="view" id="view" tabindex="-1">
+      <noscript><div class="empty"><h3>需要启用 JavaScript</h3><p>LIVEFLOW Quant Studio 是纯前端单页应用，请在浏览器设置中启用 JavaScript。</p></div></noscript>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-left">
+        <span class="footer-brand">LIVEFLOW · 美妆导流工作台</span>
+        <span class="footer-sep">·</span>
+        <span>v3.2.0 · 客户版</span>
+      </div>
+      <div class="footer-right">
+        <span id="footerSource" class="muted">本地运行 · 数据留在你的电脑</span>
+        <span class="footer-sep">·</span>
+        <span>评分与建议用于内容诊断，不承诺成交 / ROI</span>
+      </div>
+    </footer>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toastWrap" aria-live="assertive" aria-atomic="true"></div>
+<div id="modalRoot"></div>
+<div id="drawerRoot"></div>
+<div id="lf-diag" hidden></div>
+
+<script>
+/* bootstrap namespace first — page modules register LF.pages at load time */
+window.LF = window.LF || {};
+window.LF.pages = window.LF.pages || {};
+window.LF.charts = window.LF.charts || {};
+window.LF.util = window.LF.util || {};
+window.LF.api = window.LF.api || {};
+window.LF.interactions = window.LF.interactions || {};
+window.LF.state = window.LF.state || { data: {} };
+/* 演示/截图种子：在 mode.js 首启门之前写入（?seed=complete|reset） */
+(function () {
+  try {
+    var q = new URLSearchParams(location.search);
+    var seed = q.get('seed');
+    var demo = q.get('demo');
+    if (q.get('noanim') === '1') document.documentElement.classList.add('lf-no-anim');
+    if (seed === 'complete' || demo === '1') {
+      var ans = {
+        M1: { value: 'library', label: '从产品库选（粉底液）' },
+        M2: { value: 'specific', label: '特定人群' }, 'M2.F1': { value: '油皮下午就暗沉脱妆', label: '油皮下午就暗沉脱妆' }, 'M2.F2': { value: 'commute', label: '通勤/上班' },
+        M3: { value: 'mine', label: '我有想重点讲的卖点' }, 'M3.F1': { value: '24 小时持妆不暗沉、一秒遮瑕', label: '24 小时持妆不暗沉、一秒遮瑕' }, 'M3.F2': { value: 'cake', label: '卡粉/假面' },
+        M4: { value: ['product', 'face', 'ba'], label: '产品实拍、真人上脸演示、前后对比' },
+        M5: { value: ['price', 'gift'], label: '直播价/专属价、赠品/加赠' }, 'M5.F1': { value: '直播价 89、拍一发六、今晚 20:00–24:00、限量 300 单', label: '直播价 89、拍一发六、今晚 20:00–24:00' }, 'M5.F2': { value: 'price', label: '价格最低' },
+        M6: { value: 'scheduled', label: '预告（稍后开播）' }, 'M6.F1': { value: '今晚 8 点', label: '今晚 8 点' },
+        M7: { value: 'face', label: '真人出镜' },
+        M8: { value: '30', label: '30 秒' }
+      };
+      var modules = {};
+      ['M1','M2','M3','M4','M5','M6','M7','M8'].forEach(function (m) { modules[m] = { title: m, answers: {} }; });
+      Object.keys(ans).forEach(function (qid) { var m = qid.split('.')[0]; modules[m].answers[qid] = Object.assign({ question: qid, skipped: false, default_applied: '' }, ans[qid]); });
+      var brief = { schema_version: '2.0', completed: true, brand: '卡姿兰', category: '底妆', modules: modules, defaults_applied: [{ question: 'M5.F2', value: 'price' }], skipped: [], limits: { max_screens: 14, max_followups: 6 } };
+      localStorage.setItem('lf_brief_v1', JSON.stringify(brief));
+    } else if (seed === 'reset') {
+      localStorage.removeItem('lf_brief_v1');
+      localStorage.removeItem('lf_survey_draft_v1');
+    }
+  } catch (e) { /* noop */ }
+})();
+</script>
+<script src="js/data-fallback.js"></script>
+<script src="js/content/glossary.js"></script>
+<script src="js/content/glossary_v3_1.js"></script>
+<script src="js/content/plain_language.js"></script>
+<script src="js/content/advice_library.js"></script>
+<script src="js/content/compliance.js"></script>
+<script src="js/content/survey_copy.js"></script>
+<script src="js/content/script_copy.js"></script>
+<script src="js/content/script/script_templates.js"></script>
+<script src="js/content/script/script_engine.js"></script>
+<script src="assets/brand/icons.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/features/motion.js"></script>
+<script src="js/features/mode.js"></script>
+<script src="js/api.js"></script>
+<script src="js/features/interactions.js"></script>
+<script src="js/features/customer-mode.js"></script>
+<script src="js/features/survey-core.js"></script>
+<script src="js/features/script-core.js"></script>
+<script src="js/pages/dashboard.js"></script>
+<script src="js/pages/analyze.js"></script>
+<script src="js/pages/diagnose.js"></script>
+<script src="js/pages/video.js"></script>
+<script src="js/pages/cases.js"></script>
+<script src="js/pages/model.js"></script>
+<script src="js/pages/assistant.js"></script>
+<script src="js/pages/skill.js"></script>
+<script src="js/pages/home.js"></script>
+<script src="js/pages/survey.js"></script>
+<script src="js/pages/script.js"></script>
+<script src="js/features/workspace.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

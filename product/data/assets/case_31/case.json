@@ -1,0 +1,858 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at": "2026-11-06T19:05:43+08:00",
+  "fid": 31,
+  "title": "31 · 花间颂 · 粉底液",
+  "caliber_notes": [
+    "dei_content（兼容字段 dei_demo）：内容代理口径，仅凭视频内容评估——工具默认按 7:3 融合实测维度与内容代理，即 examples/outputs_v2/08_score_v2.json 的 DEI；含内容代理与类别先验，calibration_status=provisional，置信度较低。",
+    "dei_measured：实测口径（冻结模型测量），提供直播间指标后的校准测量；来自 indicator_scores.csv 的 DEI，与 samples.json 的 dei_measured 一致。",
+    "两个口径并列展示、不混用；报告/分析接口（/api/analyze）返回的是 dei_content 口径。"
+  ],
+  "basic": {
+    "fid": 31,
+    "batch": "D",
+    "brand": "花间颂",
+    "category": "粉底液",
+    "price_band": "50-100",
+    "duration_s": 29.05,
+    "data_grade": "L1",
+    "data_grade_label": "主目标（L1，高置信 Y）",
+    "train_set": "L1_main",
+    "archetype_model": "K2",
+    "archetype_model_label": "效果证明型",
+    "archetype_detected": "K2",
+    "archetype": "K2",
+    "archetype_label": "效果证明型",
+    "archetype_secondary": null,
+    "dual_label": 0,
+    "intent_model": "B",
+    "intent_model_label": "弱进房",
+    "intent_detected": "A",
+    "intent": "A",
+    "intent_label": "强进房",
+    "intent_group": "A",
+    "e_group": null,
+    "y_share": 0.494,
+    "y_share_pct": 49.4,
+    "y_share_conf": "high",
+    "y_share_source": "screenshot_video_badge",
+    "y_metric": "share",
+    "y_metric_label": "实测份额",
+    "y_share_label": "49.4%（实测份额）",
+    "v1_score": 74.35,
+    "v1_tier": "A",
+    "dei": 73.8843,
+    "dei_measured": 73.8843,
+    "dei_measured_tier": "S",
+    "dei_measured_tier_label": "S-标杆",
+    "dei_content": 70.25,
+    "dei_content_tier": "S",
+    "dei_content_tier_label": "S-标杆",
+    "dei_caliber": "measured+content_proxy",
+    "caliber_note": "dei/dei_measured=实测口径：提供直播间指标后的校准测量（冻结 indicator_scores 的 DEI，本产品样例默认口径）；dei_content=内容代理口径：仅凭视频内容评估，按 7:3 混合实测维度与内容代理、含类别先验，calibration_status=provisional、置信度较低（仅 5 个精选案例提供该口径，其余为 null）",
+    "dei_tier": "S",
+    "dei_tier_label": "S-标杆",
+    "dei_global": 73.5204,
+    "dei_coverage": 1.0,
+    "dei_valid": true,
+    "source": "measured",
+    "dims": {
+      "D-A": 88.2353,
+      "D-B": 72.0242,
+      "D-C": 65.3547,
+      "D-D": 39.5833
+    },
+    "dim_available": {
+      "D-A": true,
+      "D-B": true,
+      "D-C": true,
+      "D-D": true
+    },
+    "dim_indicator_cov": {
+      "D-A": 0.832,
+      "D-B": 1.0,
+      "D-C": 1.0,
+      "D-D": 1.0
+    },
+    "w": {
+      "D-A": 0.38,
+      "D-B": 0.2639,
+      "D-C": 0.2814,
+      "D-D": 0.0747
+    },
+    "frame_count": 29,
+    "usability_grade": "A",
+    "data_flags": null
+  },
+  "dei_demo": {
+    "score": 70.25,
+    "tier": "S",
+    "tier_label": "S-标杆",
+    "coverage": 1.0,
+    "class_coverage": 1.0,
+    "measured_coverage": 1.0,
+    "coverage_valid_threshold": 0.75,
+    "global_prior_dei": 70.12,
+    "class_effect": 0.13,
+    "weights": {
+      "D-A": 0.38,
+      "D-B": 0.2639,
+      "D-C": 0.2814,
+      "D-D": 0.0747
+    },
+    "weights_global_prior": {
+      "D-A": 0.402463,
+      "D-B": 0.266981,
+      "D-C": 0.220935,
+      "D-D": 0.109621
+    },
+    "sensitivity": {
+      "base": 70.25,
+      "min": 69.69,
+      "max": 70.73,
+      "range": 1.04,
+      "perturbation": 0.2
+    },
+    "thresholds": {
+      "S": 67.04,
+      "A": 54.9,
+      "B": 46.02,
+      "C": 38.52
+    },
+    "confidence": {
+      "value": 0.98,
+      "label": "high",
+      "factors": {
+        "coverage": 1.0,
+        "proxy_only": false,
+        "measured_dimensions": 4,
+        "available_dimensions": 4
+      }
+    },
+    "flags": [
+      "MISSING_INDICATORS",
+      "CALIBRATION_FROZEN",
+      "IS_LIVE_SLICE"
+    ],
+    "calibration_status": "provisional",
+    "model_version": "2.0.0-frozen"
+  },
+  "dimensions_demo": [
+    {
+      "id": "D-A",
+      "name": "导流份额",
+      "score": 77.06,
+      "prior_weight": 0.402463,
+      "measured": 88.23,
+      "proxy": 51.0,
+      "source": "blend",
+      "role": "主目标构念",
+      "class_weight": 0.38
+    },
+    {
+      "id": "D-B",
+      "name": "引流效率",
+      "score": 72.95,
+      "prior_weight": 0.266981,
+      "measured": 72.02,
+      "proxy": 75.13,
+      "source": "blend",
+      "role": "承接效率（与 D-A 构念相反，显式张力）",
+      "class_weight": 0.2639
+    },
+    {
+      "id": "D-C",
+      "name": "规模与承接",
+      "score": 63.72,
+      "prior_weight": 0.220935,
+      "measured": 65.35,
+      "proxy": 59.92,
+      "source": "blend",
+      "role": "规模/停留/成交效率",
+      "class_weight": 0.2814
+    },
+    {
+      "id": "D-D",
+      "name": "内容流量能力",
+      "score": 50.62,
+      "prior_weight": 0.109621,
+      "measured": 39.58,
+      "proxy": 76.38,
+      "source": "blend",
+      "role": "控制/低权重（曝光能力，不作导流 Y）",
+      "class_weight": 0.0747
+    }
+  ],
+  "indicators_demo": [
+    {
+      "id": "I1",
+      "name": "短视频引流占比",
+      "dimension": "D-A",
+      "source": "modeler_percentile_override",
+      "value": null,
+      "score": 88.235,
+      "available": true,
+      "weight_ahp": 0.832,
+      "coverage_n": 34
+    },
+    {
+      "id": "I9",
+      "name": "自然流量占比",
+      "dimension": "D-A",
+      "source": "live_context.paid_ratio",
+      "value": null,
+      "score": null,
+      "available": false,
+      "weight_ahp": 0.168,
+      "coverage_n": 12
+    },
+    {
+      "id": "I2",
+      "name": "平台穿透率",
+      "dimension": "D-B",
+      "source": "modeler_percentile_override",
+      "value": null,
+      "score": 25.0,
+      "available": true,
+      "weight_ahp": 0.314,
+      "coverage_n": 36
+    },
+    {
+      "id": "I3",
+      "name": "曝光进房效率",
+      "dimension": "D-B",
+      "source": "modeler_percentile_override",
+      "value": null,
+      "score": 93.548,
+      "available": true,
+      "weight_ahp": 0.686,
+      "coverage_n": 31
+    },
+    {
+      "id": "I4",
+      "name": "引流观看人次(log)",
+      "dimension": "D-C",
+      "source": "modeler_percentile_override",
+      "value": null,
+      "score": 70.588,
+      "available": true,
+      "weight_ahp": 0.451,
+      "coverage_n": 34
+    },
+    {
+      "id": "I5",
+      "name": "承接质量",
+      "dimension": "D-C",
+      "source": "modeler_percentile_override",
+      "value": null,
+      "score": 25.0,
+      "available": true,
+      "weight_ahp": 0.242,
+      "coverage_n": 24
+    },
+    {
+      "id": "I6",
+      "name": "成交效率",
+      "dimension": "D-C",
+      "source": "modeler_percentile_override",
+      "value": null,
+      "score": 88.889,
+      "available": true,
+      "weight_ahp": 0.242,
+      "coverage_n": 54
+    },
+    {
+      "id": "I8",
+      "name": "视频引导销量增量",
+      "dimension": "D-C",
+      "source": "modeler_percentile_override",
+      "value": null,
+      "score": 91.667,
+      "available": true,
+      "weight_ahp": 0.065,
+      "coverage_n": 12
+    },
+    {
+      "id": "I7",
+      "name": "视频曝光量(log)",
+      "dimension": "D-D",
+      "source": "modeler_percentile_override",
+      "value": null,
+      "score": 39.583,
+      "available": true,
+      "weight_ahp": 1.0,
+      "coverage_n": 48
+    }
+  ],
+  "content_factors": [
+    {
+      "id": "F1_hook",
+      "name": "钩子力",
+      "score": 66.67,
+      "available": true
+    },
+    {
+      "id": "F2_proof",
+      "name": "证明力",
+      "score": 63.34,
+      "available": true
+    },
+    {
+      "id": "F3_mechanism",
+      "name": "机制力",
+      "score": 36.66,
+      "available": true
+    },
+    {
+      "id": "F4_visual",
+      "name": "画面力",
+      "score": 82.5,
+      "available": true
+    },
+    {
+      "id": "F5_structure",
+      "name": "结构力",
+      "score": 87.5,
+      "available": true
+    }
+  ],
+  "classification": {
+    "model_caliber": {
+      "archetype_model": "K2",
+      "archetype_model_label": "效果证明型",
+      "intent_model": "B",
+      "intent_model_label": "弱进房",
+      "note": "冻结模型口径（评分/文档用）：archetype_model 来自 archetypes_lead（=model_spec class_framework 计数口径），intent_model 为 A/B/C"
+    },
+    "detected_caliber": {
+      "note": "内置分类器识别口径（解释徽标用）：下列 evidence 来自 skill classify_video 输出",
+      "archetype_detected": "K2",
+      "intent_detected": "A",
+      "dual_label": 0,
+      "archetype_secondary": null
+    },
+    "archetype": {
+      "primary": "K2",
+      "primary_label": "效果证明型",
+      "secondary": null,
+      "secondary_label": null,
+      "mixed": 0,
+      "label_weights": {},
+      "confidence": 0.7575,
+      "status": "ok",
+      "scores": {
+        "K1": 1.5,
+        "K2": 5.0,
+        "K3": 0,
+        "K4": 0,
+        "K5": 0.5,
+        "K6": 0.5
+      },
+      "gate_hits": [
+        "K2"
+      ],
+      "tie_break": "single_gate",
+      "evidence": [
+        {
+          "feature": "proof_strength",
+          "op": ">=",
+          "value": 2,
+          "expected": 2,
+          "text": "proof_strength >= 2"
+        }
+      ]
+    },
+    "intent": {
+      "primary": "A",
+      "label": "强进房",
+      "family": "A",
+      "confidence": 0.85,
+      "status": "ok",
+      "sublabel": null,
+      "evidence": [
+        {
+          "feature": "cta_live_instruction",
+          "op": "==",
+          "value": 1,
+          "expected": 1,
+          "text": "cta_live_instruction == 1"
+        }
+      ]
+    }
+  },
+  "dei_measured": {
+    "score": 73.8843,
+    "tier": "S",
+    "tier_label": "S-标杆",
+    "global": 73.5204,
+    "coverage": 1.0,
+    "dims": {
+      "D-A": 88.2353,
+      "D-B": 72.0242,
+      "D-C": 65.3547,
+      "D-D": 39.5833
+    },
+    "dim_available": {
+      "D-A": true,
+      "D-B": true,
+      "D-C": true,
+      "D-D": true
+    },
+    "dim_indicator_cov": {
+      "D-A": 0.832,
+      "D-B": 1.0,
+      "D-C": 1.0,
+      "D-D": 1.0
+    },
+    "w": {
+      "D-A": 0.38,
+      "D-B": 0.2639,
+      "D-C": 0.2814,
+      "D-D": 0.0747
+    },
+    "v1_score": 74.35,
+    "v1_tier": "A",
+    "archetype_model": "K2",
+    "intent_model": "B",
+    "y_share": 0.494,
+    "y_share_conf": "high",
+    "e_group": null,
+    "source": "measured"
+  },
+  "dei_content": {
+    "score": 70.25,
+    "tier": "S",
+    "tier_label": "S-标杆",
+    "caliber": "skill_v2_content_proxy（7:3 实测维度+内容代理融合，含类别先验，置信度较低）",
+    "calibration_status": "provisional",
+    "caliber_note": "dei/dei_measured=实测口径：提供直播间指标后的校准测量（冻结 indicator_scores 的 DEI，本产品样例默认口径）；dei_content=内容代理口径：仅凭视频内容评估，按 7:3 混合实测维度与内容代理、含类别先验，calibration_status=provisional、置信度较低（仅 5 个精选案例提供该口径，其余为 null）"
+  },
+  "v1": {
+    "model_score": 74.35,
+    "model_tier": "A",
+    "demo_score": 74.36,
+    "demo_grade": "A",
+    "demo_grade_label": "A-优秀",
+    "model_version": "1.0-frozen",
+    "dimensions": [
+      {
+        "id": "hook",
+        "name": "钩子力",
+        "score": 75.0,
+        "weight": 0.8,
+        "in_total_score": true
+      },
+      {
+        "id": "pain",
+        "name": "痛点人群匹配",
+        "score": 40.0,
+        "weight": 0.0,
+        "in_total_score": false
+      },
+      {
+        "id": "proof",
+        "name": "价值证明力",
+        "score": 60.0,
+        "weight": 0.0,
+        "in_total_score": false
+      },
+      {
+        "id": "mech",
+        "name": "转化机制力",
+        "score": 40.0,
+        "weight": 0.0,
+        "in_total_score": false
+      },
+      {
+        "id": "cta",
+        "name": "进房引导力",
+        "score": 85.0,
+        "weight": 0.0,
+        "in_total_score": false
+      },
+      {
+        "id": "struct",
+        "name": "结构效率",
+        "score": 70.0,
+        "weight": 0.0,
+        "in_total_score": false
+      },
+      {
+        "id": "visual",
+        "name": "画面说服力",
+        "score": 71.8,
+        "weight": 0.2,
+        "in_total_score": true
+      },
+      {
+        "id": "coupling",
+        "name": "图文一致性（耦合，仅增量检验）",
+        "score": 100.0,
+        "weight": 0.0,
+        "in_total_score": false
+      }
+    ]
+  },
+  "decomposition": {
+    "method": "skill decompose_video.py：ffmpeg 场景检测(thr=0.3) + 1fps 抽帧 + 时间轴文案四阶段对齐",
+    "summary": "29帧 / 15镜头 / 5段 / 5阶段",
+    "duration_s": 29.05,
+    "fps": 1.0,
+    "n_frames": 29,
+    "n_shots": 15,
+    "n_segments": 5,
+    "scene_times": [
+      3.533,
+      7.5,
+      8.833,
+      10.8,
+      12.433,
+      14.233,
+      17.633,
+      18.033,
+      18.533,
+      19.0,
+      19.5,
+      20.467,
+      23.267,
+      24.133,
+      26.9,
+      27.933
+    ],
+    "stage_timeline_coded": [
+      {
+        "stage": "S1",
+        "start": 0.0,
+        "end": 8.93,
+        "subtype": "效果展示",
+        "text": "30秒之内不能碰，30秒之后直接成膜奶油肌妆效；放肆玩乐都不怕"
+      },
+      {
+        "stage": "S2",
+        "start": 8.93,
+        "end": 23.37,
+        "subtype": "功能机制",
+        "text": "传统粉底走两步脱妆斑驳→试试；花间颂气垫滋润粉体/保湿精华/毛孔隐匿/一步到位；讨厌妆前瓶瓶罐罐、害怕厚重闷肤"
+      },
+      {
+        "stage": "S3",
+        "start": 23.37,
+        "end": 28.03,
+        "subtype": "赠品机制",
+        "text": "现在买气垫送两个正装替换装，还送3个上妆粉扑，拍1到手6件"
+      },
+      {
+        "stage": "S4",
+        "start": 28.03,
+        "end": 29.05,
+        "subtype": "进房引导",
+        "text": "快来直播间看看吧"
+      }
+    ],
+    "stage_timeline_auto": [
+      {
+        "stage": "S1",
+        "start": 1.0,
+        "end": 8.0,
+        "text": "它就是30秒之内不能碰，30秒之后直接成膜奶油肌妆效的底妆，美美扒脸，放肆玩乐都不怕。"
+      },
+      {
+        "stage": "S2",
+        "start": 8.0,
+        "end": 13.0,
+        "text": "如果你还在用传统粉底液，没走两步就脱妆斑驳，那你一定要试试。"
+      },
+      {
+        "stage": "S3",
+        "start": 13.0,
+        "end": 17.0,
+        "text": "花间送气垫，滋润粉体，保湿精华，毛孔隐匿，一步到位。"
+      },
+      {
+        "stage": "S2",
+        "start": 17.0,
+        "end": 20.0,
+        "text": "你们讨厌妆前一堆瓶瓶罐罐，再也不必理会。"
+      },
+      {
+        "stage": "S3",
+        "start": 20.0,
+        "end": 29.05,
+        "text": "你们害怕底妆厚重闷敷，从此不必发会趁现在买气垫送两个正装替换装，还送3个上妆粉扑拍一到手6件，快来直播间看看吧。"
+      }
+    ],
+    "shots": [
+      {
+        "index": 1,
+        "start": 0.0,
+        "end": 3.53,
+        "keyframe": "f00001.jpg"
+      },
+      {
+        "index": 2,
+        "start": 3.53,
+        "end": 7.5,
+        "keyframe": "f00005.jpg"
+      },
+      {
+        "index": 3,
+        "start": 7.5,
+        "end": 8.83,
+        "keyframe": "f00009.jpg"
+      },
+      {
+        "index": 4,
+        "start": 8.83,
+        "end": 10.8,
+        "keyframe": "f00010.jpg"
+      },
+      {
+        "index": 5,
+        "start": 10.8,
+        "end": 12.43,
+        "keyframe": "f00012.jpg"
+      },
+      {
+        "index": 6,
+        "start": 12.43,
+        "end": 14.23,
+        "keyframe": "f00013.jpg"
+      },
+      {
+        "index": 7,
+        "start": 14.23,
+        "end": 17.63,
+        "keyframe": "f00015.jpg"
+      },
+      {
+        "index": 8,
+        "start": 17.63,
+        "end": 18.53,
+        "keyframe": "f00019.jpg"
+      },
+      {
+        "index": 9,
+        "start": 18.53,
+        "end": 19.5,
+        "keyframe": "f00020.jpg"
+      },
+      {
+        "index": 10,
+        "start": 19.5,
+        "end": 20.47,
+        "keyframe": "f00021.jpg"
+      },
+      {
+        "index": 11,
+        "start": 20.47,
+        "end": 23.27,
+        "keyframe": "f00021.jpg"
+      },
+      {
+        "index": 12,
+        "start": 23.27,
+        "end": 24.13,
+        "keyframe": "f00024.jpg"
+      },
+      {
+        "index": 13,
+        "start": 24.13,
+        "end": 26.9,
+        "keyframe": "f00025.jpg"
+      },
+      {
+        "index": 14,
+        "start": 26.9,
+        "end": 27.93,
+        "keyframe": "f00028.jpg"
+      },
+      {
+        "index": 15,
+        "start": 27.93,
+        "end": 29.05,
+        "keyframe": "f00029.jpg"
+      }
+    ],
+    "visual_stats": {
+      "n_frames": 29.0,
+      "brightness": 0.571,
+      "colorfulness": 0.1371,
+      "sharpness": 0.4803,
+      "skin_ratio": 0.5204,
+      "center_skin": 0.6301,
+      "closeup_ratio": 0.6207,
+      "cut_rate": 0.7241
+    }
+  },
+  "advice": {
+    "headline": "类别 K2 效果证明型 × 意图 A 强进房：DEI 70.25（S-标杆），共 4 条建议。",
+    "top_priorities": [
+      "CTA机制：证明充分但缺少明确购买理由",
+      "CTA机制：规模/承接潜力偏低：缺少让直播间接得住的明确承诺",
+      "引导话术：缺少进房指令或进房理由"
+    ],
+    "by_stage": {
+      "S3": 2,
+      "S4": 1,
+      "global": 1
+    },
+    "by_category": {
+      "CTA机制": 2,
+      "引导话术": 1,
+      "画面": 1
+    },
+    "estimated_grade_uplift": "框架占位估算：P0 落实可改善对应维度 8~15 分（非因果承诺）",
+    "class_focus": "证明力强、机制/进房可能弱：补购买理由与进房指令",
+    "intent_note": "意图已完整（进房指令+时间/专属），保持并检查声画一致",
+    "items": [
+      {
+        "id": "V2-01",
+        "rule_id": "class:K2:K2",
+        "priority": "P0",
+        "stage": "S3",
+        "category": "CTA机制",
+        "dimension_id": "",
+        "issue": "证明充分但缺少明确购买理由",
+        "suggestion": "补 2 类机制（赠品/价格/限时）并给出算式",
+        "rewrite_example": "效果看完了，今天直播间拍一发六，算下来一件不到 30。",
+        "timeline": [
+          {
+            "start": 13.0,
+            "end": 17.0
+          },
+          {
+            "start": 20.0,
+            "end": 60.0
+          }
+        ],
+        "timeline_hint": "CTA 机制",
+        "expected_gain": "D-A/D-C",
+        "playbook_ref": "class_advice#class:K2"
+      },
+      {
+        "id": "V2-03",
+        "rule_id": "dim:D-C",
+        "priority": "P0",
+        "stage": "S3",
+        "category": "CTA机制",
+        "dimension_id": "D-C",
+        "issue": "规模/承接潜力偏低：缺少让直播间接得住的明确承诺",
+        "suggestion": "把机制、库存、时间与直播承接动作（预约/专属）说清楚",
+        "rewrite_example": "今晚 8 点开播，点关注+预约；拍一发六只到今晚 24 点。",
+        "timeline": [
+          {
+            "start": 13.0,
+            "end": 17.0
+          },
+          {
+            "start": 20.0,
+            "end": 60.0
+          }
+        ],
+        "timeline_hint": "CTA 机制",
+        "expected_gain": "D-C 提升 8~15 分",
+        "playbook_ref": "class_advice#dimension:D-C"
+      },
+      {
+        "id": "V2-02",
+        "rule_id": "class:K2:K2",
+        "priority": "P1",
+        "stage": "S4",
+        "category": "引导话术",
+        "dimension_id": "",
+        "issue": "缺少进房指令或进房理由",
+        "suggestion": "结尾 3-5 秒给「进直播间 + 时间 + 专属福利」",
+        "rewrite_example": "现在点左下角进直播间，报视频再送试用装，今晚 8 点等你。",
+        "timeline": [],
+        "timeline_hint": "引导话术",
+        "expected_gain": "导流意图 C/B→A",
+        "playbook_ref": "class_advice#class:K2"
+      },
+      {
+        "id": "V2-04",
+        "rule_id": "dim:D-D",
+        "priority": "P1",
+        "stage": "global",
+        "category": "画面",
+        "dimension_id": "D-D",
+        "issue": "流量能力偏低：曝光/首帧吸引力不足（注意：曝光不是导流 Y）",
+        "suggestion": "提升前 3 秒画面冲击与信息密度，首帧给结果/反差",
+        "rewrite_example": "0-3 秒：半边脸对比 + 大字「8 小时不暗沉」，随后进入证明。",
+        "timeline": [],
+        "timeline_hint": "全片",
+        "expected_gain": "D-D 提升 8~15 分",
+        "playbook_ref": "class_advice#dimension:D-D"
+      }
+    ],
+    "disclaimers": [
+      "v2 建议由规则库 + 类别/意图 + 维度缺口自动生成；改写示例中的产品/价格/赠品/时间需客户确认。",
+      "DEI 权重当前为占位版（TODO model_spec_v2）：建议优先级为框架演示，不代表已校准因果增益。",
+      "不得把穿透率/付费占比当导流效果；不得使用绝对化违规表述。",
+      "低置信度类别判定（CLASS_LOW_CONFIDENCE）时，建议只作参考，需人工复核内容形态。"
+    ]
+  },
+  "report": {
+    "html": "assets/case_31/report.html",
+    "markdown": "assets/case_31/report.md",
+    "caliber_note": "report 由 skill v2 report_v2.py 生成，使用内容代理口径（dei_content，含代理、provisional）"
+  },
+  "assets": {
+    "cover": "assets/case_31/cover.jpg",
+    "keyframes": [
+      {
+        "index": 1,
+        "t_s": 0.2,
+        "stage": "S1",
+        "subtype": "效果展示",
+        "label": "S1 效果展示",
+        "path": "assets/case_31/frame1.jpg",
+        "bytes": 18830
+      },
+      {
+        "index": 8,
+        "t_s": 7.26,
+        "stage": "S1",
+        "subtype": "效果展示",
+        "label": "S1 效果展示",
+        "path": "assets/case_31/frame2.jpg",
+        "bytes": 19801
+      },
+      {
+        "index": 10,
+        "t_s": 9.43,
+        "stage": "S2",
+        "subtype": "功能机制",
+        "label": "S2 功能机制",
+        "path": "assets/case_31/frame3.jpg",
+        "bytes": 23702
+      },
+      {
+        "index": 17,
+        "t_s": 16.15,
+        "stage": "S2",
+        "subtype": "功能机制",
+        "label": "S2 功能机制",
+        "path": "assets/case_31/frame4.jpg",
+        "bytes": 16571
+      },
+      {
+        "index": 25,
+        "t_s": 23.87,
+        "stage": "S3",
+        "subtype": "赠品机制",
+        "label": "S3 赠品机制",
+        "path": "assets/case_31/frame5.jpg",
+        "bytes": 19736
+      },
+      {
+        "index": 29,
+        "t_s": 28.53,
+        "stage": "S4",
+        "subtype": "进房引导",
+        "label": "S4 进房引导",
+        "path": "assets/case_31/frame6.jpg",
+        "bytes": 26246
+      }
+    ]
+  }
+}

@@ -1,0 +1,207 @@
+{
+  "schema_version": "1.0.0",
+  "advice_id": "advice-v2-53-2026-11-06T140325+0800",
+  "video_id": "53",
+  "category_id": "beauty_base",
+  "generated_at": "2026-11-06T14:03:25+08:00",
+  "items": [
+    {
+      "id": "V2-03",
+      "rule_id": "dim:D-A",
+      "stage": "S1",
+      "category": "钩子",
+      "dimension_id": "D-A",
+      "priority": "P0",
+      "effort": "中",
+      "issue": "导流份额潜力偏低：内容没有给出「为什么这条视频能带来直播间流量」",
+      "suggestion": "强化机制/证据与进房钩子的组合：前 3 秒点名人群与利益，中段给证明，结尾绑定直播间",
+      "rewrite_example": "（结合类别建议：K1 补证明 / K2 补机制 / K3 结论前置 / K4 剧情落产品）",
+      "timeline": [
+        {
+          "start": 1.44,
+          "end": 9.1
+        }
+      ],
+      "timeline_hint": "钩子（0-3s）",
+      "expected_gain": "D-A 提升 8~15 分",
+      "evidence": {
+        "features": [],
+        "quotes": [],
+        "frame_evidence": []
+      },
+      "playbook_ref": "class_advice#dimension:D-A"
+    },
+    {
+      "id": "V2-04",
+      "rule_id": "dim:D-C",
+      "stage": "S3",
+      "category": "CTA机制",
+      "dimension_id": "D-C",
+      "priority": "P0",
+      "effort": "中",
+      "issue": "规模/承接潜力偏低：缺少让直播间接得住的明确承诺",
+      "suggestion": "把机制、库存、时间与直播承接动作（预约/专属）说清楚",
+      "rewrite_example": "今晚 8 点开播，点关注+预约；拍一发六只到今晚 24 点。",
+      "timeline": [
+        {
+          "start": 9.1,
+          "end": 11.56
+        },
+        {
+          "start": 81.08,
+          "end": 100.55
+        }
+      ],
+      "timeline_hint": "CTA 机制",
+      "expected_gain": "D-C 提升 8~15 分",
+      "evidence": {
+        "features": [],
+        "quotes": [],
+        "frame_evidence": []
+      },
+      "playbook_ref": "class_advice#dimension:D-C"
+    },
+    {
+      "id": "V2-01",
+      "rule_id": "class:K5:K5",
+      "stage": "S2",
+      "category": "产品介绍",
+      "dimension_id": "",
+      "priority": "P1",
+      "effort": "中",
+      "issue": "自用分享多、可验证证据少",
+      "suggestion": "补 1-2 个可验证证据：具体色号/持妆时长/前后对比",
+      "rewrite_example": "我自用半年，黄一白选 01；今天直接给你看 8 小时后的鼻翼。",
+      "timeline": [
+        {
+          "start": 11.56,
+          "end": 81.08
+        },
+        {
+          "start": 100.57,
+          "end": 103.729
+        }
+      ],
+      "timeline_hint": "产品介绍",
+      "expected_gain": "D-B/D-C",
+      "evidence": {
+        "features": [],
+        "quotes": [],
+        "frame_evidence": []
+      },
+      "playbook_ref": "class_advice#class:K5"
+    },
+    {
+      "id": "V2-02",
+      "rule_id": "class:K5:K5",
+      "stage": "S4",
+      "category": "引导话术",
+      "dimension_id": "",
+      "priority": "P1",
+      "effort": "中",
+      "issue": "分享结尾没有强进房指令",
+      "suggestion": "把「想要同款」转成进房动作+时间",
+      "rewrite_example": "想要同款的姐妹，今晚 8 点进直播间，我按肤质帮你选。",
+      "timeline": [
+        {
+          "start": 103.729,
+          "end": 106.994
+        }
+      ],
+      "timeline_hint": "引导话术",
+      "expected_gain": "导流意图 C/B→A",
+      "evidence": {
+        "features": [],
+        "quotes": [],
+        "frame_evidence": []
+      },
+      "playbook_ref": "class_advice#class:K5"
+    },
+    {
+      "id": "V2-05",
+      "rule_id": "dim:D-B",
+      "stage": "S2",
+      "category": "产品介绍",
+      "dimension_id": "D-B",
+      "priority": "P1",
+      "effort": "中",
+      "issue": "引流效率潜力偏低：内容偏泛人群或缺少精准适配信息",
+      "suggestion": "补人群/肤质/色号适配与效果证据，提高「看到的人正好是想买的人」",
+      "rewrite_example": "黄一白选 01、自然白选 02；油皮选持妆版——按肤质对号入座。",
+      "timeline": [
+        {
+          "start": 11.56,
+          "end": 81.08
+        },
+        {
+          "start": 100.57,
+          "end": 103.729
+        }
+      ],
+      "timeline_hint": "产品介绍",
+      "expected_gain": "D-B 提升 8~15 分",
+      "evidence": {
+        "features": [],
+        "quotes": [],
+        "frame_evidence": []
+      },
+      "playbook_ref": "class_advice#dimension:D-B"
+    },
+    {
+      "id": "V2-06",
+      "rule_id": "dim:D-D",
+      "stage": "global",
+      "category": "画面",
+      "dimension_id": "D-D",
+      "priority": "P1",
+      "effort": "中",
+      "issue": "流量能力偏低：曝光/首帧吸引力不足（注意：曝光不是导流 Y）",
+      "suggestion": "提升前 3 秒画面冲击与信息密度，首帧给结果/反差",
+      "rewrite_example": "0-3 秒：半边脸对比 + 大字「8 小时不暗沉」，随后进入证明。",
+      "timeline": [],
+      "timeline_hint": "全片",
+      "expected_gain": "D-D 提升 8~15 分",
+      "evidence": {
+        "features": [],
+        "quotes": [],
+        "frame_evidence": []
+      },
+      "playbook_ref": "class_advice#dimension:D-D"
+    }
+  ],
+  "summary": {
+    "headline": "类别 K5 真人种草型 × 意图 A 强进房：DEI 47.23（B-合格），共 6 条建议。",
+    "top_priorities": [
+      "钩子：导流份额潜力偏低：内容没有给出「为什么这条视频能带来直播",
+      "CTA机制：规模/承接潜力偏低：缺少让直播间接得住的明确承诺",
+      "产品介绍：自用分享多、可验证证据少"
+    ],
+    "by_stage": {
+      "S1": 1,
+      "S3": 1,
+      "S2": 2,
+      "S4": 1,
+      "global": 1
+    },
+    "by_category": {
+      "钩子": 1,
+      "CTA机制": 1,
+      "产品介绍": 2,
+      "引导话术": 1,
+      "画面": 1
+    },
+    "estimated_grade_uplift": "框架占位估算：P0 落实可改善对应维度 8~15 分（非因果承诺）",
+    "class_focus": "信任强、证据/机制中等：补可验证证明与明确行动",
+    "intent_note": "意图已完整（进房指令+时间/专属），保持并检查声画一致",
+    "dei": {
+      "score": 47.23,
+      "tier": "B"
+    }
+  },
+  "disclaimers": [
+    "v2 建议由规则库 + 类别/意图 + 维度缺口自动生成；改写示例中的产品/价格/赠品/时间需客户确认。",
+    "DEI 权重当前为占位版（TODO model_spec_v2）：建议优先级为框架演示，不代表已校准因果增益。",
+    "不得把穿透率/付费占比当导流效果；不得使用绝对化违规表述。",
+    "低置信度类别判定（CLASS_LOW_CONFIDENCE）时，建议只作参考，需人工复核内容形态。"
+  ]
+}

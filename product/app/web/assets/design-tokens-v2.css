@@ -1,0 +1,1022 @@
+/* =============================================================================
+   LIVEFLOW Quant Studio · Design Tokens v2.0 · Beauty Light（美妆浅色视觉系统）
+   =============================================================================
+   产品：导流短视频量化工作台（客户版）—— 面向美妆商家/运营。
+   v2.0（2026-11-06）：用「暖象牙 / 白卡 / 玫瑰粉 / 奶油杏 / 香槟金 / 深莓 /
+   鼠尾草绿 / 浅灰紫」的浅色系统替换 v1.x 深色科技风；内部服务商模式（provider）
+   继续使用深色，作用域见 §20。
+
+   设计定位：美妆品牌官网 / 产品画册质感 —— 编辑感排版、大留白、产品图像优先、
+   暖调阴影、16–20px 圆角；去「暗黑科技风」、去霓虹发光、去玻璃拟态堆叠。
+
+   文件性质
+   --------
+   · 纯 token 文件：颜色 / 渐变 / 阴影 / 圆角 / 间距 / 字号行高 / 图表色 / 状态色 /
+     动效基元；不含组件结构样式（组件结构继续用 css/app.css）。
+   · 零外部依赖：无 @font-face、无 CDN、无外链图片；字体只用系统字体。
+   · 命名：沿用 `--lf-*` 前缀（与 v1.x 同名覆盖，便于 1:1 迁移）。
+   · 客户版默认浅色（:root，color-scheme: light）；provider 深色见 §20。
+
+   主题选择器契约（与 product-frontend / product-motion / product-workspace 约定）
+   --------------------------------------------------------------------------------
+   · 客户版（浅色）：默认即可；若前端有 data-theme 机制，用 `html[data-theme="light"]`
+     （兼容 `"beauty"`）。前端启动时建议统一写 `document.documentElement.dataset.theme='light'`。
+   · 服务商版（深色）：`html[data-theme="dark"]` 或 `html.provider-theme`（等价，§20 均覆盖）。
+     挂在 <html> 上最稳（§19 兼容桥的 var() 会在同一元素解析）。
+   · 附属 CSS 追加覆盖时用：
+       html[data-theme="light"] { … }                      ← 显式浅色
+       html[data-theme="dark"], html.provider-theme { … }  ← 深色
+     不依赖属性时可用 `html:not([data-theme="dark"]):not(.provider-theme)`。
+
+   加载顺序（客户版，重要）
+   ------------------------
+     <link rel="stylesheet" href="assets/design-tokens.css">      <!-- v1 基础，可选 -->
+     <link rel="stylesheet" href="css/app.css">                   <!-- 深色组件结构 -->
+     <link rel="stylesheet" href="css/motion.css">
+     <link rel="stylesheet" href="css/workspace.css">
+     <link rel="stylesheet" href="assets/design-tokens-v2.css">   <!-- ★ 本文件，必须最后 -->
+     <link rel="stylesheet" href="css/theme-customer.css">        <!-- 可选：只做版式/图像微调 -->
+   原因：app.css 的 `:root{--bg:...--txt:...}` 与本文件同名选择器同优先级，后加载者生效；
+   §19 提供 app.css 局部变量的兼容桥，让既有组件 class（.panel/.kpi/.btn/…）无需改结构即可换肤。
+   注意：兼容桥只覆盖「变量」，app.css 中的字面色值需按 beauty_ui_guide.md §8 替换/覆盖。
+
+   对比度（WCAG 2.1 AA）
+   ---------------------
+   正文 ≥4.5:1、大字（≥18.66px bold / ≥24px）≥3:1、非文本图形 ≥3:1（WCAG 1.4.11）。
+   完整实测表：`work/product_beauty/contrast_report.md`（`tools/wcag_check.py` 从本文件解析计算，
+   可复跑自检：71 项、0 FAIL）。关键值见 §21。
+
+   目录
+   ----
+   01 背景与交互底色   02 文字                 03 品牌/语义色
+   04 DEI 分档         05 图表与热力图          06 描边/分隔线
+   07 渐变与暖光       08 字体                 09 字号/行高/字重/字距
+   10 间距             11 圆角                 12 阴影
+   13 动效             14 层级                 15 布局
+   16 组件尺度         17 组件语义 token        18 v1 旧名迁移别名
+   19 app.css 兼容桥   20 provider 深色主题      21 对比度实测摘要
+   22 动效基元         23 reduced-motion
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* ======================================================================
+     01 背景与交互底色（暖象牙阶梯：页面 → 白卡 → 抬升 → 凹陷）
+     ====================================================================== */
+  --lf-bg-0: #F7EDE5;              /* 最深：页面外框 / 视频卡衬底 / 图像 mat */
+  --lf-bg-1: #FDF8F4;              /* 页面主底色（暖象牙，品牌底） */
+  --lf-bg-2: #FFFFFF;              /* 抬升层：顶栏 / 侧栏 / 面板底 = 白卡 */
+  --lf-bg-3: #FBF2EC;              /* hover / 次级面板 */
+  --lf-bg-card: #FFFFFF;           /* 卡片（白卡） */
+  --lf-bg-card-hover: #FFFBF8;
+  --lf-bg-inset: #F8F0E9;          /* 凹陷：输入框 / 图表内衬 / 代码块 */
+  --lf-bg-topbar: rgba(255, 251, 247, .88);
+  --lf-bg-sidebar: #FFFCF9;
+  --lf-bg-overlay: rgba(62, 43, 51, .42);   /* 弹窗遮罩 */
+  --lf-bg-scrim: rgba(62, 43, 51, .26);     /* 抽屉遮罩 */
+  --lf-surface-glass: rgba(255, 255, 255, .74);
+  --lf-surface-glass-strong: rgba(255, 255, 255, .93);
+  --lf-bg-image-mat: #F3E7DE;      /* 产品图/视频封面的底衬（图像优先） */
+
+  --lf-state-hover: rgba(227, 155, 166, .10);
+  --lf-state-active: rgba(227, 155, 166, .17);
+  --lf-state-selected: rgba(227, 155, 166, .14);
+  --lf-state-disabled: rgba(62, 43, 51, .05);
+  --lf-state-danger: rgba(178, 58, 76, .08);
+
+  /* ======================================================================
+     02 文字（深莓色系；正文级全部 ≥4.5:1）
+     ====================================================================== */
+  --lf-text-1: #3E2B33;            /* 主文字 / 标题 / 数字（深莓） */
+  --lf-text-2: #6C525D;            /* 次文字 / 说明 / 轴标签（6.63 / 6.99） */
+  --lf-text-3: #7C6470;            /* 辅助 / placeholder / 元信息（5.09 / 5.37） */
+  --lf-text-4: #B7A2AA;            /* 禁用（不承载信息） */
+  --lf-text-inverse: #FFFFFF;
+  --lf-text-on-rose: #FFFFFF;      /* 玫瑰深底上的文字（5.03+） */
+  --lf-text-on-gold: #3E2B33;      /* 香槟金底上的文字（5.46） */
+  --lf-text-on-berry: #FFF8F4;     /* 深莓底上的文字（7.66） */
+  --lf-text-on-image: #FFFDFB;
+  --lf-text-on-image-shadow: 0 1px 4px rgba(62, 43, 51, .55);
+
+  /* ======================================================================
+     03 品牌色 / 语义色
+     ----------------------------------------------------------------------
+     `-deep/-ink` 用于文字与图标（≥4.5:1）；基础色用于面积/描边/图表填充/
+     柔和底（不直接当小字色）；`-soft` 只做 8%–16% 透明底。
+     ====================================================================== */
+  /* 玫瑰粉 · 主品牌色（主操作 / 数据强调 / 选中 / 情绪） */
+  --lf-rose: #E39BA6;              /* 架构 §2 玫瑰粉（面积/装饰） */
+  --lf-rose-bright: #F0B9C0;
+  --lf-rose-dark: #D98A98;
+  --lf-rose-deep: #A8556A;         /* 装饰/描边/图表（对白 5.03:1） */
+  --lf-rose-ink: #96505F;          /* 文字/图标安全级（5.52–5.82:1） */
+  --lf-rose-soft: rgba(227, 155, 166, .16);
+  --lf-rose-soft-2: rgba(227, 155, 166, .10);
+  --lf-rose-glow: rgba(168, 85, 106, .18);
+
+  /* 奶油杏 · 暖调辅助（图像衬底 / 低优先级标签 / 暖光） */
+  --lf-apricot: #F3C9B6;
+  --lf-apricot-dark: #E9B29C;
+  --lf-apricot-deep: #B2734F;      /* 图形级 ≥3:1 */
+  --lf-apricot-soft: rgba(243, 201, 182, .30);
+
+  /* 香槟金 · 价值感/权益/重点（S 档、活动权益、高亮数字） */
+  --lf-gold: #C8A24A;
+  --lf-gold-bright: #DCBE74;
+  --lf-gold-dark: #B08A2E;          /* 图形级 ≥3:1 */
+  --lf-gold-deep: #8A6A22;          /* 深底 / 大字 */
+  --lf-gold-ink: #7A5C1A;           /* 小字安全级（5.90:1） */
+  --lf-gold-soft: rgba(200, 162, 74, .16);
+
+  /* 鼠尾草绿 · 正向/通过/在线（低饱和，不做大面积） */
+  --lf-sage: #8FAE9B;
+  --lf-sage-deep: #4E6B59;          /* 文字 5.57:1 */
+  --lf-sage-soft: rgba(143, 174, 155, .20);
+
+  /* 浅灰紫 · 中性偏冷（信息/图表系列 4/B 档/次要分类） */
+  --lf-lilac: #B9A7C9;
+  --lf-lilac-deep: #6C5885;         /* 文字 5.90:1 */
+  --lf-lilac-soft: rgba(185, 167, 201, .20);
+
+  /* 深莓 · 文字与深色块（不做大面积背景） */
+  --lf-berry: #3E2B33;
+  --lf-berry-mid: #6B4A57;
+  --lf-berry-soft: rgba(62, 43, 51, .06);
+
+  /* 扩展色（图表系列 7/8、兼容 app.css；浅色下保持可读） */
+  --lf-blue: #4F72A8;
+  --lf-blue-soft: rgba(79, 114, 168, .12);
+  --lf-violet: #7B63A8;
+  --lf-violet-soft: rgba(123, 99, 168, .14);
+  --lf-yellow: #B08A2E;
+  --lf-yellow-soft: rgba(200, 162, 74, .16);
+  --lf-green: #4E6B59;
+  --lf-green-soft: rgba(143, 174, 155, .18);
+  --lf-pink: #B7657A;
+  --lf-pink-soft: rgba(227, 155, 166, .16);
+  --lf-red: #B23A4C;
+  --lf-red-soft: rgba(178, 58, 76, .10);
+
+  /* 语义映射（组件请用语义 token） */
+  --lf-success: var(--lf-sage-deep);
+  --lf-success-soft: var(--lf-sage-soft);
+  --lf-warning: var(--lf-gold-deep);
+  --lf-warning-soft: var(--lf-gold-soft);
+  --lf-danger: #B23A4C;
+  --lf-danger-soft: rgba(178, 58, 76, .10);
+  --lf-info: var(--lf-lilac-deep);
+  --lf-info-soft: var(--lf-lilac-soft);
+  --lf-online: var(--lf-sage-deep);
+  --lf-offline: var(--lf-text-3);
+  --lf-live: var(--lf-danger);
+
+  /* ======================================================================
+     04 DEI 分档色（冻结阈值 S≥67.04 / A≥54.90 / B≥46.02 / C≥38.52 / D<38.52）
+     ----------------------------------------------------------------------
+     徽标 = soft 底 + ink 字；图表档位线/点用基础色。颜色 + 字母必须同时出现。
+     注：S 档在浅底用深金 #B08A2E（原 #C8A24A 对白仅 2.41，只做填充/柔和底）。
+     ====================================================================== */
+  --lf-tier-s: #B08A2E;   --lf-tier-s-soft: rgba(200, 162, 74, .16);   --lf-tier-s-ink: #7A5C1A;
+  --lf-tier-a: #A8556A;   --lf-tier-a-soft: rgba(168, 85, 106, .14);   --lf-tier-a-ink: #96505F;
+  --lf-tier-b: #8B7BAE;   --lf-tier-b-soft: rgba(139, 123, 174, .14);  --lf-tier-b-ink: #6C5885;
+  --lf-tier-c: #B2734F;   --lf-tier-c-soft: rgba(178, 115, 79, .16);   --lf-tier-c-ink: #9A4F31;
+  --lf-tier-d: #8E7F86;   --lf-tier-d-soft: rgba(142, 127, 134, .14);  --lf-tier-d-ink: #6B5A62;
+
+  /* ======================================================================
+     05 图表与热力图（浅色可读：填充用 chart-N，线条/小图元/标签用 chart-N-ink）
+     ----------------------------------------------------------------------
+     §2 原值：玫瑰 #D9828F / 金 #C8A24A / 杏 #E9B29C / 紫灰 #A497C6 /
+     绿 #7FA08C / 深莓 #6B4A57；网格 #E9DED8。
+     大面积填充用 chart-N；细线/小柱/数据点/标签必须用 `-ink`（对白 ≥3:1）。
+     ====================================================================== */
+  --lf-chart-1: #D9828F;   --lf-chart-1-soft: rgba(217, 130, 143, .16);  --lf-chart-1-ink: #B7657A;
+  --lf-chart-2: #C8A24A;   --lf-chart-2-soft: rgba(200, 162, 74, .16);   --lf-chart-2-ink: #B08A2E;
+  --lf-chart-3: #E9B29C;   --lf-chart-3-soft: rgba(233, 178, 156, .22);  --lf-chart-3-ink: #A66C48;
+  --lf-chart-4: #A497C6;   --lf-chart-4-soft: rgba(164, 151, 198, .18);  --lf-chart-4-ink: #8B7BAE;
+  --lf-chart-5: #7FA08C;   --lf-chart-5-soft: rgba(127, 160, 140, .18);  --lf-chart-5-ink: #6E8E79;
+  --lf-chart-6: #6B4A57;   --lf-chart-6-soft: rgba(107, 74, 87, .14);    --lf-chart-6-ink: #6B4A57;
+  --lf-chart-7: #B7657A;   --lf-chart-8: #8E7F86;
+
+  --lf-chart-grid: #E9DED8;             /* 网格（装饰） */
+  --lf-chart-grid-strong: #DCC9BF;
+  --lf-chart-axis: #DCCCC3;
+  --lf-chart-label: var(--lf-text-3);   /* 轴标签 5.09–5.37:1 */
+  --lf-chart-crosshair: rgba(62, 43, 51, .32);
+  --lf-chart-area: rgba(168, 85, 106, .14);
+  --lf-chart-area-warm: rgba(200, 162, 74, .14);
+  --lf-chart-threshold: #A8556A;        /* DEI 阈值线 1.5px 虚线（4.77:1） */
+  --lf-chart-ref: #8E7F86;
+  --lf-chart-bar-track: #F2E7DF;
+  --lf-chart-bar-mine: var(--lf-rose-deep);
+  --lf-chart-bar-mean: #C9B9B0;
+
+  /* 热力图色阶（0=最低/空 → 5=最高；0–3 深字，4–5 白字） */
+  --lf-heat-0: #FBF4EE;
+  --lf-heat-1: #F7E3DC;
+  --lf-heat-2: #F0CBC5;
+  --lf-heat-3: #DFA3A7;
+  --lf-heat-4: #AE5B6C;
+  --lf-heat-5: #8E4256;
+  --lf-heat-text-dark: var(--lf-text-1);
+  --lf-heat-text-light: #FFFFFF;
+
+  /* ======================================================================
+     06 描边 / 分隔线（暖灰，不是冷蓝）
+     ====================================================================== */
+  --lf-border-1: #EADDD5;               /* 卡片/表格默认描边（装饰） */
+  --lf-border-2: #DCC9BF;               /* 强描边 / active */
+  --lf-border-3: #CDB6AC;               /* hover 描边 */
+  --lf-border-control: #9C8680;         /* 控件边界：白卡 3.42 / 页面 3.25 / 凹陷 3.04 */
+  --lf-border-control-hover: #7E6660;   /* 5.31:1 */
+  --lf-border-accent: rgba(168, 85, 106, .45);
+  --lf-border-accent-soft: rgba(168, 85, 106, .16);
+  --lf-border-warm: rgba(200, 162, 74, .45);
+  --lf-border-focus: #A8556A;
+  --lf-divider: #F0E4DC;
+  --lf-divider-strong: #E4D4CB;
+  --lf-rule-line: rgba(168, 85, 106, .30);   /* 编辑感细分隔线 */
+  --lf-hud-line: var(--lf-rule-line);        /* 兼容旧名 */
+
+  /* ======================================================================
+     07 渐变与暖光（一屏 ≤1 个主渐变 + ≤2 处柔光；不要霓虹）
+     ====================================================================== */
+  --lf-gradient-page:
+    radial-gradient(1100px 620px at 10% -8%, rgba(243, 201, 182, .34), transparent 62%),
+    radial-gradient(900px 560px at 96% 4%, rgba(227, 155, 166, .20), transparent 60%),
+    linear-gradient(135deg, #FFF6F1 0%, #FBEAE6 45%, #F6E7DE 100%);
+  --lf-gradient-panel: linear-gradient(180deg, #FFFFFF 0%, #FFFAF7 100%);
+  --lf-gradient-hero:
+    radial-gradient(640px 320px at 12% 110%, rgba(243, 201, 182, .45), transparent 66%),
+    linear-gradient(118deg, #FFFDFB 0%, #FFF6F1 42%, #FBEDE7 100%);
+  --lf-gradient-rose: linear-gradient(135deg, #F0B9C0 0%, #E39BA6 40%, #C97C8C 100%);
+  --lf-gradient-berry: linear-gradient(135deg, #A8556A 0%, #96505F 45%, #7C3F51 100%);
+  --lf-gradient-gold: linear-gradient(135deg, #DCBE74 0%, #C8A24A 55%, #B08A2E 100%);
+  --lf-gradient-flow: linear-gradient(90deg, rgba(168, 85, 106, 0) 0%, #A8556A 42%, #C8A24A 100%);
+  --lf-gradient-rule: linear-gradient(90deg, rgba(168, 85, 106, 0) 0%, rgba(168, 85, 106, .55) 48%, rgba(168, 85, 106, 0) 100%);
+  --lf-gradient-fade-bottom: linear-gradient(180deg, rgba(253, 248, 244, 0) 0%, rgba(253, 248, 244, .92) 100%);
+  --lf-gradient-image-mat: linear-gradient(180deg, #FFF9F4 0%, #F3E7DE 100%);
+  --lf-glow-rose: 0 10px 30px -12px rgba(168, 85, 106, .28);
+  --lf-glow-rose-strong: 0 18px 44px -16px rgba(168, 85, 106, .36);
+  --lf-glow-gold: 0 10px 30px -14px rgba(200, 162, 74, .34);
+  --lf-glow-text: 0 1px 0 rgba(255, 255, 255, .6);
+
+  /* ======================================================================
+     08 字体（只使用系统字体，禁止 CDN / webfont）
+     ====================================================================== */
+  --lf-font-sans: "Microsoft YaHei", "PingFang SC", "Noto Sans SC",
+    "Source Han Sans SC", "Hiragino Sans GB", system-ui, -apple-system,
+    "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --lf-font-display: Georgia, "Times New Roman", "Songti SC", "STSong",
+    "Microsoft YaHei", "PingFang SC", "Noto Serif SC", serif;
+  --lf-font-serif: var(--lf-font-display);
+  --lf-font-mono: "Cascadia Mono", Consolas, "SF Mono", Menlo,
+    "DejaVu Sans Mono", monospace;
+  --lf-font-num: "Times New Roman", Georgia, "Songti SC", "Microsoft YaHei", serif;
+  --lf-font-ui-num: var(--lf-font-sans);
+  --lf-font-feature-num: "tnum" 1, "lnum" 1;
+
+  /* ======================================================================
+     09 字号 / 行高 / 字重 / 字距（正文 15–16px、行高 1.7）
+     ====================================================================== */
+  --lf-fs-2xs: 11px;
+  --lf-fs-xs: 12px;
+  --lf-fs-sm: 13px;
+  --lf-fs-base: 15px;      /* 正文基准 */
+  --lf-fs-md: 16px;        /* 卡片正文 / 表单 */
+  --lf-fs-lg: 18px;
+  --lf-fs-xl: 21px;
+  --lf-fs-2xl: 24px;
+  --lf-fs-3xl: 28px;
+  --lf-fs-4xl: 32px;
+  --lf-fs-5xl: 40px;       /* Hero 标题 / 大 KPI */
+  --lf-fs-6xl: 48px;
+  --lf-fs-7xl: 56px;       /* 仪表中心数字 */
+  --lf-fs-8xl: 64px;
+
+  --lf-lh-tight: 1.14;
+  --lf-lh-snug: 1.3;
+  --lf-lh-normal: 1.55;
+  --lf-lh-relaxed: 1.7;    /* 正文默认 */
+  --lf-lh-loose: 1.85;
+
+  --lf-fw-regular: 400;
+  --lf-fw-medium: 500;
+  --lf-fw-semibold: 600;
+  --lf-fw-bold: 700;
+
+  --lf-ls-tight: -0.01em;
+  --lf-ls-normal: 0;
+  --lf-ls-cjk: 0.02em;
+  --lf-ls-cjk-lg: 0.04em;
+  --lf-ls-wide: 0.08em;
+  --lf-ls-wider: 0.16em;
+  --lf-ls-widest: 0.24em;
+
+  /* ======================================================================
+     10 间距（4px 基准；美妆版比 v1 多一档留白）
+     ====================================================================== */
+  --lf-space-0: 0;
+  --lf-space-1: 4px;
+  --lf-space-2: 8px;
+  --lf-space-3: 12px;
+  --lf-space-4: 16px;
+  --lf-space-5: 20px;
+  --lf-space-6: 24px;
+  --lf-space-7: 28px;
+  --lf-space-8: 32px;
+  --lf-space-9: 36px;
+  --lf-space-10: 40px;
+  --lf-space-12: 48px;
+  --lf-space-14: 56px;
+  --lf-space-16: 64px;
+  --lf-space-20: 80px;
+  --lf-space-24: 96px;
+  --lf-space-28: 112px;
+  --lf-space-32: 128px;
+
+  --lf-gap-inline: 8px;
+  --lf-gap-stack: 12px;
+  --lf-gap-card: 24px;
+  --lf-gap-section: 48px;
+  --lf-gap-page: 64px;
+  --lf-gap-hero: 96px;
+  --lf-pad-card: 24px;
+  --lf-pad-card-lg: 32px;
+  --lf-pad-page: 40px;
+  --lf-pad-page-sm: 20px;
+
+  /* ======================================================================
+     11 圆角（卡片 16–20px；小控件 8–12px；胶囊 999）
+     ====================================================================== */
+  --lf-radius-xs: 6px;
+  --lf-radius-sm: 8px;
+  --lf-radius-md: 10px;      /* 按钮 / 输入框 */
+  --lf-radius-lg: 12px;
+  --lf-radius-xl: 16px;      /* 卡片默认 */
+  --lf-radius-2xl: 20px;     /* 大卡 / 弹窗 / 抽屉 */
+  --lf-radius-3xl: 24px;     /* Hero / 图像卡 */
+  --lf-radius-4xl: 32px;
+  --lf-radius-pill: 999px;
+  --lf-radius-full: 50%;
+
+  /* ======================================================================
+     12 阴影（暖调柔和投影：rgba(90,60,50,·) 替代纯黑）
+     ====================================================================== */
+  --lf-shadow-xs: 0 1px 2px rgba(90, 60, 50, .06);
+  --lf-shadow-sm: 0 2px 8px rgba(90, 60, 50, .07);
+  --lf-shadow-md: 0 8px 24px rgba(90, 60, 50, .08);       /* 卡片（§2 指定） */
+  --lf-shadow-lg: 0 16px 40px rgba(90, 60, 50, .10);
+  --lf-shadow-xl: 0 24px 64px rgba(90, 60, 50, .14);
+  --lf-shadow-card: var(--lf-shadow-md), inset 0 1px 0 rgba(255, 255, 255, .85);
+  --lf-shadow-card-hover: 0 14px 36px rgba(90, 60, 50, .12), inset 0 1px 0 rgba(255, 255, 255, .9);
+  --lf-shadow-image: 0 18px 48px -20px rgba(90, 60, 50, .30);
+  --lf-shadow-drawer: -24px 0 64px rgba(90, 60, 50, .16);
+  --lf-shadow-modal: 0 32px 88px rgba(90, 60, 50, .22);
+  /* 焦点：双环（内 2px 白 + 外 2px 玫瑰深）——外环对白 5.03:1，满足 2.4.7 + 1.4.11 */
+  --lf-shadow-focus: 0 0 0 2px var(--lf-bg-card), 0 0 0 4px var(--lf-rose-deep);
+  --lf-shadow-focus-warm: 0 0 0 2px var(--lf-bg-card), 0 0 0 4px var(--lf-gold-deep);
+  --lf-shadow-inset: inset 0 1px 2px rgba(90, 60, 50, .05);
+
+  /* ======================================================================
+     13 动效（与 v1.1 基线同名同值：product-motion 的 --m-* 读取本组）
+     ====================================================================== */
+  --lf-dur-instant: 80ms;
+  --lf-dur-fast: 120ms;
+  --lf-dur-base: 200ms;
+  --lf-dur-slow: 320ms;
+  --lf-dur-slower: 600ms;
+  --lf-dur-progress: 1200ms;
+  --lf-dur-press: 120ms;
+  --lf-dur-tooltip: 150ms;
+  --lf-dur-dropdown: 200ms;
+  --lf-dur-move: 240ms;
+  --lf-dur-enter: 260ms;
+  --lf-dur-exit: 120ms;
+  --lf-dur-modal: 280ms;
+  --lf-dur-page: 320ms;
+  --lf-dur-feedback: 160ms;
+  --lf-dur-illustrative: 800ms;
+  --lf-stagger: 45ms;
+  --lf-stagger-fast: 30ms;
+
+  --lf-ease-standard: cubic-bezier(.4, 0, .2, 1);
+  --lf-ease-enter: cubic-bezier(.22, 1, .36, 1);
+  --lf-ease-out: var(--lf-ease-enter);
+  --lf-ease-move: cubic-bezier(.25, 1, .5, 1);
+  --lf-ease-drawer: cubic-bezier(.32, .72, 0, 1);
+  --lf-ease-expo: cubic-bezier(.19, 1, .22, 1);
+  --lf-ease-press: cubic-bezier(.25, .46, .45, .94);
+  --lf-ease-onscreen: cubic-bezier(.645, .045, .355, 1);
+  --lf-ease-in: cubic-bezier(.4, 0, 1, 1);
+  --lf-ease-in-out: cubic-bezier(.4, 0, .2, 1);
+  --lf-ease-spring: cubic-bezier(.34, 1.56, .64, 1);
+  --lf-ease-linear: linear;
+
+  --lf-transition-base: color var(--lf-dur-feedback) ease,
+    background-color var(--lf-dur-feedback) ease,
+    border-color var(--lf-dur-feedback) ease,
+    box-shadow var(--lf-dur-feedback) ease;
+  --lf-transition-colors: var(--lf-transition-base);
+  --lf-transition-transform: transform var(--lf-dur-base) var(--lf-ease-enter);
+  --lf-transition-hover-transform: transform var(--lf-dur-fast) var(--lf-ease-enter);
+  --lf-transition-opacity: opacity var(--lf-dur-feedback) ease;
+  --lf-transition-enter: transform var(--lf-dur-enter) var(--lf-ease-enter),
+    opacity var(--lf-dur-enter) var(--lf-ease-enter);
+  --lf-transition-exit: transform var(--lf-dur-exit) var(--lf-ease-in),
+    opacity var(--lf-dur-exit) var(--lf-ease-in);
+  --lf-transition-move: transform var(--lf-dur-move) var(--lf-ease-move);
+  --lf-transition-press: transform var(--lf-dur-press) var(--lf-ease-press);
+  --lf-transition-tooltip: opacity var(--lf-dur-tooltip) var(--lf-ease-enter),
+    transform var(--lf-dur-tooltip) var(--lf-ease-enter);
+  --lf-transition-modal: opacity var(--lf-dur-modal) var(--lf-ease-enter),
+    transform var(--lf-dur-modal) var(--lf-ease-enter);
+  --lf-transition-page: transform var(--lf-dur-page) var(--lf-ease-move),
+    opacity var(--lf-dur-page) var(--lf-ease-move);
+
+  /* ======================================================================
+     14 层级
+     ====================================================================== */
+  --lf-z-base: 0;
+  --lf-z-raised: 10;
+  --lf-z-sticky: 100;
+  --lf-z-header: 200;
+  --lf-z-dropdown: 1000;
+  --lf-z-drawer: 1100;
+  --lf-z-modal: 1200;
+  --lf-z-popover: 1300;
+  --lf-z-toast: 1400;
+  --lf-z-tooltip: 1500;
+
+  /* ======================================================================
+     15 布局（更多留白：顶栏 64 / 侧栏 232 / 页边距 40）
+     ====================================================================== */
+  --lf-topbar-h: 64px;
+  --lf-sidebar-w: 232px;
+  --lf-sidebar-w-collapsed: 68px;
+  --lf-container-max: 1720px;
+  --lf-content-max: 1440px;
+  --lf-page-pad: var(--lf-pad-page);
+  --lf-page-pad-compact: var(--lf-pad-page-sm);
+  --lf-gutter: var(--lf-gap-card);
+  --lf-gutter-compact: 16px;
+  --lf-chart-h-sm: 160px;
+  --lf-chart-h-md: 240px;
+  --lf-chart-h-lg: 320px;
+  --lf-icon-xs: 14px;
+  --lf-icon-sm: 16px;
+  --lf-icon-md: 20px;
+  --lf-icon-lg: 24px;
+  --lf-icon-xl: 28px;
+  --lf-image-ratio: 9 / 16;
+  --lf-image-radius: var(--lf-radius-2xl);
+
+  /* ======================================================================
+     16 组件尺度（控件高度更松弛；触控目标 ≥44px）
+     ====================================================================== */
+  --lf-control-h-sm: 32px;
+  --lf-control-h-md: 36px;
+  --lf-control-h-lg: 44px;
+  --lf-control-h-xl: 48px;
+  --lf-control-radius: var(--lf-radius-md);
+  --lf-btn-radius: var(--lf-radius-md);
+  --lf-btn-pad-x: 20px;
+  --lf-btn-font: var(--lf-fs-sm);
+  --lf-card-radius: var(--lf-radius-2xl);   /* 20px */
+  --lf-card-pad: var(--lf-pad-card);
+  --lf-card-border: 1px solid var(--lf-border-1);
+  --lf-chip-h: 28px;
+  --lf-chip-radius: var(--lf-radius-pill);
+  --lf-badge-h: 22px;
+  --lf-badge-radius: var(--lf-radius-xs);
+  --lf-table-row-h: 48px;
+  --lf-table-header-h: 44px;
+  --lf-table-border: 1px solid var(--lf-divider);
+  --lf-input-h: var(--lf-control-h-lg);
+  --lf-input-radius: var(--lf-radius-md);
+  --lf-tooltip-radius: var(--lf-radius-sm);
+  --lf-focus-ring: var(--lf-shadow-focus);
+  --lf-scrollbar-size: 10px;
+  --lf-scrollbar-thumb: #D9C7BE;
+  --lf-scrollbar-thumb-hover: #C4AEA4;
+  --lf-scrollbar-track: rgba(253, 248, 244, .6);
+  --lf-skeleton-base: #F3E7DF;
+  --lf-skeleton-shine: rgba(255, 255, 255, .65);
+
+  /* ======================================================================
+     17 组件语义 token（provider 主题自动跟随）
+     ====================================================================== */
+  --lf-btn-primary-bg: var(--lf-gradient-berry);
+  --lf-btn-primary-bg-hover: linear-gradient(135deg, #96505F 0%, #8A4757 45%, #6F3848 100%);
+  --lf-btn-primary-fg: var(--lf-text-on-rose);
+  --lf-btn-primary-border: transparent;
+  --lf-btn-primary-shadow: var(--lf-glow-rose);
+  --lf-btn-secondary-bg: var(--lf-bg-card);
+  --lf-btn-secondary-fg: var(--lf-text-1);
+  --lf-btn-secondary-border: var(--lf-border-2);
+  --lf-btn-secondary-bg-hover: var(--lf-bg-3);
+  --lf-btn-gold-bg: var(--lf-gradient-gold);
+  --lf-btn-gold-fg: var(--lf-text-on-gold);
+  --lf-btn-ghost-fg: var(--lf-text-2);
+  --lf-btn-ghost-bg-hover: var(--lf-state-hover);
+  --lf-btn-danger-fg: var(--lf-danger);
+  --lf-btn-danger-bg: var(--lf-danger-soft);
+
+  --lf-link: var(--lf-rose-ink);
+  --lf-link-hover: var(--lf-berry);
+  --lf-focus-visible: var(--lf-shadow-focus);
+
+  --lf-input-bg: var(--lf-bg-card);
+  --lf-input-border: var(--lf-border-control);
+  --lf-input-fg: var(--lf-text-1);
+  --lf-input-placeholder: var(--lf-text-3);
+  --lf-input-bg-focus: var(--lf-bg-card);
+  --lf-input-border-focus: var(--lf-rose-deep);
+
+  --lf-chip-bg: var(--lf-bg-3);
+  --lf-chip-fg: var(--lf-text-2);
+  --lf-chip-border: var(--lf-border-1);
+  --lf-chip-active-bg: var(--lf-rose-deep);
+  --lf-chip-active-fg: var(--lf-text-on-rose);
+
+  --lf-toast-bg: var(--lf-bg-card);
+  --lf-toast-border: var(--lf-border-1);
+  --lf-toast-fg: var(--lf-text-1);
+  --lf-toast-shadow: var(--lf-shadow-lg);
+
+  --lf-tooltip-bg: var(--lf-berry);
+  --lf-tooltip-fg: var(--lf-text-on-berry);
+  --lf-table-head-bg: var(--lf-bg-3);
+  --lf-table-row-hover: var(--lf-rose-soft-2);
+  --lf-table-row-selected: var(--lf-rose-soft);
+  --lf-skeleton: var(--lf-skeleton-base);
+  --lf-scrim: var(--lf-bg-scrim);
+
+  /* 工作区 / 列表 / 拖拽（product-workspace 用） */
+  --lf-tree-hover: var(--lf-rose-soft-2);
+  --lf-tree-active: var(--lf-rose-soft);
+  --lf-tree-active-border: var(--lf-rose-deep);
+  --lf-drag-bg: rgba(227, 155, 166, .10);
+  --lf-drag-border: var(--lf-rose-deep);
+  --lf-progress-track: var(--lf-chart-bar-track);
+  --lf-progress-fill: var(--lf-gradient-berry);
+  --lf-progress-success: var(--lf-sage-deep);
+
+  /* 协作别名（与已有 token 同值，避免各角色自造命名） */
+  --lf-surface-card: var(--lf-bg-card);
+  --lf-text-strong: var(--lf-text-1);
+  --lf-rose-strong: var(--lf-rose-deep);
+  --lf-ink-ring: var(--lf-rose-deep);
+}
+
+/* ==========================================================================
+   18 v1 旧名迁移别名（迁移期用；新代码请用 02–07 新语义名）
+   ========================================================================== */
+:root {
+  --lf-cyan: var(--lf-rose-deep);
+  --lf-cyan-bright: var(--lf-rose-dark);
+  --lf-cyan-dark: var(--lf-rose-ink);
+  --lf-cyan-deep: var(--lf-berry-mid);
+  --lf-cyan-soft: var(--lf-rose-soft);
+  --lf-cyan-soft-2: var(--lf-rose-soft-2);
+  --lf-cyan-glow: var(--lf-rose-glow);
+  --lf-cyan-contrast: var(--lf-rose-ink);
+  --lf-orange: var(--lf-gold-deep);
+  --lf-orange-bright: var(--lf-gold);
+  --lf-orange-dark: var(--lf-gold-ink);
+  --lf-orange-soft: var(--lf-gold-soft);
+  --lf-tier-s-ink: #7A5C1A;
+  --lf-gradient-cyan: var(--lf-gradient-rose);
+  --lf-gradient-orange: var(--lf-gradient-gold);
+  --lf-gradient-hud: var(--lf-gradient-rule);
+  --lf-gradient-bar: linear-gradient(90deg, #A8556A 0%, rgba(168, 85, 106, .06) 100%);
+  --lf-glow-cyan: var(--lf-glow-rose);
+}
+
+/* ==========================================================================
+   19 app.css 兼容桥（★ 本文件必须在 css/app.css 之后加载）
+   --------------------------------------------------------------------------
+   把 app.css `:root` 的 40 个局部变量 1:1 指向 v2 token，既有组件样式
+   （.panel/.kpi/.btn/.badge/.field/.table.data/.chat-* 等）自动变浅色。
+   覆盖不到：app.css 的字面色值（rgba(53,224,208,.x) 等）与 .bg-fx 深色层，
+   见 beauty_ui_guide.md §8 的「硬编码替换清单」。
+   ========================================================================== */
+:root {
+  --bg: var(--lf-bg-1);
+  --bg-2: var(--lf-bg-2);
+  --bg-3: var(--lf-bg-0);
+  --surface: var(--lf-bg-card);
+  --surface-2: var(--lf-bg-3);
+  --surface-3: var(--lf-bg-inset);
+  --line: var(--lf-border-1);
+  --line-2: var(--lf-border-2);
+  --line-soft: var(--lf-divider);
+  --txt: var(--lf-text-1);
+  --txt-2: var(--lf-text-1);
+  --muted: var(--lf-text-2);
+  --faint: var(--lf-text-3);
+  --cyan: var(--lf-rose-deep);
+  --cyan-dim: var(--lf-rose-dark);
+  --orange: var(--lf-gold-deep);
+  --blue: var(--lf-blue);
+  --purple: var(--lf-violet);
+  --yellow: var(--lf-gold-deep);
+  --green: var(--lf-sage-deep);
+  --pink: var(--lf-rose-deep);
+  --red: var(--lf-danger);
+  --cyan-a08: var(--lf-rose-soft-2);
+  --cyan-a16: var(--lf-rose-soft);
+  --orange-a12: var(--lf-gold-soft);
+  --blue-a12: var(--lf-blue-soft);
+  --purple-a12: var(--lf-violet-soft);
+  --r-xs: var(--lf-radius-xs);
+  --r-sm: var(--lf-radius-sm);
+  --r-md: var(--lf-radius-md);
+  --r-lg: var(--lf-radius-xl);
+  --r-xl: var(--lf-radius-2xl);
+  --shadow-1: var(--lf-shadow-card);
+  --shadow-2: var(--lf-shadow-lg);
+  --ring: var(--lf-shadow-focus);
+  --font: var(--lf-font-sans);
+  --mono: var(--lf-font-mono);
+  --ease: var(--lf-ease-enter);
+  --sidebar-w: var(--lf-sidebar-w);
+  --topbar-h: var(--lf-topbar-h);
+}
+
+/* ==========================================================================
+   20 内部服务商模式深色主题（provider）
+   --------------------------------------------------------------------------
+   激活（任选其一，推荐挂 <html>）：
+     html[data-theme="dark"]   ← 与前端 data-theme 机制一致（推荐）
+     html.provider-theme       ← 旧类名 / ?provider=1 可用
+     body.provider-theme       ← 兼容（本段含 §19 桥变量深色重声明）
+   本段 = v1.1 深色 token 全量保留；客户版浅色不影响内部工具。
+   ========================================================================== */
+.provider-theme,
+html[data-theme="dark"],
+html[data-theme="provider"] {
+  color-scheme: dark;
+
+  --lf-bg-0: #070C16;
+  --lf-bg-1: #0B1220;
+  --lf-bg-2: #101A2E;
+  --lf-bg-3: #14223A;
+  --lf-bg-card: #121E32;
+  --lf-bg-card-hover: #16253D;
+  --lf-bg-inset: #0C1524;
+  --lf-bg-topbar: rgba(11, 18, 32, .86);
+  --lf-bg-sidebar: #0A1120;
+  --lf-bg-overlay: rgba(6, 10, 18, .72);
+  --lf-bg-scrim: rgba(6, 10, 18, .55);
+  --lf-surface-glass: rgba(18, 30, 50, .82);
+  --lf-surface-glass-strong: rgba(16, 26, 46, .94);
+  --lf-bg-image-mat: #0C1524;
+
+  --lf-state-hover: rgba(53, 224, 208, .08);
+  --lf-state-active: rgba(53, 224, 208, .14);
+  --lf-state-selected: rgba(53, 224, 208, .12);
+  --lf-state-disabled: rgba(242, 246, 255, .06);
+  --lf-state-danger: rgba(255, 90, 90, .12);
+
+  --lf-text-1: #F2F6FF;
+  --lf-text-2: #8AA0B8;
+  --lf-text-3: #5C7088;
+  --lf-text-4: #3E4F66;
+  --lf-text-inverse: #0B1220;
+  --lf-text-on-rose: #06121A;
+  --lf-text-on-gold: #1A0A04;
+  --lf-text-on-berry: #F2F6FF;
+  --lf-text-on-image: #F2F6FF;
+  --lf-text-on-image-shadow: 0 1px 4px rgba(0, 0, 0, .8);
+
+  --lf-rose: #35E0D0;
+  --lf-rose-bright: #5BF2E4;
+  --lf-rose-dark: #1C807C;
+  --lf-rose-deep: #35E0D0;
+  --lf-rose-ink: #7BF4E8;
+  --lf-rose-soft: rgba(53, 224, 208, .14);
+  --lf-rose-soft-2: rgba(53, 224, 208, .08);
+  --lf-rose-glow: rgba(53, 224, 208, .35);
+
+  --lf-apricot: #FFB18C;
+  --lf-apricot-dark: #FF9B72;
+  --lf-apricot-deep: #B85A32;
+  --lf-apricot-soft: rgba(255, 122, 69, .14);
+
+  --lf-gold: #FFC94D;
+  --lf-gold-bright: #FFDA8A;
+  --lf-gold-dark: #B08A2E;
+  --lf-gold-deep: #FFC94D;
+  --lf-gold-ink: #FFE1A0;
+  --lf-gold-soft: rgba(255, 201, 77, .16);
+
+  --lf-sage: #3DDC97;
+  --lf-sage-deep: #3DDC97;
+  --lf-sage-soft: rgba(61, 220, 151, .14);
+
+  --lf-lilac: #B388FF;
+  --lf-lilac-deep: #B388FF;
+  --lf-lilac-soft: rgba(179, 136, 255, .14);
+
+  --lf-berry: #0B1220;
+  --lf-berry-mid: #35507A;
+  --lf-berry-soft: rgba(242, 246, 255, .05);
+
+  --lf-blue: #5B8CFF;
+  --lf-blue-soft: rgba(91, 140, 255, .14);
+  --lf-violet: #B388FF;
+  --lf-violet-soft: rgba(179, 136, 255, .14);
+  --lf-yellow: #FFC94D;
+  --lf-yellow-soft: rgba(255, 201, 77, .16);
+  --lf-green: #3DDC97;
+  --lf-green-soft: rgba(61, 220, 151, .14);
+  --lf-pink: #FF6FA5;
+  --lf-pink-soft: rgba(255, 111, 165, .14);
+  --lf-red: #FF5A5A;
+  --lf-red-soft: rgba(255, 90, 90, .14);
+
+  --lf-success: var(--lf-green);
+  --lf-success-soft: var(--lf-green-soft);
+  --lf-warning: var(--lf-yellow);
+  --lf-warning-soft: var(--lf-yellow-soft);
+  --lf-danger: var(--lf-red);
+  --lf-danger-soft: var(--lf-red-soft);
+  --lf-info: var(--lf-blue);
+  --lf-info-soft: var(--lf-blue-soft);
+  --lf-online: var(--lf-green);
+  --lf-offline: var(--lf-text-2);
+  --lf-live: var(--lf-red);
+
+  --lf-tier-s: #FFC94D;  --lf-tier-s-soft: rgba(255, 201, 77, .16);  --lf-tier-s-ink: #FFC94D;
+  --lf-tier-a: #35E0D0;  --lf-tier-a-soft: rgba(53, 224, 208, .16);  --lf-tier-a-ink: #35E0D0;
+  --lf-tier-b: #5B8CFF;  --lf-tier-b-soft: rgba(91, 140, 255, .16);  --lf-tier-b-ink: #5B8CFF;
+  --lf-tier-c: #FF9B72;  --lf-tier-c-soft: rgba(255, 155, 114, .16); --lf-tier-c-ink: #FF9B72;
+  --lf-tier-d: #8AA0B8;  --lf-tier-d-soft: rgba(138, 160, 184, .16); --lf-tier-d-ink: #8AA0B8;
+
+  --lf-chart-1: #35E0D0;  --lf-chart-1-soft: rgba(53, 224, 208, .16);  --lf-chart-1-ink: #35E0D0;
+  --lf-chart-2: #5B8CFF;  --lf-chart-2-soft: rgba(91, 140, 255, .16);  --lf-chart-2-ink: #5B8CFF;
+  --lf-chart-3: #B388FF;  --lf-chart-3-soft: rgba(179, 136, 255, .16); --lf-chart-3-ink: #B388FF;
+  --lf-chart-4: #FFC94D;  --lf-chart-4-soft: rgba(255, 201, 77, .16);  --lf-chart-4-ink: #FFC94D;
+  --lf-chart-5: #FF7A45;  --lf-chart-5-soft: rgba(255, 122, 69, .14);  --lf-chart-5-ink: #FF7A45;
+  --lf-chart-6: #3DDC97;  --lf-chart-6-soft: rgba(61, 220, 151, .14);  --lf-chart-6-ink: #3DDC97;
+  --lf-chart-7: #FF6FA5;  --lf-chart-8: #8AA0B8;
+  --lf-chart-grid: rgba(34, 49, 79, .65);
+  --lf-chart-grid-strong: rgba(46, 68, 104, .8);
+  --lf-chart-axis: #22314F;
+  --lf-chart-label: #5C7088;
+  --lf-chart-crosshair: rgba(242, 246, 255, .28);
+  --lf-chart-area: rgba(53, 224, 208, .16);
+  --lf-chart-area-warm: rgba(255, 122, 69, .14);
+  --lf-chart-threshold: #FF7A45;
+  --lf-chart-ref: #5C7088;
+  --lf-chart-bar-track: rgba(255, 255, 255, .055);
+  --lf-chart-bar-mine: #35E0D0;
+  --lf-chart-bar-mean: #3A4B6E;
+
+  --lf-heat-0: #101A2E;
+  --lf-heat-1: #123A46;
+  --lf-heat-2: #155F63;
+  --lf-heat-3: #1C807C;
+  --lf-heat-4: #2BB4A9;
+  --lf-heat-5: #35E0D0;
+  --lf-heat-text-dark: #04211F;
+  --lf-heat-text-light: #F2F6FF;
+
+  --lf-border-1: #22314F;
+  --lf-border-2: #2E4468;
+  --lf-border-3: #3A557D;
+  --lf-border-control: #4C6B90;
+  --lf-border-control-hover: #56779F;
+  --lf-border-accent: rgba(53, 224, 208, .45);
+  --lf-border-accent-soft: rgba(53, 224, 208, .18);
+  --lf-border-warm: rgba(255, 122, 69, .45);
+  --lf-border-focus: #35E0D0;
+  --lf-divider: rgba(34, 49, 79, .8);
+  --lf-divider-strong: #22314F;
+  --lf-rule-line: rgba(53, 224, 208, .55);
+  --lf-hud-line: rgba(53, 224, 208, .55);
+
+  --lf-gradient-page:
+    radial-gradient(1200px 760px at 16% 6%, rgba(53, 224, 208, .10), transparent 62%),
+    radial-gradient(980px 680px at 92% 94%, rgba(255, 122, 69, .08), transparent 64%),
+    linear-gradient(160deg, #0B1220 0%, #101A2E 55%, #080D18 100%);
+  --lf-gradient-panel: linear-gradient(180deg, rgba(20, 34, 58, .92) 0%, rgba(16, 26, 46, .92) 100%);
+  --lf-gradient-hero:
+    radial-gradient(700px 260px at 12% 120%, rgba(53, 224, 208, .16), transparent 65%),
+    linear-gradient(115deg, rgba(16, 30, 52, .96) 0%, rgba(13, 25, 44, .9) 45%, rgba(24, 20, 42, .82) 100%);
+  --lf-gradient-rose: linear-gradient(135deg, #5BF2E4 0%, #35E0D0 45%, #1C807C 100%);
+  --lf-gradient-berry: var(--lf-gradient-rose);
+  --lf-gradient-gold: linear-gradient(135deg, #FFB18C 0%, #FF7A45 100%);
+  --lf-gradient-flow: linear-gradient(90deg, rgba(53,224,208,0) 0%, #35E0D0 42%, #F2F6FF 68%, #FF7A45 100%);
+  --lf-gradient-rule: linear-gradient(90deg, rgba(53,224,208,0) 0%, rgba(53,224,208,.55) 50%, rgba(53,224,208,0) 100%);
+  --lf-gradient-fade-bottom: linear-gradient(180deg, rgba(11,18,32,0) 0%, rgba(11,18,32,.85) 100%);
+  --lf-gradient-image-mat: linear-gradient(180deg, #101A2E 0%, #0A1322 100%);
+  --lf-glow-rose: 0 0 24px rgba(53, 224, 208, .28);
+  --lf-glow-rose-strong: 0 0 42px rgba(53, 224, 208, .45);
+  --lf-glow-gold: 0 0 24px rgba(255, 122, 69, .28);
+  --lf-glow-text: 0 0 18px rgba(53, 224, 208, .45);
+
+  --lf-shadow-xs: 0 1px 2px rgba(0, 0, 0, .30);
+  --lf-shadow-sm: 0 2px 8px rgba(0, 0, 0, .32);
+  --lf-shadow-md: 0 8px 24px rgba(0, 0, 0, .35);
+  --lf-shadow-lg: 0 16px 48px rgba(0, 0, 0, .50);
+  --lf-shadow-xl: 0 24px 80px rgba(0, 0, 0, .55);
+  --lf-shadow-card: 0 8px 24px rgba(0, 0, 0, .32), inset 0 1px 0 rgba(255, 255, 255, .03);
+  --lf-shadow-card-hover: var(--lf-shadow-md);
+  --lf-shadow-image: 0 18px 38px -18px rgba(0, 0, 0, .9);
+  --lf-shadow-drawer: -24px 0 64px rgba(0, 0, 0, .55);
+  --lf-shadow-modal: 0 32px 96px rgba(0, 0, 0, .65);
+  --lf-shadow-focus: 0 0 0 2px var(--lf-bg-1), 0 0 0 4px #35E0D0;
+  --lf-shadow-focus-warm: 0 0 0 2px var(--lf-bg-1), 0 0 0 4px #FF7A45;
+  --lf-shadow-inset: inset 0 1px 0 rgba(255, 255, 255, .04);
+
+  --lf-btn-primary-bg: var(--lf-gradient-berry);
+  --lf-btn-primary-bg-hover: linear-gradient(135deg, #5BF2E4 0%, #35E0D0 50%, #1C807C 100%);
+  --lf-btn-primary-fg: #06121A;
+  --lf-btn-primary-border: transparent;
+  --lf-btn-primary-shadow: var(--lf-glow-rose);
+  --lf-btn-secondary-bg: transparent;
+  --lf-btn-secondary-fg: var(--lf-text-1);
+  --lf-btn-secondary-border: var(--lf-border-2);
+  --lf-btn-secondary-bg-hover: rgba(255, 255, 255, .06);
+  --lf-btn-gold-bg: var(--lf-gradient-gold);
+  --lf-btn-gold-fg: #1A0A04;
+  --lf-btn-ghost-fg: var(--lf-text-2);
+  --lf-btn-ghost-bg-hover: rgba(255, 255, 255, .05);
+  --lf-btn-danger-fg: var(--lf-red);
+  --lf-btn-danger-bg: var(--lf-red-soft);
+  --lf-link: var(--lf-cyan);
+  --lf-link-hover: #7BF4E8;
+  --lf-focus-visible: var(--lf-shadow-focus);
+  --lf-input-bg: rgba(6, 12, 24, .62);
+  --lf-input-border: var(--lf-border-1);
+  --lf-input-fg: var(--lf-text-1);
+  --lf-input-placeholder: var(--lf-text-3);
+  --lf-input-bg-focus: rgba(6, 12, 24, .62);
+  --lf-input-border-focus: rgba(53, 224, 208, .6);
+  --lf-chip-bg: rgba(9, 16, 32, .6);
+  --lf-chip-fg: var(--lf-text-2);
+  --lf-chip-border: var(--lf-border-1);
+  --lf-chip-active-bg: var(--lf-cyan);
+  --lf-chip-active-fg: #06121A;
+  --lf-toast-bg: linear-gradient(160deg, #16243C, #0E182A);
+  --lf-toast-border: var(--lf-border-2);
+  --lf-toast-fg: var(--lf-text-2);
+  --lf-toast-shadow: var(--lf-shadow-lg);
+  --lf-tooltip-bg: #14223A;
+  --lf-tooltip-fg: var(--lf-text-2);
+  --lf-table-head-bg: #142036;
+  --lf-table-row-hover: rgba(53, 224, 208, .055);
+  --lf-table-row-selected: rgba(53, 224, 208, .09);
+  --lf-skeleton: #14223A;
+  --lf-scrim: var(--lf-bg-scrim);
+
+  --lf-surface-card: var(--lf-bg-card);
+  --lf-text-strong: var(--lf-text-1);
+  --lf-rose-strong: var(--lf-rose-deep);
+  --lf-ink-ring: var(--lf-rose-deep);
+  --lf-tree-hover: rgba(53, 224, 208, .055);
+  --lf-tree-active: rgba(53, 224, 208, .09);
+  --lf-tree-active-border: var(--lf-rose-deep);
+  --lf-drag-bg: rgba(53, 224, 208, .06);
+  --lf-drag-border: var(--lf-rose-deep);
+  --lf-progress-track: rgba(255, 255, 255, .055);
+  --lf-progress-fill: var(--lf-gradient-berry);
+  --lf-progress-success: var(--lf-green);
+
+  /* §19 兼容桥（provider 挂 body 时也能完整生效） */
+  --bg: var(--lf-bg-1);
+  --bg-2: var(--lf-bg-2);
+  --bg-3: var(--lf-bg-0);
+  --surface: var(--lf-bg-card);
+  --surface-2: var(--lf-bg-3);
+  --surface-3: var(--lf-bg-inset);
+  --line: var(--lf-border-1);
+  --line-2: var(--lf-border-2);
+  --line-soft: var(--lf-divider);
+  --txt: var(--lf-text-1);
+  --txt-2: var(--lf-text-1);
+  --muted: var(--lf-text-2);
+  --faint: var(--lf-text-3);
+  --cyan: var(--lf-rose-deep);
+  --cyan-dim: var(--lf-rose-dark);
+  --orange: var(--lf-gold-deep);
+  --blue: var(--lf-blue);
+  --purple: var(--lf-violet);
+  --yellow: var(--lf-gold-deep);
+  --green: var(--lf-sage-deep);
+  --pink: var(--lf-rose-deep);
+  --red: var(--lf-danger);
+  --cyan-a08: var(--lf-rose-soft-2);
+  --cyan-a16: var(--lf-rose-soft);
+  --orange-a12: var(--lf-gold-soft);
+  --blue-a12: var(--lf-blue-soft);
+  --purple-a12: var(--lf-violet-soft);
+  --r-xs: 6px;
+  --r-sm: 9px;
+  --r-md: 12px;
+  --r-lg: 16px;
+  --r-xl: 22px;
+  --shadow-1: var(--lf-shadow-card);
+  --shadow-2: var(--lf-shadow-lg);
+  --ring: var(--lf-shadow-focus);
+  --font: var(--lf-font-sans);
+  --mono: var(--lf-font-mono);
+  --ease: var(--lf-ease-enter);
+  --sidebar-w: 236px;
+  --topbar-h: 60px;
+}
+
+/* ==========================================================================
+   21 对比度实测摘要（WCAG 2.1；完整 71 项见 work/product_beauty/contrast_report.md）
+   --------------------------------------------------------------------------
+   | 用途                            | 前景      | 背景      | 对比度  | 要求 | 结论 |
+   | 主文字 on 暖象牙页面            | #3E2B33   | #FDF8F4   | 12.46:1 | 4.5  | PASS |
+   | 主文字 on 白卡                  | #3E2B33   | #FFFFFF   | 13.14:1 | 4.5  | PASS |
+   | 次文字 on 页面                  | #6C525D   | #FDF8F4   |  6.63:1 | 4.5  | PASS |
+   | 次文字 on 白卡                  | #6C525D   | #FFFFFF   |  6.99:1 | 4.5  | PASS |
+   | 辅助文字 on 页面                | #7C6470   | #FDF8F4   |  5.09:1 | 4.5  | PASS |
+   | 辅助文字 on 凹陷底              | #7C6470   | #F8F0E9   |  4.76:1 | 4.5  | PASS |
+   | 链接/玫瑰 ink on 白卡           | #96505F   | #FFFFFF   |  5.82:1 | 4.5  | PASS |
+   | 玫瑰深（强调/图标）on 页面      | #A8556A   | #FDF8F4   |  4.77:1 | 4.5  | PASS |
+   | 金 deep on 页面                 | #8A6A22   | #FDF8F4   |  4.78:1 | 4.5  | PASS |
+   | 金 ink on 白卡                  | #7A5C1A   | #FFFFFF   |  6.23:1 | 4.5  | PASS |
+   | 鼠尾草 deep on 页面             | #4E6B59   | #FDF8F4   |  5.57:1 | 4.5  | PASS |
+   | 灰紫 deep on 页面               | #6C5885   | #FDF8F4   |  5.90:1 | 4.5  | PASS |
+   | 危险色 on 页面                  | #B23A4C   | #FDF8F4   |  5.53:1 | 4.5  | PASS |
+   | 白字 on 主按钮渐变（#A8556A）   | #FFFFFF   | #A8556A   |  5.03:1 | 4.5  | PASS |
+   | 白字 on 主按钮渐变（#7C3F51）   | #FFFFFF   | #7C3F51   |  7.82:1 | 4.5  | PASS |
+   | 深莓字 on 香槟金                | #3E2B33   | #C8A24A   |  5.46:1 | 4.5  | PASS |
+   | 暖白字 on 深莓                  | #FFF8F4   | #6B4A57   |  7.66:1 | 4.5  | PASS |
+   | 控件描边 on 白卡（1.4.11）      | #9C8680   | #FFFFFF   |  3.42:1 | 3.0  | PASS |
+   | 控件描边 on 凹陷底              | #9C8680   | #F8F0E9   |  3.04:1 | 3.0  | PASS |
+   | 焦点外环 on 白卡                | #A8556A   | #FFFFFF   |  5.03:1 | 3.0  | PASS |
+   | 图表 ink 1–6 on 白卡            | #B7657A … | #FFFFFF   | 3.16–7.66 | 3.0 | PASS |
+   | DEI 阈值线 on 白卡              | #A8556A   | #FFFFFF   |  5.03:1 | 3.0  | PASS |
+   | 热力 0–3 深字 / 4–5 白字        | —         | —         | 4.65–12.06 | 4.5 | PASS |
+   | provider 主文字 on #0B1220      | #F2F6FF   | #0B1220   | 17.30:1 | 4.5  | PASS |
+   | provider 次文字 on #0B1220      | #8AA0B8   | #0B1220   |  6.96:1 | 4.5  | PASS |
+   | provider 青底深字（主按钮）     | #06121A   | #35E0D0   | 11.47:1 | 4.5  | PASS |
+   结论：客户版浅色全部文字/图形配对达标（0 FAIL）；provider 深色保留 v1.1 值。
+   ========================================================================== */
+
+/* ==========================================================================
+   22 动效基元 keyframes（可选使用；统一 lf- 前缀）
+   ========================================================================== */
+@keyframes lf-spin { to { transform: rotate(360deg); } }
+@keyframes lf-pulse { 0%, 100% { opacity: .45; } 50% { opacity: 1; } }
+@keyframes lf-fade-up {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes lf-skeleton {
+  from { background-position: -200% 0; }
+  to { background-position: 200% 0; }
+}
+@keyframes lf-pop-in {
+  from { opacity: 0; transform: scale(.96); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes lf-draw-x {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes lf-slide-in-right {
+  from { opacity: 0; transform: translateX(12px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes lf-rise-in {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes lf-soft-breathe {
+  0%, 100% { opacity: .55; }
+  50% { opacity: 1; }
+}
+
+/* ==========================================================================
+   23 prefers-reduced-motion：空间位移归零；保留颜色/透明度反馈
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --lf-dur-instant: 1ms;
+    --lf-dur-fast: 1ms;
+    --lf-dur-base: 1ms;
+    --lf-dur-slow: 1ms;
+    --lf-dur-slower: 1ms;
+    --lf-dur-progress: 1ms;
+    --lf-dur-press: 1ms;
+    --lf-dur-tooltip: 1ms;
+    --lf-dur-dropdown: 1ms;
+    --lf-dur-move: 1ms;
+    --lf-dur-enter: 1ms;
+    --lf-dur-exit: 1ms;
+    --lf-dur-modal: 1ms;
+    --lf-dur-page: 1ms;
+    --lf-dur-illustrative: 1ms;
+    --lf-stagger: 0ms;
+    --lf-stagger-fast: 0ms;
+  }
+  [data-lf-autoplay] { animation-play-state: paused !important; }
+}

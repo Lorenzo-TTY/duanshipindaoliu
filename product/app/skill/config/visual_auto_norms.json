@@ -1,0 +1,62 @@
+{
+  "schema_version": "1.0.0",
+  "updated": "2026-11-06",
+  "notes": [
+    "extract_visual_features.py 的自动指标归一化与阈值参数。所有阈值都来自本项目 54 条样本 frame_metrics.csv 的分位数经验（见 work/dataset/_meta/frame_metrics.csv），不是平台官方口径。",
+    "自动指标只做“确定性代理”：亮度/色彩/清晰度/切换率/近景占比可复现；语义特征（演示类型、场景、一致性等）必须由 agent 按 visual_rubric 填表，脚本只在缺语义时给 low-confidence 代理值并显式标注 source=auto。"
+  ],
+  "frames": {
+    "default_interval_s": 1.0,
+    "max_frames": 160,
+    "resize_width": 320,
+    "jpeg_quality": 85,
+    "frame_name_patterns": ["*.jpg", "*.jpeg", "*.png", "*.webp"]
+  },
+  "diff": {
+    "threshold": 0.12,
+    "note": "相邻帧灰度平均绝对差 / 255；超阈值记为一次镜头切换。阈值需按抽帧间隔校准：1s 抽样用 0.12，3s 抽样建议 0.18。"
+  },
+  "sharpness": {
+    "formula": "log10_lap_var",
+    "lap_var_p1": 0.004,
+    "lap_var_p99": 0.05,
+    "note": "sharpness = clip((log10(lap_var)-log10(p1))/(log10(p99)-log10(p1)), 0, 1)；lap_var 为灰度拉普拉斯方差（frames 像素归一到 0-1）。"
+  },
+  "closeup": {
+    "center_skin_threshold": 0.55,
+    "min_frame_ratio": 0.30,
+    "note": "中心区域肤色像素占比 > 阈值视为“近景/人脸帧”；closeup_ratio = 近景帧数 / 总帧数。肤色规则为 YCbCr 经验区间，非人脸检测。"
+  },
+  "visual_pace_auto": {
+    "slow_max_cut_rate": 0.15,
+    "fast_min_cut_rate": 0.45,
+    "note": "仅当没有 agent 语义值时使用：cut_rate<slow→1 慢；<fast→2 中；否则 3 快。"
+  },
+  "visual_quality_auto": {
+    "score_1_if": {"brightness_lt": 0.20, "or_sharpness_lt": 0.22, "or_brightness_gt": 0.92},
+    "score_3_if": {"brightness_between": [0.35, 0.78], "sharpness_gte": 0.45, "colorfulness_gte": 0.08},
+    "default": 2,
+    "note": "仅当没有 agent 语义评分时使用，confidence=0.4，且在输出中标注 auto_suggested=true。"
+  },
+  "skin_rgb": {
+    "rule": "YCbCr: 77<=Cb<=127 且 133<=Cr<=173 且 Y>60",
+    "note": "常规经验肤色区间，对暗光/美颜滤镜敏感；只用于近景代理，不做人脸上妆判断。"
+  },
+  "face_detection": {
+    "backend": "optional",
+    "priority": ["cv2.CascadeClassifier(用户提供 xml)", "cv2.FaceDetectorYN(需模型文件，不联网不自动下载)", "skin_heuristic"],
+    "haar_cascade_bundled": false,
+    "hint": "环境无 haar xml 时自动回退肤色启发式；可用 --face-cascade path/to/haarcascade_frontalface_default.xml 手动启用。",
+    "note": "技能包不内置人脸模型，避免体积与许可证问题；无网络依赖。"
+  },
+  "frame_table_aliases": {
+    "fid": ["fid", "video_id", "id"],
+    "t": ["t", "time", "time_s", "秒", "时间"],
+    "brightness": ["brightness"],
+    "colorfulness": ["colorfulness"],
+    "lap_var": ["lap_var"],
+    "diff_prev": ["diff_prev"],
+    "skin_ratio": ["skin_ratio"],
+    "center_skin": ["center_skin"]
+  }
+}

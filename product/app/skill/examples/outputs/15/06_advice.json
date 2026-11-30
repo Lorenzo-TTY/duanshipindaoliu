@@ -1,0 +1,192 @@
+{
+  "schema_version": "1.0.0",
+  "advice_id": "advice-15-2026-11-06T051813+0800",
+  "video_id": "15",
+  "category_id": "beauty_base",
+  "generated_at": "2026-11-06T05:18:13+08:00",
+  "items": [
+    {
+      "id": "PROOF-001-01",
+      "rule_id": "PROOF-001",
+      "stage": "S2",
+      "category": "产品介绍",
+      "dimension_id": "proof",
+      "priority": "P0",
+      "effort": "中",
+      "issue": "产品价值证明过弱：只有形容词（好用/服帖/绝了），没有可验证的证据。",
+      "suggestion": "至少补 2 类证据：①上脸/上手演示；②具体参数或成分；③前后/竞品对比。三者叠加最佳。",
+      "rewrite_example": "直接上脸给你看：左脸粉底液、右脸旧粉底，8 小时后左脸依旧服帖；它含服帖持妆、越夜越好看，成膜只要 30 秒。",
+      "timeline": [
+        {
+          "start": 19.569,
+          "end": 60.0
+        }
+      ],
+      "timeline_hint": "S2 产品介绍段（约 8-30s）",
+      "expected_gain": "D2 +12~20 分",
+      "evidence": {
+        "features": [
+          {
+            "feature": "proof_strength",
+            "value": 1,
+            "status": "observed",
+            "confidence": 1.0
+          }
+        ],
+        "quotes": [
+          "人工 rubric 编码（coded_features 覆盖规则初值）"
+        ],
+        "frame_evidence": []
+      },
+      "playbook_ref": "playbook#proof"
+    },
+    {
+      "id": "PROOF-003-03",
+      "rule_id": "PROOF-003",
+      "stage": "S2",
+      "category": "产品介绍",
+      "dimension_id": "proof",
+      "priority": "P1",
+      "effort": "低",
+      "issue": "缺少成分/技术名词，价值主张不可信、不可复述。",
+      "suggestion": "把 1 个核心成分或技术讲成“利益翻译”：成分名 + 解决什么问题 + 多久见效。",
+      "rewrite_example": "它加了服帖持妆、越夜越好看，说人话就是：出油也不容易氧化暗沉，带妆一天脸色不发灰。",
+      "timeline": [
+        {
+          "start": 19.569,
+          "end": 60.0
+        }
+      ],
+      "timeline_hint": "S2",
+      "expected_gain": "D2 +4~8 分",
+      "evidence": {
+        "features": [
+          {
+            "feature": "has_ingredient_tech",
+            "value": 0,
+            "status": "observed",
+            "confidence": 1.0
+          }
+        ],
+        "quotes": [
+          "人工 rubric 编码（coded_features 覆盖规则初值）"
+        ],
+        "frame_evidence": []
+      },
+      "playbook_ref": "playbook#ingredient"
+    },
+    {
+      "id": "CTA-003-05",
+      "rule_id": "CTA-003",
+      "stage": "S4",
+      "category": "引导话术",
+      "dimension_id": "cta",
+      "priority": "P1",
+      "effort": "低",
+      "issue": "没有直播时间信息，观众不知道什么时候来。",
+      "suggestion": "口播 + 字幕双写直播时间（日期/时段），并提示“先点预约/关注”。",
+      "rewrite_example": "今晚 8 点准时开播，点个关注+预约，开播第一时间提醒你。",
+      "timeline": [],
+      "timeline_hint": "S4",
+      "expected_gain": "D4 +4~8 分",
+      "evidence": {
+        "features": [
+          {
+            "feature": "cta_time_info",
+            "value": 0,
+            "status": "observed",
+            "confidence": 1.0
+          }
+        ],
+        "quotes": [
+          "人工 rubric 编码（coded_features 覆盖规则初值）"
+        ],
+        "frame_evidence": []
+      },
+      "playbook_ref": "playbook#cta-time"
+    },
+    {
+      "id": "VIS-005-07",
+      "rule_id": "VIS-005",
+      "stage": "global",
+      "category": "画面",
+      "dimension_id": "visual",
+      "priority": "P2",
+      "effort": "中",
+      "issue": "画面节奏偏慢，前 3 秒容易流失。",
+      "suggestion": "前 3 秒切 2-3 个镜头；把长镜头拆成“特写 + 演示 + 贴片”，或加快剪辑点。",
+      "rewrite_example": "0-3s：痛点字幕卡 → 素颜特写 → 上妆涂抹；每镜 1-1.5s，配节奏点音效。",
+      "timeline": [],
+      "timeline_hint": "0-3s / 全片",
+      "expected_gain": "D1+D5 +4~8 分",
+      "evidence": {
+        "features": [
+          {
+            "feature": "visual_pace",
+            "value": 1,
+            "status": "observed",
+            "confidence": 0.8
+          }
+        ],
+        "quotes": [],
+        "frame_evidence": []
+      },
+      "playbook_ref": "playbook#pace"
+    },
+    {
+      "id": "CTA-004-06",
+      "rule_id": "CTA-004",
+      "stage": "S4",
+      "category": "引导话术",
+      "dimension_id": "cta",
+      "priority": "P2",
+      "effort": "低",
+      "issue": "没有体现“直播间专属”，观众缺少必须在直播间的理由。",
+      "suggestion": "明确“这个价/赠品只在直播间”，制造渠道专属感。",
+      "rewrite_example": "这个到手价只在直播间有效，视频里下单没有赠品，别买错地方。",
+      "timeline": [],
+      "timeline_hint": "S4",
+      "expected_gain": "D4 +3~6 分",
+      "evidence": {
+        "features": [
+          {
+            "feature": "cta_exclusive",
+            "value": 0,
+            "status": "observed",
+            "confidence": 1.0
+          }
+        ],
+        "quotes": [
+          "人工 rubric 编码（coded_features 覆盖规则初值）"
+        ],
+        "frame_evidence": []
+      },
+      "playbook_ref": "playbook#exclusive"
+    }
+  ],
+  "summary": {
+    "headline": "当前 82.36 分（S-标杆），共 5 条建议（P0 1/P1 2/P2 2）。优先改：产品介绍——产品价值证明过弱：只有形容词（好用/服帖/绝了），没有可验证的证据。",
+    "top_priorities": [
+      "产品介绍：产品价值证明过弱",
+      "产品介绍：缺少成分/技术名词，价值主张不可信、不可复述。",
+      "引导话术：没有直播时间信息，观众不知道什么时候来。"
+    ],
+    "by_stage": {
+      "S2": 2,
+      "S4": 2,
+      "global": 1
+    },
+    "by_category": {
+      "产品介绍": 2,
+      "引导话术": 2,
+      "画面": 1
+    },
+    "estimated_grade_uplift": "若 P0/P1 全部落实，占位估算 +4~12 分（阶段1粗估，非承诺）"
+  },
+  "disclaimers": [
+    "建议由规则库 + rubric 自动生成，改写示例中的产品/价格/赠品信息必须由客户确认后才可使用。",
+    "评分卡为 model_spec v1.0-provisional：总分只由钩子力(80%)与画面说服力(20%)驱动，其余维度只作诊断；建议中的“预计增益”为规则粗估，非因果承诺。",
+    "不得把“平台穿透率/付费占比”当作导流效果；不得承诺“绝对不脱妆/100%遮瑕”等违规表述。",
+    "低置信度输入（仅文本/仅画面、文案质量差）下，建议只覆盖已有模态，缺失侧需人工补看。"
+  ]
+}

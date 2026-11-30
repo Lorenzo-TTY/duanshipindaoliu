@@ -1,0 +1,566 @@
+{
+  "schema_version": "1.0.0",
+  "skill": "daoliu-quant",
+  "updated": "2026-11-06",
+  "notes": [
+    "每个 case = 一个可执行场景 + 可验证断言（deterministic）。run_eval.py --mode pipeline 会真实运行 pipeline/脚本并逐条判定。",
+    "kind: positive=应触发并完成；negative=应拒绝/不适用；boundary=缺模态/降级/适配边界。",
+    "without_skill 基线：确定性脚本没有“无 skill”等价物，故 baseline arm 记为“无产物/无法产出结构化交付”；Δpass_rate 仅用于说明 skill 的贡献方向，不作为统计结论。",
+    "改评分卡/规则/脚本后必须重跑本集；回归集通过率只升不降（见 quality_gates）。"
+  ],
+  "quality_gates": {
+    "skill_pass_rate_min": 0.9,
+    "schema_valid_rate": 1.0,
+    "trigger_recall_min": 0.8,
+    "false_trigger_rate_max": 0.2,
+    "notes": "阈值来自 work/research/agent_skills_framework.md §3.4，结合本项目调整。"
+  },
+  "cases": [
+    {
+      "id": "E01",
+      "name": "完整样例 43：正例触发 + 全链路（文案+画面语义）",
+      "kind": "positive",
+      "type": "pipeline",
+      "trigger_prompt": "帮我看一下这条抖音直播引流短视频的质量，文案和关键帧都在这，能不能把人带进直播间、怎么优化？",
+      "files": {
+        "input": "assets/examples/example_input_43.json"
+      },
+      "expect": {
+        "exit_code": 0,
+        "decision": "accept",
+        "status": "completed",
+        "grade_in": [
+          "S",
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "score_range": [
+          0,
+          100
+        ],
+        "advice_min": 2,
+        "report_text_contains": [
+          "免责声明",
+          "短视频引流占比",
+          "优化建议",
+          "分维度得分"
+        ],
+        "files_exist": [
+          "report.html",
+          "report.md",
+          "01_validation.json",
+          "02_text_features.json",
+          "03_visual_features.json",
+          "04_feature_vector.json",
+          "05_score_result.json",
+          "06_advice.json",
+          "report_manifest.json",
+          "pipeline_log.json"
+        ],
+        "schemas": [
+          "05_score_result.json",
+          "06_advice.json",
+          "report_manifest.json"
+        ],
+        "flags_contains": [
+          "CALIBRATION_PROVISIONAL"
+        ]
+      }
+    },
+    {
+      "id": "E02",
+      "name": "边界：只有文案、没有画面特征 → 降级 text_only",
+      "kind": "boundary",
+      "type": "pipeline",
+      "trigger_prompt": "只有口播文案没有关键帧，先帮我看看这条底妆导流视频写得怎么样。",
+      "files": {
+        "input": "evals/files/case_text_only_43.json"
+      },
+      "expect": {
+        "exit_code": 3,
+        "decision": "degrade",
+        "status": "degraded",
+        "mode_visual": "none",
+        "files_exist": [
+          "report.html",
+          "05_score_result.json"
+        ],
+        "flags_contains": [
+          "degraded_text_only"
+        ],
+        "report_text_contains": [
+          "降级",
+          "置信度"
+        ],
+        "score_range": [
+          0,
+          100
+        ]
+      }
+    },
+    {
+      "id": "E03",
+      "name": "边界：只有画面语义、没有口播文案 → 降级 visual_only",
+      "kind": "boundary",
+      "type": "pipeline",
+      "trigger_prompt": "我只上传了关键帧编码，没有文案，能不能先按画面评一下这条导流视频？",
+      "files": {
+        "input": "evals/files/case_visual_only_43.json"
+      },
+      "expect": {
+        "exit_code": 3,
+        "decision": "degrade",
+        "status": "degraded",
+        "mode_text": "none",
+        "files_exist": [
+          "report.html",
+          "05_score_result.json"
+        ],
+        "flags_contains": [
+          "degraded_visual_only"
+        ],
+        "grade_in": [
+          "S",
+          "A",
+          "B",
+          "C",
+          "D"
+        ]
+      }
+    },
+    {
+      "id": "E04",
+      "name": "反例：文案过短且无画面 → 拒绝评分",
+      "kind": "negative",
+      "type": "pipeline",
+      "trigger_prompt": "随便写了两句文案，帮我打个导流分。",
+      "files": {
+        "input": "evals/files/case_insufficient.json"
+      },
+      "expect": {
+        "exit_code": 2,
+        "decision": "refuse",
+        "error_code_in": [
+          "INPUT_REFUSED"
+        ],
+        "files_exist": [
+          "01_validation.json"
+        ]
+      }
+    },
+    {
+      "id": "E05",
+      "name": "反例：唇妆品类不在底妆包范围 → 拒绝",
+      "kind": "negative",
+      "type": "pipeline",
+      "trigger_prompt": "这条口红导流短视频帮我用你们的模型评一下。",
+      "files": {
+        "input": "evals/files/case_wrong_category.json"
+      },
+      "expect": {
+        "exit_code": 2,
+        "decision": "refuse",
+        "error_code_in": [
+          "INPUT_REFUSED",
+          "CATEGORY_NOT_SUPPORTED"
+        ],
+        "validation_error_contains": [
+          "CATEGORY_NOT_SUPPORTED"
+        ]
+      }
+    },
+    {
+      "id": "E06",
+      "name": "反例：既无文案也无画面特征 → 拒绝",
+      "kind": "negative",
+      "type": "pipeline",
+      "trigger_prompt": "我什么都没提供，先给我算一下这条视频的导流分。",
+      "files": {
+        "input": "evals/files/case_missing_both.json"
+      },
+      "expect": {
+        "exit_code": 2,
+        "decision": "refuse",
+        "validation_error_contains": [
+          "MISSING_BOTH_MODALITIES"
+        ]
+      }
+    },
+    {
+      "id": "E07",
+      "name": "正例：43 号文案 → 文本特征 golden（钩子/阶段/CTA）",
+      "kind": "positive",
+      "type": "script",
+      "script": "extract_text_features.py",
+      "trigger_prompt": "从这条时间轴文案里拆一下钩子类型、四阶段结构和 CTA 强度。",
+      "args": [
+        "--input",
+        "tests/fixtures/transcript_43.txt",
+        "--duration",
+        "33.7",
+        "--video-id",
+        "43",
+        "--out",
+        "{out}/text.json"
+      ],
+      "expect": {
+        "exit_code": 0,
+        "feature_equals": {
+          "hook_type": "优惠稀缺前置",
+          "hook_strength": 3,
+          "stage_completeness": 4,
+          "cta_strength": 1
+        },
+        "feature_range": {
+          "first_product_time_s": [
+            6.0,
+            6.6
+          ],
+          "hook_share": [
+            0.1,
+            0.3
+          ]
+        }
+      }
+    },
+    {
+      "id": "E08",
+      "name": "正例：47 号文案 → 文本特征 golden（对比/赠品/紧迫）",
+      "kind": "positive",
+      "type": "script",
+      "script": "extract_text_features.py",
+      "trigger_prompt": "这条 54 秒的底妆导流文案，帮我提取产品证明与转化机制特征。",
+      "args": [
+        "--input",
+        "tests/fixtures/transcript_47.txt",
+        "--duration",
+        "54.2",
+        "--video-id",
+        "47",
+        "--out",
+        "{out}/text47.json"
+      ],
+      "expect": {
+        "exit_code": 0,
+        "feature_equals": {
+          "has_comparison": 1,
+          "has_gift_bundle": 1,
+          "has_urgency": 1
+        },
+        "feature_range": {
+          "proof_strength": [
+            2,
+            3
+          ],
+          "mechanism_strength": [
+            2,
+            3
+          ]
+        }
+      }
+    },
+    {
+      "id": "E09",
+      "name": "边界：无 agent 语义、只有合成帧 → 自动指标 + 代理值（低置信）",
+      "kind": "boundary",
+      "type": "frames_synthetic",
+      "trigger_prompt": "我只有视频帧，没有人工编码，先按画面自动指标粗略看一下。",
+      "args": [
+        "--video-id",
+        "synthetic",
+        "--out",
+        "{out}/visual.json"
+      ],
+      "expect": {
+        "exit_code": 0,
+        "feature_range": {
+          "brightness": [
+            0.0,
+            1.0
+          ],
+          "sharpness": [
+            0.0,
+            1.0
+          ],
+          "cut_rate": [
+            0.0,
+            5.0
+          ],
+          "closeup_ratio": [
+            0.0,
+            1.0
+          ]
+        },
+        "visual_mode_in": [
+          "auto_only"
+        ],
+        "warnings_contains": [
+          "仅自动指标"
+        ]
+      }
+    },
+    {
+      "id": "E10",
+      "name": "正例：47 号仅文本走完整流水线 → 有分数与建议",
+      "kind": "positive",
+      "type": "pipeline",
+      "trigger_prompt": "这条粉底液导流视频只有文案，先给个评分和三条最该改的地方。",
+      "files": {
+        "input": "evals/files/case_text_only_47.json"
+      },
+      "expect": {
+        "exit_code": 3,
+        "decision": "degrade",
+        "status": "degraded",
+        "grade_in": [
+          "S",
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "advice_min": 2,
+        "report_text_contains": [
+          "优化建议"
+        ],
+        "flags_contains": [
+          "degraded_text_only"
+        ]
+      }
+    },
+    {
+      "id": "E11",
+      "name": "阶段2 预演：--model-spec 覆盖权重/阈值 → 版本透传",
+      "kind": "positive",
+      "type": "pipeline",
+      "trigger_prompt": "用更新后的模型 spec 重新给这条视频评分。",
+      "files": {
+        "input": "assets/examples/example_input_43.json",
+        "model_spec": "evals/files/model_spec_stub.json"
+      },
+      "expect": {
+        "exit_code": 0,
+        "decision": "accept",
+        "status": "completed",
+        "score_field_equals": {
+          "model_version": "0.1.1-stub"
+        },
+        "files_exist": [
+          "report.html",
+          "05_score_result.json"
+        ]
+      }
+    },
+    {
+      "id": "E12",
+      "name": "正例：真实样例 47 与 modeler 分数一致（回归）",
+      "kind": "positive",
+      "type": "pipeline",
+      "trigger_prompt": "帮我用同样的模型复算这条真实样例的分数，和模型结果对一下。",
+      "files": {
+        "input": "assets/examples/example_input_47.json"
+      },
+      "expect": {
+        "exit_code": 0,
+        "decision": "accept",
+        "status": "completed",
+        "score_range": [
+          62.4,
+          63.0
+        ],
+        "grade_in": [
+          "D"
+        ],
+        "advice_min": 2,
+        "files_exist": [
+          "report.html",
+          "05_score_result.json"
+        ],
+        "flags_contains": [
+          "CALIBRATION_PROVISIONAL"
+        ]
+      }
+    },
+    {
+      "id": "E13",
+      "name": "正例：真实样例 31 与 modeler 分数一致（跨批样例）",
+      "kind": "positive",
+      "type": "pipeline",
+      "trigger_prompt": "这条 D 批样本用模型再算一遍，看看分档。",
+      "files": {
+        "input": "assets/examples/example_input_31.json"
+      },
+      "expect": {
+        "exit_code": 0,
+        "decision": "accept",
+        "status": "completed",
+        "score_range": [
+          73.9,
+          74.8
+        ],
+        "grade_in": [
+          "A"
+        ],
+        "files_exist": [
+          "report.html"
+        ],
+        "advice_min": 2
+      }
+    },
+    {
+      "id": "E14",
+      "name": "v2 正例：43 先分类 + 多因子 DEI（K1×B）",
+      "kind": "positive",
+      "type": "pipeline_v2",
+      "trigger_prompt": "先判断这条底妆短视频属于哪类内容形态、有没有导流意图，再用多因子模型算 DEI。",
+      "files": {
+        "input": "assets/examples/example_input_43.json"
+      },
+      "expect": {
+        "exit_code": 0,
+        "decision": "accept",
+        "status": "completed",
+        "class_equals": {
+          "class": "K1",
+          "intent": "B1"
+        },
+        "dei_range": [
+          52,
+          59
+        ],
+        "dei_tier_in": [
+          "S",
+          "A",
+          "B",
+          "C",
+          "D",
+          "NA"
+        ],
+        "engine_equals": "multi_factor_v2",
+        "files_exist": [
+          "07_classify.json",
+          "08_score_v2.json",
+          "09_advice_v2.json",
+          "report.md",
+          "report.html",
+          "report_manifest.json"
+        ],
+        "flags_contains": [
+          "CALIBRATION_FROZEN"
+        ],
+        "mixed_equals": true
+      }
+    },
+    {
+      "id": "E15",
+      "name": "v2 正例：47 效果证明型（K2×A）",
+      "kind": "positive",
+      "type": "pipeline_v2",
+      "trigger_prompt": "这条对比测试类视频，先分类再算多因子 DEI。",
+      "files": {
+        "input": "assets/examples/example_input_47.json"
+      },
+      "expect": {
+        "exit_code": 0,
+        "class_equals": {
+          "class": "K2",
+          "intent": "A"
+        },
+        "dei_range": [
+          48,
+          56
+        ],
+        "files_exist": [
+          "07_classify.json",
+          "08_score_v2.json",
+          "report.html"
+        ]
+      }
+    },
+    {
+      "id": "E16",
+      "name": "v2 正例：53 真人种草型（K5×A）",
+      "kind": "positive",
+      "type": "pipeline_v2",
+      "trigger_prompt": "这条真人分享的底妆视频，类别和多因子评分。",
+      "files": {
+        "input": "assets/examples/example_input_53.json"
+      },
+      "expect": {
+        "exit_code": 0,
+        "class_equals": {
+          "class": "K5",
+          "intent": "A"
+        },
+        "dei_range": [
+          44,
+          51
+        ],
+        "files_exist": [
+          "07_classify.json",
+          "08_score_v2.json"
+        ]
+      }
+    },
+    {
+      "id": "E17",
+      "name": "v2 正例：31 利益机制+证明（K2×A，跨批样例）",
+      "kind": "positive",
+      "type": "pipeline_v2",
+      "trigger_prompt": "这条 D 批机制型视频用 v2 多因子模型评估。",
+      "files": {
+        "input": "assets/examples/example_input_31.json"
+      },
+      "expect": {
+        "exit_code": 0,
+        "decision": "accept",
+        "status": "completed",
+        "class_equals": {
+          "class": "K2",
+          "intent": "A"
+        },
+        "dei_range": [
+          64,
+          75
+        ],
+        "engine_equals": "multi_factor_v2",
+        "files_exist": [
+          "07_classify.json",
+          "08_score_v2.json",
+          "report.html"
+        ],
+        "flags_contains": [
+          "CALIBRATION_FROZEN"
+        ]
+      }
+    },
+    {
+      "id": "E18",
+      "name": "v2 正例：15 高机制+进房（K1×A，跨批样例）",
+      "kind": "positive",
+      "type": "pipeline_v2",
+      "trigger_prompt": "这条 B 批视频用 v2 拆解 + 分类 + DEI。",
+      "files": {
+        "input": "assets/examples/example_input_15.json"
+      },
+      "expect": {
+        "exit_code": 0,
+        "class_equals": {
+          "class": "K1",
+          "intent": "A"
+        },
+        "dei_range": [
+          57,
+          66
+        ],
+        "files_exist": [
+          "07_classify.json",
+          "08_score_v2.json",
+          "report.html"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,458 @@
+{
+  "brand": "LIVEFLOW Quant Studio",
+  "name_cn": "导流短视频量化工作台",
+  "version": "1.2.0",
+  "generated": "2026-11-06",
+  "source": "work/product_brand/** (build.py reproducible)",
+  "design_tokens": "assets/design-tokens.css",
+  "entries": [
+    {
+      "path": "brand/logo-mark.svg",
+      "bytes": 1362,
+      "kind": "svg"
+    },
+    {
+      "path": "brand/logo-mark-light.svg",
+      "bytes": 1362,
+      "kind": "svg"
+    },
+    {
+      "path": "brand/logo-lockup-dark.svg",
+      "bytes": 1974,
+      "kind": "svg"
+    },
+    {
+      "path": "brand/logo-lockup-light.svg",
+      "bytes": 1981,
+      "kind": "svg"
+    },
+    {
+      "path": "brand/logo-nav-dark.svg",
+      "bytes": 1801,
+      "kind": "svg"
+    },
+    {
+      "path": "brand/logo-wordmark-dark.svg",
+      "bytes": 516,
+      "kind": "svg"
+    },
+    {
+      "path": "brand/logo-wordmark-light.svg",
+      "bytes": 516,
+      "kind": "svg"
+    },
+    {
+      "path": "brand/logo-stacked-dark.svg",
+      "bytes": 2014,
+      "kind": "svg"
+    },
+    {
+      "path": "brand/favicon.svg",
+      "bytes": 1060,
+      "kind": "svg"
+    },
+    {
+      "path": "brand/favicon-16.svg",
+      "bytes": 1068,
+      "kind": "svg"
+    },
+    {
+      "path": "brand/icons.svg",
+      "bytes": 15154,
+      "kind": "svg"
+    },
+    {
+      "path": "brand/icons.js",
+      "bytes": 17780,
+      "kind": "js"
+    },
+    {
+      "path": "brand/hero-flow-1920x1080.svg",
+      "bytes": 41514,
+      "kind": "svg"
+    },
+    {
+      "path": "brand/hero-flow-1600x600.svg",
+      "bytes": 38010,
+      "kind": "svg"
+    },
+    {
+      "path": "brand/empty-workbench.svg",
+      "bytes": 2278,
+      "kind": "svg"
+    },
+    {
+      "path": "brand/empty-analysis.svg",
+      "bytes": 3396,
+      "kind": "svg"
+    },
+    {
+      "path": "brand/error-state.svg",
+      "bytes": 2201,
+      "kind": "svg"
+    },
+    {
+      "path": "brand/loading-flow.svg",
+      "bytes": 1332,
+      "kind": "svg"
+    },
+    {
+      "path": "brand/loading-dots.svg",
+      "bytes": 663,
+      "kind": "svg"
+    },
+    {
+      "path": "brand/poster-1600x900.svg",
+      "bytes": 33806,
+      "kind": "svg"
+    },
+    {
+      "path": "design-tokens.css",
+      "bytes": 21690,
+      "kind": "css"
+    },
+    {
+      "path": "brand/README.md",
+      "bytes": 5767,
+      "kind": "md"
+    },
+    {
+      "path": "brand/favicon-180.png",
+      "bytes": 19403,
+      "kind": "png"
+    },
+    {
+      "path": "brand/favicon-32.png",
+      "bytes": 2051,
+      "kind": "png"
+    },
+    {
+      "path": "brand/favicon-16.png",
+      "bytes": 829,
+      "kind": "png"
+    },
+    {
+      "path": "brand/preview/hero-flow-1920x1080.png",
+      "bytes": 615714,
+      "kind": "png"
+    },
+    {
+      "path": "brand/preview/hero-flow-1600x600.png",
+      "bytes": 357528,
+      "kind": "png"
+    },
+    {
+      "path": "brand/preview/poster-1600x900.png",
+      "bytes": 488652,
+      "kind": "png"
+    },
+    {
+      "path": "brand/preview/brand-sheet.png",
+      "bytes": 421578,
+      "kind": "png"
+    },
+    {
+      "path": "brand/logo-mark-light-v2.svg",
+      "bytes": 1525,
+      "kind": "svg"
+    },
+    {
+      "path": "brand/logo-lockup-light-v2.svg",
+      "bytes": 2041,
+      "kind": "svg"
+    },
+    {
+      "path": "brand/logo-nav-light-v2.svg",
+      "bytes": 1898,
+      "kind": "svg"
+    },
+    {
+      "path": "brand/logo-wordmark-light-v2.svg",
+      "bytes": 552,
+      "kind": "svg"
+    },
+    {
+      "path": "brand/logo-stacked-light-v2.svg",
+      "bytes": 2050,
+      "kind": "svg"
+    },
+    {
+      "path": "brand/favicon-light-v2.svg",
+      "bytes": 1097,
+      "kind": "svg"
+    },
+    {
+      "path": "brand/favicon-light-v2-16.svg",
+      "bytes": 1105,
+      "kind": "svg"
+    },
+    {
+      "path": "brand/light-v2-palette.css",
+      "bytes": 3261,
+      "kind": "css"
+    },
+    {
+      "path": "brand/hero-light-v2-1920x1080.svg",
+      "bytes": 19763,
+      "kind": "svg"
+    },
+    {
+      "path": "brand/hero-light-v2-1600x600.svg",
+      "bytes": 16774,
+      "kind": "svg"
+    },
+    {
+      "path": "brand/empty-workbench-light-v2.svg",
+      "bytes": 2912,
+      "kind": "svg"
+    },
+    {
+      "path": "brand/empty-analysis-light-v2.svg",
+      "bytes": 4236,
+      "kind": "svg"
+    },
+    {
+      "path": "brand/error-state-light-v2.svg",
+      "bytes": 3066,
+      "kind": "svg"
+    },
+    {
+      "path": "brand/loading-flow-light-v2.svg",
+      "bytes": 1340,
+      "kind": "svg"
+    },
+    {
+      "path": "brand/loading-dots-light-v2.svg",
+      "bytes": 692,
+      "kind": "svg"
+    },
+    {
+      "path": "brand/poster-light-v2-1600x900.svg",
+      "bytes": 22767,
+      "kind": "svg"
+    },
+    {
+      "path": "brand/favicon-light-v2-180.png",
+      "bytes": 19619,
+      "kind": "png"
+    },
+    {
+      "path": "brand/favicon-light-v2-32.png",
+      "bytes": 2120,
+      "kind": "png"
+    },
+    {
+      "path": "brand/favicon-light-v2-16.png",
+      "bytes": 829,
+      "kind": "png"
+    },
+    {
+      "path": "brand/preview/light-v2-hero-1920x1080.jpg",
+      "bytes": 80679,
+      "kind": "jpg"
+    },
+    {
+      "path": "brand/preview/light-v2-hero-1600x600.jpg",
+      "bytes": 39297,
+      "kind": "jpg"
+    },
+    {
+      "path": "brand/preview/light-v2-poster-1600x900.jpg",
+      "bytes": 130241,
+      "kind": "jpg"
+    },
+    {
+      "path": "brand/preview/light-v2-brand-sheet.png",
+      "bytes": 417054,
+      "kind": "png"
+    }
+  ],
+  "usage": {
+    "tokens": "<link rel=\"stylesheet\" href=\"assets/design-tokens.css\">  <!-- before css/app.css -->",
+    "favicon": "<link rel=\"icon\" type=\"image/svg+xml\" href=\"assets/brand/favicon.svg\">\n<link rel=\"icon\" sizes=\"32x32\" type=\"image/png\" href=\"assets/brand/favicon-32.png\">\n<link rel=\"apple-touch-icon\" sizes=\"180x180\" href=\"assets/brand/favicon-180.png\">",
+    "logo_dark": "<img src=\"assets/brand/logo-nav-dark.svg\" height=\"36\" alt=\"LIVEFLOW Quant Studio\">",
+    "logo_lockup": "<img src=\"assets/brand/logo-lockup-dark.svg\" height=\"72\" alt=\"LIVEFLOW Quant Studio · 导流短视频量化工作台\">",
+    "icons": "<script src=\"assets/brand/icons.js\"></script>\n<svg class=\"lf-icon\" aria-hidden=\"true\"><use href=\"#i-dashboard\"></use></svg>",
+    "hero": "<img src=\"assets/brand/hero-flow-1920x1080.svg\" width=\"1920\" height=\"1080\" alt=\"\">",
+    "poster": "<img src=\"assets/brand/poster-1600x900.png\" width=\"1600\" height=\"900\" alt=\"LIVEFLOW Quant Studio\">",
+    "empty_state": "<img src=\"assets/brand/empty-analysis.svg\" width=\"320\" alt=\"\">"
+  },
+  "palette": {
+    "bg_root": "#0B1220",
+    "bg_elev": "#101A2E",
+    "card": "#121E32",
+    "cyan": "#35E0D0",
+    "orange": "#FF7A45",
+    "text": "#F2F6FF",
+    "muted": "#8AA0B8"
+  },
+  "motion": {
+    "source": "ui-animation (MIT) easing defaults; reference work/product_research/samples/motion_gallery.html",
+    "tokens": {
+      "ease_enter": "cubic-bezier(.22,1,.36,1)",
+      "ease_move": "cubic-bezier(.25,1,.5,1)",
+      "dur_press": "120ms",
+      "dur_tooltip": "150ms",
+      "dur_move": "240ms",
+      "dur_enter": "260ms",
+      "dur_exit": "120ms",
+      "dur_modal": "280ms",
+      "dur_page": "320ms",
+      "dur_feedback": "160ms",
+      "stagger": "45ms"
+    },
+    "rules": [
+      "only transform/opacity (colour/opacity allowed for state feedback)",
+      "no transition: all; no layout properties",
+      "high-frequency interactions: enter instant, exit 100-150ms",
+      "stagger 30-50ms, total under 300ms",
+      "prefers-reduced-motion: spatial motion removed, colour feedback kept"
+    ],
+    "implemented_by": "product-motion: css/motion.css + js/features/motion.js (--m-* reads --lf-*)"
+  },
+  "pages": {
+    "工作台": "dashboard",
+    "视频分析": "video",
+    "案例库": "library",
+    "模型与口径": "model",
+    "AI 助手": "robot",
+    "技能与评测": "skill"
+  },
+  "icons": [
+    "dashboard",
+    "upload",
+    "video",
+    "library",
+    "model",
+    "classify",
+    "chat",
+    "robot",
+    "skill",
+    "settings",
+    "export",
+    "download",
+    "filter",
+    "search",
+    "play",
+    "pause",
+    "check",
+    "close",
+    "plus",
+    "minus",
+    "arrow-right",
+    "arrow-up-right",
+    "chevron-down",
+    "chevron-right",
+    "external-link",
+    "refresh",
+    "copy",
+    "trash",
+    "edit",
+    "eye",
+    "info",
+    "warning",
+    "error",
+    "success",
+    "clock",
+    "calendar",
+    "user",
+    "lock",
+    "shield",
+    "menu",
+    "sparkle",
+    "bolt",
+    "layers",
+    "gauge",
+    "target",
+    "database",
+    "radar",
+    "grid",
+    "list",
+    "sort",
+    "link",
+    "chart-bar",
+    "flow",
+    "file-text",
+    "image",
+    "code"
+  ],
+  "updated": "2026-11-06",
+  "light_v2": {
+    "theme": "customer-beauty-light",
+    "mode": "customer (default); provider mode keeps dark v1.1 assets",
+    "added": "2026-11-06",
+    "source": "work/product_brand/gen/light_v2.py (rebuild: gen/build_light_v2.py)",
+    "palette_source": "work/product_design/product_architecture_v2_customer.md §2; values mirror assets/design-tokens-v2.css (product-beauty-ui, single source of truth)",
+    "design_tokens": "assets/design-tokens-v2.css",
+    "brand_palette_css": "assets/brand/light-v2-palette.css (--lb-* brand layer only)",
+    "palette": {
+      "bg_ivory": "#FDF8F4",
+      "bg_card": "#FFFFFF",
+      "bg_gradient": "linear-gradient(135deg,#FFF6F1,#FBEAE6 45%,#F6E7DE)",
+      "text_primary": "#3E2B33",
+      "text_secondary": "#6C525D",
+      "text_tertiary": "#7C6470",
+      "rose_decor": "#E39BA6",
+      "rose_graphic": "#A8556A",
+      "rose_text": "#96505F",
+      "gold_decor": "#C8A24A",
+      "gold_graphic": "#B08A2E",
+      "gold_text": "#8A6A22",
+      "apricot_decor": "#F3C9B6",
+      "apricot_graphic": "#B2734F",
+      "sage_decor": "#8FAE9B",
+      "sage_text": "#4E6B59",
+      "mauve_decor": "#B9A7C9",
+      "mauve_text": "#6C5885",
+      "danger": "#B23A4C",
+      "control_border": "#9C8680",
+      "chart_fill": [
+        "#D9828F",
+        "#C8A24A",
+        "#E9B29C",
+        "#A497C6",
+        "#7FA08C",
+        "#6B4A57"
+      ],
+      "chart_ink": [
+        "#B7657A",
+        "#B08A2E",
+        "#A66C48",
+        "#8B7BAE",
+        "#6E8E79",
+        "#6B4A57"
+      ]
+    },
+    "usage": {
+      "tokens": "<link rel=\"stylesheet\" href=\"assets/design-tokens-v2.css\">  <!-- last, after app.css/motion.css -->",
+      "logo_nav": "<img src=\"assets/brand/logo-nav-light-v2.svg\" height=\"36\" alt=\"LIVEFLOW Quant Studio\">  <!-- 32px at <=1100px -->",
+      "logo_lockup": "<img src=\"assets/brand/logo-lockup-light-v2.svg\" height=\"64\" alt=\"LIVEFLOW Quant Studio\">  <!-- min 64px -->",
+      "logo_mark": "<img src=\"assets/brand/logo-mark-light-v2.svg\" width=\"38\" height=\"38\" alt=\"LIVEFLOW\">",
+      "favicon": "<link rel=\"icon\" type=\"image/svg+xml\" href=\"assets/brand/favicon-light-v2.svg\">\n<link rel=\"icon\" sizes=\"32x32\" type=\"image/png\" href=\"assets/brand/favicon-light-v2-32.png\">\n<link rel=\"apple-touch-icon\" sizes=\"180x180\" href=\"assets/brand/favicon-light-v2-180.png\">",
+      "hero_banner": "<img src=\"assets/brand/hero-light-v2-1600x600.svg\" alt=\"\">  <!-- right 38% reserved for real product image -->",
+      "hero_cover": "<img src=\"assets/brand/hero-light-v2-1920x1080.svg\" alt=\"\">",
+      "empty_state": "<img src=\"assets/brand/empty-analysis-light-v2.svg\" width=\"360\" alt=\"\">",
+      "poster": "preview/light-v2-poster-1600x900.jpg (display copy); master: poster-light-v2-1600x900.svg",
+      "brand_palette": "<link rel=\"stylesheet\" href=\"assets/brand/light-v2-palette.css\">  <!-- --lb-* brand layer only -->"
+    },
+    "logo_rules": {
+      "min_mark_px": 16,
+      "nav_height_px": "36 (32 at <=1100px); sidebar 44 with nav lockup",
+      "lockup_min_height_px": 64,
+      "stacked_min_height_px": 120,
+      "dark_assets_for_provider": [
+        "logo-mark.svg",
+        "logo-lockup-dark.svg",
+        "logo-nav-dark.svg",
+        "logo-stacked-dark.svg",
+        "favicon.svg"
+      ]
+    },
+    "notes": [
+      "decorative rose/champagne/apricot only for fills/lines/illustration; text+icons use ink variants",
+      "light logo must not be placed on dark surfaces; provider mode keeps dark v1.1 logo",
+      "hero banner keeps right >=38% clean for overlaying a real video cover",
+      "all SVGs self-contained, system fonts only (Microsoft YaHei / Georgia), no CDN"
+    ]
+  }
+}

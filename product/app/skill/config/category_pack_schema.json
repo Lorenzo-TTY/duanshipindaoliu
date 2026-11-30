@@ -1,0 +1,144 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://daoliu-quant.local/schemas/category_pack.schema.json",
+  "title": "daoliu-quant 品类包（category pack）",
+  "description": "品类扩展契约：同一套特征/流程/脚本，通过 pack 配置适配新品类。字段固定，新增品类只写配置不改代码。",
+  "type": "object",
+  "required": ["schema_version", "category_id", "version", "display_name", "status", "applicability", "fallback_policy", "data_contract", "feature_mapping", "weight_priors", "calibration", "changelog"],
+  "additionalProperties": true,
+  "properties": {
+    "schema_version": {"type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$"},
+    "category_id": {"type": "string", "pattern": "^[a-z0-9_]+$", "minLength": 2, "maxLength": 64},
+    "version": {"type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$"},
+    "display_name": {"type": "string", "minLength": 1, "maxLength": 120},
+    "status": {"type": "string", "enum": ["draft", "active", "deprecated"]},
+    "owner": {"type": "string"},
+    "updated": {"type": "string"},
+    "description": {"type": "string"},
+    "applicability": {
+      "type": "object",
+      "required": ["required_category_values", "excluded_categories"],
+      "properties": {
+        "required_category_values": {"type": "array", "items": {"type": "string"}, "minItems": 1},
+        "optional_subcategories": {"type": "array", "items": {"type": "string"}},
+        "excluded_categories": {"type": "array", "items": {"type": "string"}},
+        "price_band": {"type": "string"},
+        "account_types": {"type": "array", "items": {"type": "string"}},
+        "live_scenarios": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "fallback_policy": {
+      "type": "object",
+      "required": ["on_category_mismatch", "on_subcategory_unknown", "refusal_code", "refusal_hint"],
+      "properties": {
+        "on_category_mismatch": {"type": "string", "enum": ["refuse", "fallback_base", "degrade"]},
+        "on_subcategory_unknown": {"type": "string", "enum": ["refuse", "fallback_base", "degrade"]},
+        "fallback_base_pack": {"type": ["string", "null"]},
+        "refusal_code": {"type": "string"},
+        "refusal_hint": {"type": "string"}
+      }
+    },
+    "data_contract": {
+      "type": "object",
+      "required": ["target_metric", "required_inputs", "data_quality_rules"],
+      "properties": {
+        "target_metric": {
+          "type": "object",
+          "required": ["id", "name", "definition", "direction", "allowed_tiers", "forbidden_aliases"],
+          "properties": {
+            "id": {"type": "string"},
+            "name": {"type": "string"},
+            "definition": {"type": "string"},
+            "direction": {"type": "string", "enum": ["higher_is_better", "lower_is_better"]},
+            "allowed_tiers": {"type": "array", "items": {"type": "string"}},
+            "forbidden_aliases": {"type": "array", "items": {"type": "string"}},
+            "batch_notes": {"type": "string"}
+          }
+        },
+        "required_inputs": {"type": "array", "items": {"type": "string"}, "minItems": 1},
+        "optional_inputs": {"type": "array", "items": {"type": "string"}},
+        "data_quality_rules": {"type": "array", "items": {"type": "string"}, "minItems": 1},
+        "normalization": {"type": "string"}
+      }
+    },
+    "feature_mapping": {
+      "type": "object",
+      "required": ["enabled_dimensions", "dimension_weights"],
+      "properties": {
+        "enabled_dimensions": {"type": "array", "items": {"type": "string", "enum": ["D1_hook", "D2_proof", "D3_mechanism", "D4_cta", "D5_visual", "D6_structure"]}, "minItems": 1},
+        "dimension_weights": {"type": "object", "additionalProperties": {"type": "number", "minimum": 0, "maximum": 1}},
+        "feature_weights_override": {"type": "object", "additionalProperties": {"type": "number", "minimum": 0, "maximum": 1}},
+        "feature_extensions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "name", "type", "dimension"],
+            "properties": {
+              "id": {"type": "string", "pattern": "^[a-z0-9_]+$"},
+              "name": {"type": "string"},
+              "type": {"type": "string", "enum": ["binary", "ordinal", "enum", "ratio", "continuous", "count", "seconds"]},
+              "dimension": {"type": "string"},
+              "enum": {"type": "array", "items": {"type": "string"}},
+              "min": {"type": "number"},
+              "max": {"type": "number"},
+              "description": {"type": "string"}
+            }
+          }
+        },
+        "text_lexicon_extend": {"type": "object", "additionalProperties": {"type": "array", "items": {"type": "string"}}},
+        "visual_checks_extend": {"type": "array", "items": {"type": "object"}}
+      }
+    },
+    "weight_priors": {
+      "type": "object",
+      "required": ["source", "status"],
+      "properties": {
+        "source": {"type": "string"},
+        "rationale": {"type": "string"},
+        "status": {"type": "string", "enum": ["placeholder", "draft", "calibrated"]},
+        "todo": {"type": "string"},
+        "expected_signs": {"type": "object", "additionalProperties": {"type": "string"}}
+      }
+    },
+    "grade_thresholds": {"type": "object", "additionalProperties": {"type": ["number", "string"]}},
+    "benchmarks": {"type": "object"},
+    "advice_library": {"type": "object"},
+    "calibration": {
+      "type": "object",
+      "required": ["protocol", "reference_samples", "n", "status", "acceptance"],
+      "properties": {
+        "protocol": {"type": "string"},
+        "reference_samples": {"type": "array", "items": {"type": ["integer", "string"]}},
+        "n": {"type": "integer", "minimum": 0},
+        "label_quality": {"type": "string"},
+        "status": {"type": "string", "enum": ["placeholder", "draft", "calibrated"]},
+        "status_note": {"type": "string"},
+        "acceptance": {
+          "type": "object",
+          "required": ["loocv_spearman_min", "e_batch_three_grade_accuracy_min", "direction_consistency_min"],
+          "properties": {
+            "loocv_spearman_min": {"type": "number", "minimum": 0, "maximum": 1},
+            "e_batch_three_grade_accuracy_min": {"type": "number", "minimum": 0, "maximum": 1},
+            "direction_consistency_min": {"type": "number", "minimum": 0, "maximum": 1},
+            "report_interval": {"type": "string"}
+          }
+        }
+      }
+    },
+    "known_failure_modes": {"type": "array", "items": {"type": "string"}},
+    "data_quality_rules": {"type": "array", "items": {"type": "string"}},
+    "changelog": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["version", "date", "change"],
+        "properties": {
+          "version": {"type": "string"},
+          "date": {"type": "string"},
+          "change": {"type": "string"}
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,230 @@
+schema_version: "2.0.0"
+updated: "2026-11-06"
+status: active
+classification_version: "2.0"
+notes:
+  - "Round2-R 分类规范 v2（researcher taxonomy_v2_spec.md 最终实施版）：轴1 Gate 准入 + 主导证据结构 + 双标签；轴2 A/B1/B2/C 严格优先级 + UNKNOWN。"
+  - "本文件是 classify_video.py 的唯一规则源：阈值/优先级/权重/惩罚全部在此，代码不写死。"
+  - "v2 与 v1 回放：54 条 primary 仅 1 条不一致（fid 54：K5→K1），属预期（见 taxonomy_v2_sim.txt）。"
+priority: [K6, K3, K1, K5, K4, K2]
+
+classes:
+  - id: K1
+    label: "利益机制型"
+    description: "价格/赠品/紧迫前置，机制密集，产品证明相对弱"
+    report_b_mapping: "福利主导、产品证据不足；优惠稀缺前置"
+    signals:
+      - {feature: mechanism_strength, op: ">=", value: 2, weight: 2.0, evidence: "转化机制强度 {value}≥2"}
+      - {feature: has_gift_bundle, op: "==", value: 1, weight: 1.5, evidence: "有赠品/套装"}
+      - {feature: has_price_anchor, op: "==", value: 1, weight: 1.5, evidence: "有价格锚点"}
+      - {feature: benefit_led_weak_product, op: "==", value: 1, weight: 1.5, evidence: "福利主导但产品证据弱"}
+      - {feature: product_intro_type, op: "==", value: "福利主导证据不足", weight: 2.0, evidence: "产品介绍=福利主导证据不足"}
+  - id: K2
+    label: "效果证明型"
+    description: "测评/对比/实测/成分机制，证明密集"
+    report_b_mapping: "效果实测/对比；功能/机制"
+    signals:
+      - {feature: proof_strength, op: ">=", value: 2, weight: 2.0, evidence: "证明力 {value}≥2"}
+      - {feature: has_demo_proof, op: "==", value: 1, weight: 1.5, evidence: "有演示/实测证据"}
+      - {feature: has_comparison, op: "==", value: 1, weight: 1.5, evidence: "有对比"}
+      - {feature: product_intro_type, op: "in", value: ["效果实测对比", "功能机制"], weight: 1.5, evidence: "产品介绍={value}"}
+  - id: K3
+    label: "教程演示型"
+    description: "教程步骤/上妆教学"
+    report_b_mapping: "教程演示"
+    signals:
+      - {feature: demo_type, op: "==", value: "教程步骤", weight: 3.0, evidence: "画面演示=教程步骤"}
+      - {feature: product_intro_type, op: "==", value: "教程演示", weight: 2.5, evidence: "产品介绍=教程演示"}
+  - id: K4
+    label: "叙事/情绪型"
+    description: "剧情/冲突/悬念/话题驱动（v2 更名：不再由 product_intro 驱动）"
+    report_b_mapping: "剧情场景；悬念/反转"
+    signals:
+      - {feature: hook_type, op: "in", value: ["剧情场景", "悬念反转"], weight: 2.0, evidence: "钩子={value}"}
+      - {feature: scene, op: "==", value: "剧情场景", weight: 2.0, evidence: "场景=剧情场景"}
+      - {feature: first3s_visual, op: "==", value: "剧情场景", weight: 2.0, evidence: "前3秒画面=剧情场景"}
+  - id: K5
+    label: "真人种草型"
+    description: "真人体验/背书主导（必要条件：hook=真人体验背书）"
+    report_b_mapping: "真人体验/背书；使用经历/背书"
+    signals:
+      - {feature: hook_type, op: "==", value: "真人体验背书", weight: 2.0, evidence: "钩子=真人体验背书"}
+      - {feature: has_experience_recommend, op: "==", value: 1, weight: 1.0, evidence: "有推荐背书（加分，非充分）"}
+      - {feature: self_use_evidence, op: "==", value: 1, weight: 1.0, evidence: "有自用/回购（加分，非充分）"}
+      - {feature: face_presence, op: ">=", value: 1, weight: 0.5, evidence: "真人出镜"}
+  - id: K6
+    label: "无口播/纯画面型"
+    description: "无口播、BGM+字幕+产品展示"
+    report_b_mapping: "无文案 / 纯画面"
+    signals:
+      - {feature: has_transcript, op: "==", value: 0, weight: 3.0, evidence: "无口播文案"}
+      - {feature: word_count, op: "<=", value: 12, weight: 2.0, evidence: "口播字数 {value}<=12"}
+      - {feature: subtitle_presence, op: "==", value: 1, weight: 0.5, evidence: "有字幕"}
+
+gates:
+  - id: G6
+    class: K6
+    all:
+      - {feature: has_transcript, op: "==", value: 0}
+      - {feature: word_count, op: "<=", value: 12}
+      - {feature: demo_type, op: "!=", value: "教程步骤"}
+  - id: G3
+    class: K3
+    any:
+      - {feature: product_intro_type, op: "==", value: "教程演示"}
+      - {feature: demo_type, op: "==", value: "教程步骤"}
+  - id: G1
+    class: K1
+    any:
+      - {feature: benefit_led_weak_product, op: "==", value: 1}
+      - {feature: product_intro_type, op: "==", value: "福利主导证据不足"}
+      - {all: [{feature: mechanism_strength, op: ">=", value: 2}, {feature: proof_strength, op: "<=", value: 1}]}
+  - id: G5
+    class: K5
+    all:
+      - {feature: hook_type, op: "==", value: "真人体验背书"}
+      - {not: {gate: G1}}
+      - {not: {gate: G3}}
+  - id: G4
+    class: K4
+    all:
+      - {feature: hook_type, op: "in", value: ["剧情场景", "悬念反转"]}
+      - any:
+          - {feature: scene, op: "==", value: "剧情场景"}
+          - {feature: hook_type, op: "==", value: "剧情场景"}
+          - all:
+              - {feature: word_count, op: ">=", value: 300}
+              - {feature: duration_s, op: ">=", value: 60}
+      - {feature: product_intro_type, op: "!=", value: "教程演示"}
+  - id: G2
+    class: K2
+    all:
+      - {feature: proof_strength, op: ">=", value: 2}
+      - {not: {gate: G1}}
+      - {not: {gate: G3}}
+      - {not: {gate: G4}}
+      - {not: {gate: G5}}
+      - {not: {gate: G6}}
+
+dual_label:
+  trigger:
+    - {all: [{feature: mechanism_strength, op: ">=", value: 2}, {feature: proof_strength, op: ">=", value: 2}]}
+  # primary 由"主导证据结构"确定（顺序匹配），secondary 为配对另一方
+  primary_rules:
+    - id: P1_benefit_led
+      when:
+        - any:
+            - {feature: benefit_led_weak_product, op: "==", value: 1}
+            - {feature: product_intro_type, op: "==", value: "福利主导证据不足"}
+      primary: K1
+      secondary: K2
+    - id: P2_intro_proof
+      when: [{feature: product_intro_type, op: "in", value: ["效果实测对比", "教程演示"]}]
+      primary: K2
+      secondary: K1
+    - id: P3_proof_strong
+      when: [{all: [{feature: proof_strength, op: ">=", value: 3}, {feature: mechanism_strength, op: "<=", value: 2}]}]
+      primary: K2
+      secondary: K1
+    - id: P4_mech_strong
+      when: [{all: [{feature: mechanism_strength, op: ">=", value: 3}, {feature: proof_strength, op: "<=", value: 2}]}]
+      primary: K1
+      secondary: K2
+    - id: P5_priority_default
+      when: []
+      primary: K1
+      secondary: K2
+  pairs:
+    # 除 K1/K2 核心双强外，允许的混合对（primary 固定，secondary 由条件给出）
+    - {primary: K4, secondary: K2, when: [{feature: proof_strength, op: ">=", value: 2}]}
+    - {primary: K4, secondary: K1, when: [{feature: mechanism_strength, op: ">=", value: 3}]}
+    - {primary: K5, secondary: K2, when: [{feature: proof_strength, op: ">=", value: 2}]}
+    - {primary: K1, secondary: K5, when: [{gate: G1}, {gate: G5}]}
+  label_weights:
+    "K1/K2": [0.6, 0.4]
+    "K4/K2": [0.7, 0.3]
+    "K4/K1": [0.7, 0.3]
+    "K5/K2": [0.7, 0.3]
+    "K1/K5": [0.6, 0.4]
+  confidence_penalty: 0.75
+
+intents:
+  - id: A
+    label: "强进房"
+    family: A
+    description: "明确要求进入直播间（一票决定）"
+    all:
+      - {feature: cta_live_instruction, op: "==", value: 1}
+  - id: C
+    label: "无导流意图"
+    family: C
+    description: "纯种草、无任何行动去向"
+    all:
+      - {feature: cta_strength, op: "==", value: 0}
+      - {feature: cta_live_instruction, op: "==", value: 0}
+      - {feature: visual_cta_strength, op: "<=", value: 1}
+      - {feature: live_guide_visual, op: "==", value: 0}
+      - {feature: price_offer_sticker, op: "==", value: 0}
+  - id: B1
+    label: "弱进房-挂车"
+    family: B
+    description: "不要求进房，引导小黄车/商品卡购买"
+    any:
+      - {feature: cta_destination, op: "==", value: "cart"}
+      - {feature: price_offer_sticker, op: "==", value: 1}
+      - {feature: has_gift_bundle, op: "==", value: 1}
+      - {feature: has_price_anchor, op: "==", value: 1}
+      - {feature: visual_cta_strength, op: ">=", value: 2}
+  - id: B2
+    label: "弱进房-搜索橱窗"
+    family: B
+    description: "不要求进房，引导搜索/主页/橱窗"
+    any:
+      - {feature: cta_destination, op: "in", value: ["search", "profile"]}
+      - all:
+          - {feature: cta_strength, op: ">=", value: 1}
+          - {not: {intent: B1}}
+intent_priority: [A, C, B1, B2]
+intent_unknown_if_missing: [cta_strength, cta_live_instruction]
+
+flags:
+  is_live_slice:
+    any:
+      - {feature: scene, op: "==", value: "直播间现场"}
+      - all:
+          - {feature: live_room_visual_cue, op: "==", value: 1}
+          - {feature: live_guide_visual, op: "==", value: 1}
+  is_ai_generated:
+    all:
+      - {feature: is_ai_generated, op: "==", value: 1}
+
+confidence:
+  temperature: 1.6
+  mixed_penalty: 0.15
+  missing_penalty: 0.10
+  low_confidence_below: 0.45
+  min_margin: 0.5
+
+defaults:
+  class_id: UNKNOWN
+  intent_id: UNKNOWN
+  note: "无 gate 命中 / 关键证据不足 → UNKNOWN，不再默认兜底 K5/C（v2 spec §2.5/§3.2）"
+
+missing:
+  critical_fields: [has_transcript, hook_type, product_intro_type, proof_strength, mechanism_strength]
+  unknown_if_missing_gte: 3
+
+insufficient_class:
+  K6:
+    dei_calibration: false
+    reason: "K6 无口播（n=2、I1 覆盖 0/2）：不参与 DEI 校准，只给诊断分与先验权重区间（±0.2）"
+    prior_weight_range: 0.2
+  K3:
+    dei_calibration: prior_only
+    reason: "K3 仅 4 条且进房意图弱（1/4）：类内权重只给先验，不做数据校准"
+  K5:
+    dei_calibration: prior_only
+    reason: "K5 仅 2 条（50/53）且全在 E 批：类别×批次完全混淆，禁止跨批推断"
+  UNKNOWN:
+    dei_calibration: false
+    reason: "分类 UNKNOWN：不进入类内权重，DEI 回退全局先验并标记人工复核"

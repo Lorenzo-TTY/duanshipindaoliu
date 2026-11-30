@@ -1,0 +1,66 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://daoliu-quant.local/schemas/feature_vector.schema.json",
+  "title": "daoliu-quant 特征向量（feature vector）",
+  "description": "由 extract_text_features.py / extract_visual_features.py / merge 后的统一特征包。features 的 key 必须来自 config/feature_registry.json；每个特征带 value/status/confidence/source/evidence。",
+  "type": "object",
+  "required": ["schema_version", "video_id", "category_id", "mode", "features", "quality"],
+  "properties": {
+    "schema_version": {"type": "string", "const": "1.0.0"},
+    "video_id": {"type": "string", "minLength": 1},
+    "category_id": {"type": "string", "minLength": 2},
+    "extracted_at": {"type": "string"},
+    "mode": {
+      "type": "object",
+      "required": ["text", "visual"],
+      "properties": {
+        "text": {"type": "string", "enum": ["full", "estimated", "none"]},
+        "visual": {"type": "string", "enum": ["semantic_auto", "auto_only", "semantic_only", "none"]}
+      }
+    },
+    "features": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["value", "status", "confidence", "source"],
+        "properties": {
+          "value": {"type": ["string", "number", "boolean", "null"]},
+          "status": {"type": "string", "enum": ["observed", "imputed", "missing", "auto_suggested"]},
+          "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+          "source": {"type": "string", "enum": ["script", "agent", "input"]},
+          "evidence": {"type": ["string", "null"]},
+          "ts": {"type": "array", "items": {"type": "number"}, "minItems": 0, "maxItems": 2},
+          "note": {"type": "string"}
+        }
+      }
+    },
+    "stage_timeline": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["stage", "start", "end"],
+        "properties": {
+          "stage": {"type": "string", "enum": ["S1", "S2", "S3", "S4"]},
+          "start": {"type": "number", "minimum": 0},
+          "end": {"type": "number", "minimum": 0},
+          "subtype": {"type": "string"},
+          "text": {"type": "string"},
+          "estimated": {"type": "boolean"}
+        }
+      }
+    },
+    "derived": {"type": "object", "description": "派生量：占比、首现时间、命中词典等（可追溯）。"},
+    "raw": {"type": "object", "description": "可选：原始抽取中间结果（片段、命中的词典项），便于审计。"},
+    "quality": {
+      "type": "object",
+      "required": ["coverage", "missing"],
+      "properties": {
+        "coverage": {"type": "number", "minimum": 0, "maximum": 1, "description": "应有特征中获得观测/自动代理值的比例。"},
+        "missing": {"type": "array", "items": {"type": "string"}},
+        "warnings": {"type": "array", "items": {"type": "string"}},
+        "text_coverage": {"type": "number", "minimum": 0, "maximum": 1},
+        "visual_coverage": {"type": "number", "minimum": 0, "maximum": 1}
+      }
+    }
+  }
+}

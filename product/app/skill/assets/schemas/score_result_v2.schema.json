@@ -1,0 +1,426 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://daoliu-quant.local/schemas/score_result_v2.schema.json",
+  "title": "daoliu-quant v2 多因子评分结果（DEI）",
+  "description": "score.py --engine v2 输出：4 效果维度 + DEI + 9 指标子分 + 5 内容因子 + 类别条件化权重 + 权重敏感性 + 置信度/覆盖。",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "scorecard_engine",
+    "model_version",
+    "calibration_status",
+    "video_id",
+    "class",
+    "dei",
+    "dimensions",
+    "indicators",
+    "content_factors",
+    "confidence",
+    "flags",
+    "metric_scope",
+    "generated_at"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "2.0.0"
+    },
+    "scorecard_engine": {
+      "type": "string",
+      "const": "multi_factor_v2"
+    },
+    "model_id": {
+      "type": "string"
+    },
+    "model_version": {
+      "type": "string"
+    },
+    "calibration_status": {
+      "type": "string",
+      "enum": [
+        "placeholder",
+        "provisional",
+        "calibrated"
+      ]
+    },
+    "video_id": {
+      "type": "string"
+    },
+    "category_id": {
+      "type": "string"
+    },
+    "class": {
+      "type": "object",
+      "required": [
+        "id",
+        "intent_id"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "confidence": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "intent_id": {
+          "type": "string"
+        },
+        "intent_label": {
+          "type": "string"
+        },
+        "intent_confidence": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      }
+    },
+    "dei": {
+      "type": "object",
+      "required": [
+        "score",
+        "tier",
+        "coverage",
+        "weights",
+        "sensitivity"
+      ],
+      "properties": {
+        "score": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 100
+        },
+        "tier": {
+          "type": "string",
+          "enum": [
+            "S",
+            "A",
+            "B",
+            "C",
+            "D",
+            "NA"
+          ]
+        },
+        "tier_label": {
+          "type": "string"
+        },
+        "global_prior_dei": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "class_effect": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "coverage": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "weights": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number"
+          }
+        },
+        "weights_global_prior": {
+          "type": "object"
+        },
+        "sensitivity": {
+          "type": "object"
+        },
+        "thresholds": {
+          "type": "object"
+        },
+        "diagnostic_score": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "insufficient_class": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "insufficient_reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "prior_weight_range": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "geometric": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "fallback_to_v1": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "fallback_reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "class_weight_status": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "class_coverage": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      }
+    },
+    "dimensions": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "score",
+          "source",
+          "prior_weight"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "enum": [
+              "D-A",
+              "D-B",
+              "D-C",
+              "D-D"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "prior_weight": {
+            "type": "number"
+          },
+          "score": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 100
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "measured",
+              "proxy",
+              "blend",
+              "missing"
+            ]
+          },
+          "measured": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "proxy": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "indicators": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "factor_proxy": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "role": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "indicators": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "dimension",
+          "available"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "dimension": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "value": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "score": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 100
+          },
+          "available": {
+            "type": "boolean"
+          },
+          "weight_ahp": {
+            "type": "number"
+          },
+          "coverage_n": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "content_factors": {
+      "type": "array",
+      "minItems": 5,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "available"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "score": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 100
+          },
+          "available": {
+            "type": "boolean"
+          },
+          "contributions": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "confidence": {
+      "type": "object",
+      "required": [
+        "value",
+        "label"
+      ],
+      "properties": {
+        "value": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "label": {
+          "type": "string",
+          "enum": [
+            "high",
+            "medium",
+            "low"
+          ]
+        },
+        "factors": {
+          "type": "object"
+        }
+      }
+    },
+    "flags": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "code",
+          "severity",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "severity": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "metric_scope": {
+      "type": "object"
+    },
+    "diagnostics": {
+      "type": "object"
+    },
+    "generated_at": {
+      "type": "string"
+    }
+  }
+}

@@ -1,0 +1,163 @@
+{
+  "schema_version": "2.0",
+  "classified_at": "2026-11-06T14:03:25+08:00",
+  "video_id": "31",
+  "category_id": "beauty_base",
+  "archetype": {
+    "primary": "K2",
+    "primary_label": "效果证明型",
+    "secondary": null,
+    "secondary_label": null,
+    "mixed": 0,
+    "label_weights": {},
+    "confidence": 0.7575,
+    "status": "ok",
+    "scores": {
+      "K1": 1.5,
+      "K2": 5.0,
+      "K3": 0,
+      "K4": 0,
+      "K5": 0.5,
+      "K6": 0.5
+    },
+    "gate_hits": [
+      "K2"
+    ],
+    "evidence": [
+      {
+        "feature": "proof_strength",
+        "value": 2,
+        "op": ">=",
+        "expected": 2,
+        "weight": 1.0,
+        "text": "proof_strength >= 2"
+      }
+    ],
+    "tie_break": "single_gate",
+    "missing_fields": [],
+    "calibration_scope": "calibratable",
+    "calibration_note": null
+  },
+  "intent": {
+    "primary": "A",
+    "label": "强进房",
+    "family": "A",
+    "confidence": 0.85,
+    "status": "ok",
+    "conflict": 0,
+    "evidence": [
+      {
+        "feature": "cta_live_instruction",
+        "value": 1,
+        "op": "==",
+        "expected": 1,
+        "weight": 1.0,
+        "text": "cta_live_instruction == 1"
+      }
+    ],
+    "missing_fields": [],
+    "id": "A",
+    "score": 1.0,
+    "low_confidence": false,
+    "sublabel": null
+  },
+  "flags": {
+    "is_live_slice": 1,
+    "is_ai_generated": 0,
+    "needs_human_review": 0
+  },
+  "quality": {
+    "missing_field_count": 0,
+    "classification_version": "2.0",
+    "config_hash": "c3c5c05eda753809",
+    "available_feature_count": 69
+  },
+  "weight_profile": {
+    "dimension_weights": {
+      "D-A": 0.25,
+      "D-B": 0.25,
+      "D-C": 0.25,
+      "D-D": 0.25
+    },
+    "factor_weights": {
+      "F1_hook": 0.2819,
+      "F2_proof": 0.2523,
+      "F3_mechanism": 0.1607,
+      "F4_visual": 0.1628,
+      "F5_structure": 0.1422
+    },
+    "dimension_delta": {
+      "D-A": 0.0,
+      "D-B": 0.0,
+      "D-C": 0.0,
+      "D-D": 0.0
+    },
+    "factor_delta": {
+      "F1_hook": 0.02,
+      "F2_proof": 0.15,
+      "F3_mechanism": -0.1,
+      "F4_visual": -0.03,
+      "F5_structure": -0.04
+    },
+    "method": "softmax(log(prior)+delta)",
+    "class_id": "K2",
+    "intent_family": "A"
+  },
+  "class": {
+    "id": "K2",
+    "label": "效果证明型",
+    "confidence": 0.7575,
+    "score": 5.0,
+    "low_confidence": false,
+    "status": "ok",
+    "mixed": 0,
+    "primary_archetype": "K2",
+    "secondary_archetype": null,
+    "secondary_label": null,
+    "label_weights": {},
+    "calibration_scope": "calibratable",
+    "calibration_note": null,
+    "evidence": [
+      {
+        "feature": "proof_strength",
+        "value": 2,
+        "op": ">=",
+        "expected": 2,
+        "weight": 1.0,
+        "text": "proof_strength >= 2"
+      }
+    ]
+  },
+  "ranking": {
+    "class": [
+      {
+        "id": "K2",
+        "score": 5.0
+      },
+      {
+        "id": "K1",
+        "score": 1.5
+      },
+      {
+        "id": "K5",
+        "score": 0.5
+      },
+      {
+        "id": "K6",
+        "score": 0.5
+      },
+      {
+        "id": "K3",
+        "score": 0
+      },
+      {
+        "id": "K4",
+        "score": 0
+      }
+    ],
+    "gate_hits": [
+      "K2"
+    ]
+  },
+  "constraint_notes": []
+}

@@ -1,0 +1,30 @@
+schema_version: "2.1.0"
+updated: "2026-11-06"
+status: provisional
+source: "model_spec_v2.dimension_weight_method"
+notes:
+  - "维度层 W = EB 收缩后权重（prior·exp(λ·z)，λ=n_eff/(n_eff+50)）；CI 见 bootstrap_ci95。"
+global_prior:
+  D-A: 0.402463
+  D-B: 0.266981
+  D-C: 0.220935
+  D-D: 0.109621
+bootstrap_ci95:
+  D-A: {lo: 0.361929, hi: 0.434408}
+  D-B: {lo: 0.219107, hi: 0.286357}
+  D-C: {lo: 0.214317, hi: 0.275679}
+  D-D: {lo: 0.092323, hi: 0.116648}
+calibration:
+  method: empirical_bayes_shrinkage
+  lam: 0.32432432432432434
+  n_eff: 24
+  status: provisional
+content_proxy:
+  note: "内容特征→DEI 为弱证据（v1 仅 dim_hook/dim_visual 通过证据门槛）；无实测指标时优先回退 v1 并标 low confidence，不把 content proxy 当已验证预测。"
+  D-A: [{factor: F3_mechanism, weight: 0.50}, {factor: F1_hook, weight: 0.30}, {factor: F2_proof, weight: 0.20}]
+  D-B: [{factor: F2_proof, weight: 0.45}, {factor: F4_visual, weight: 0.30}, {factor: F5_structure, weight: 0.25}]
+  D-C: [{factor: F3_mechanism, weight: 0.40}, {factor: F2_proof, weight: 0.30}, {factor: F5_structure, weight: 0.30}]
+  D-D: [{factor: F1_hook, weight: 0.45}, {factor: F4_visual, weight: 0.35}, {factor: F5_structure, weight: 0.20}]
+dimension_blend:
+  measured_weight: 0.70
+  proxy_weight: 0.30
