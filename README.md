@@ -282,7 +282,7 @@ $env:DEEPSEEK_MODEL = "deepseek-flash"
 | 方法 | 路径 | 用途 |
 |---|---|---|
 | GET | `/api/health` | 健康检查/版本/能力 |
-| GET | `/api/samples` | 54 条案例 |
+| GET | `/api/samples` | 54 条案例（内部路由，客户模式 403；服务商模式 `?provider=1` 可用） |
 | GET | `/api/diagnosis/overview` | 诊断总览 |
 | POST | `/api/diagnosis` | 诊断（`video_id`/`sample_id`） |
 | GET | `/api/diagnosis?sample=43` | 示例诊断（免上传） |

@@ -998,7 +998,7 @@ class Handler(BaseHTTPRequestHandler):
         language = str(body.get("language") or "zh")
         style = str(body.get("style") or "seller")
         api_key = self.headers.get("X-DeepSeek-Key") or body.get("api_key") or os.environ.get("DEEPSEEK_API_KEY")
-        model = body.get("model") or None
+        model = body.get("model") or os.environ.get("DEEPSEEK_MODEL") or None
         base_url = body.get("base_url") or None
         narrate_fn = _narrate_callable()
         result: Optional[Dict[str, Any]] = None
@@ -1063,7 +1063,7 @@ class Handler(BaseHTTPRequestHandler):
                                        "\"video_id\":\"v...\"}"],
                            http_status=400)
         api_key = self.headers.get("X-DeepSeek-Key") or body.get("api_key") or os.environ.get("DEEPSEEK_API_KEY")
-        model = body.get("model") or None
+        model = body.get("model") or os.environ.get("DEEPSEEK_MODEL") or None
         base_url = body.get("base_url") or None
         provider_mode = provider_allowed(self, parse_qs(urlparse(self.path).query)) or bool(body.get("provider"))
         chat_mode = "provider" if provider_mode else "customer"
@@ -1377,3 +1377,4 @@ def main(argv: Optional[List[str]] = None) -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+
