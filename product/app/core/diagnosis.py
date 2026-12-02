@@ -1,4 +1,4 @@
-﻿# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 """Round6 v3 后端：视频诊断（1:1 绑定视频）/ 版本化记忆 / 对比 / 对话上下文 / 示例媒体。
 
 设计要点（product_v3_redesign.md §3）：
@@ -16,7 +16,6 @@ from __future__ import annotations
 
 import hashlib
 import json
-import os
 import re
 import subprocess
 import threading
@@ -2130,8 +2129,8 @@ def _h_diagnosis_create(req: Any) -> Any:
              ["GET /api/projects/{id}/videos 取 video_id",
               "POST {\"project_id\":\"prj_...\",\"path\":\"videos/xx.mp4\"}"], http_status=400)
     headers = getattr(req, "headers", None) or {}
-    api_key = headers.get("X-DeepSeek-Key") or body.get("api_key") or os.environ.get("DEEPSEEK_API_KEY")
-    model = headers.get("X-DeepSeek-Model") or body.get("model") or os.environ.get("DEEPSEEK_MODEL")
+    api_key = headers.get("X-DeepSeek-Key") or body.get("api_key")
+    model = headers.get("X-DeepSeek-Model") or body.get("model")
     if str(video_id or "").startswith("sample-") and not body.get("force"):
         started = time.time()
         try:
@@ -2271,11 +2270,11 @@ def _h_diagnosis_chat(req: Any) -> Dict[str, Any]:
                 break
     if not message:
         _err("MISSING_MESSAGE", "缺少 message", ["POST {\"message\":\"这条视频怎么改？\"}"], 400)
-    api_key = getattr(req, "headers", {}).get("X-DeepSeek-Key") or body.get("api_key") or os.environ.get("DEEPSEEK_API_KEY")
+    api_key = getattr(req, "headers", {}).get("X-DeepSeek-Key") or body.get("api_key")
     mode = "provider" if body.get("provider") else "customer"
     context = build_context(diagnosis_id=diagnosis_id)
     result = chat_reply(message, context=context, preset=body.get("preset"), mode=mode,
-                        api_key=api_key, model=body.get("model") or os.environ.get("DEEPSEEK_MODEL"), base_url=body.get("base_url"),
+                        api_key=api_key, model=body.get("model"), base_url=body.get("base_url"),
                         history=body.get("history") if isinstance(body.get("history"), list) else None)
     result["diagnosis_id"] = diagnosis_id or (context.get("diagnosis") or {}).get("diagnosis_id")
     if mode != "provider":
@@ -2348,4 +2347,3 @@ def capabilities() -> Dict[str, Any]:
 
 def available() -> bool:
     return True
-

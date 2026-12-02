@@ -8,7 +8,6 @@ Key 仅从请求头 X-DeepSeek-Key 或 body.api_key 读取，仅内存使用，�
 from __future__ import annotations
 
 import json
-import os
 import time
 import urllib.request
 from typing import Any, Dict, List, Optional
@@ -54,8 +53,6 @@ def _api_key(req: Any, body: Optional[Dict[str, Any]] = None) -> Optional[str]:
         key = str(body.get("api_key") or "").strip()
     if not key:
         key = str(paths.cfg("deepseek.api_key", "") or "").strip()
-    if not key:
-        key = str(os.environ.get("DEEPSEEK_API_KEY") or "").strip()
     return key or None
 
 

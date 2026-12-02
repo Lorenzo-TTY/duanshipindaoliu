@@ -2,6 +2,8 @@
 
 > 把一条抖音直播导流短视频，自动拆成**时间轴 + 口播 + 关键帧**，用一套冻结的量化框架给出**内容导流力诊断**，再生成**精确到时间段的改写建议**。
 >
+> **本仓库内容对应最终交付包 `deliverables_20261107_r8`（产品 v3.2.0）**：产品源码、示例素材、文档、PPT、截图均取自该版本；根 README 与 `scripts/`、`AGENTS.md` 是面向 GitHub/Agent 的部署增强。
+>
 > 本地优先、零 CDN、零数据库、零 npm；只用 Python 标准库即可启动。无 DeepSeek Key 也能跑**离线基础评估**，有 Key 自动升级为 LLM 深度建议。
 
 <p align="center">
@@ -50,7 +52,7 @@ LIVEFLOW Quant Studio 是一个**本地运行**的短视频诊断工作台，面
 |---|---|
 | ![](product/docs/screenshots/v3_2/06_diagnose_steps.png) | ![](product/docs/screenshots/v3_2/09_diagnose_heat.png) |
 
-更多：`product/docs/screenshots/v3_2/`（9 张，1920×1080 + 390 移动端）｜完整产品说明：[docs/09_可视化交互产品说明.md](docs/09_可视化交互产品说明.md)｜汇报 PPT：[docs/05_汇报PPT.pptx](docs/05_汇报PPT.pptx)
+更多：`product/docs/screenshots/v3_2/`（9 张，1920×1080 + 390 移动端）｜完整产品说明：[09_可视化交互产品说明.md](09_可视化交互产品说明.md)｜汇报 PPT：[05_汇报PPT.pptx](05_汇报PPT.pptx)
 
 ---
 
@@ -182,7 +184,7 @@ python scripts/smoke.py --base http://127.0.0.1:8787
 
 ```bash
 export DEEPSEEK_API_KEY="sk-..."
-export DEEPSEEK_MODEL="deepseek-flash"   # 可选，默认 deepseek-flash
+# 模型在页面设置中选择（默认 deepseek-flash）
 ./scripts/bootstrap.sh
 ```
 
@@ -190,7 +192,7 @@ Windows：
 
 ```powershell
 $env:DEEPSEEK_API_KEY = "sk-..."
-$env:DEEPSEEK_MODEL = "deepseek-flash"
+# 模型在页面设置中选择（默认 deepseek-flash）
 .\scripts\bootstrap.ps1
 ```
 
@@ -260,10 +262,10 @@ $env:DEEPSEEK_MODEL = "deepseek-flash"
 │   ├── docs/screenshots/v3_2/   # 官方截图
 │   ├── start.bat / start.sh     # 产品自身启动脚本
 │   └── README.md                # 产品说明
-├── docs/                        # 数据/模型/产品/汇报文档
+├── 01_数据审计与洞察报告.md ... 08_工具链与插件扩充说明.md  # 数据/模型/产品/汇报文档
 ├── figures/                     # 模型图与可视化
 ├── skills/                      # 内置 daoliu-quant skill
-├── media/                       # 演示视频
+├── 10_演示Demo/                 # 演示视频
 └── data/                        # 样例数据
 ```
 
@@ -294,7 +296,7 @@ $env:DEEPSEEK_MODEL = "deepseek-flash"
 | POST | `/api/deepseek/test` | 测试 DeepSeek 连通性 |
 | POST | `/api/chat` | 对话/追问 |
 
-完整契约见 `product/app` 内接口实现与 `docs/09_可视化交互产品说明.md`。
+完整契约见 `product/app` 内接口实现与 `09_可视化交互产品说明.md`。
 
 ---
 
@@ -342,14 +344,14 @@ A：默认全部本地处理；只有主动调用 DeepSeek 时，文本/索引�
 
 ## 文档索引
 
-- [产品说明 v3.2](docs/09_可视化交互产品说明.md)
-- [数据审计与洞察](docs/01_数据审计与洞察报告.md)
-- [量化模型 v2](docs/02_导流短视频量化模型_v2.md)
-- [Agent Skill 框架设计](docs/03_Agent_Skill框架设计.md)
-- [演示与验收](docs/04_演示与验收.md)
-- [汇报 PPT](docs/05_汇报PPT.pptx)
+- [产品说明 v3.2](09_可视化交互产品说明.md)
+- [数据审计与洞察](01_数据审计与洞察报告.md)
+- [量化模型 v2](02_导流短视频量化模型_v2.md)
+- [Agent Skill 框架设计](03_Agent_Skill框架设计.md)
+- [演示与验收](04_演示与验收.md)
+- [汇报 PPT](05_汇报PPT.pptx)
 - [产品 README](product/README.md)（更细的页面/API 说明）
-- [演示视频](media/LIVEFLOW_产品演示.mp4)（v2 界面，v3.2 待重录）
+- [演示视频](10_演示Demo/LIVEFLOW_产品演示.mp4)（v2 界面，v3.2 待重录）
 
 ---
 
@@ -360,3 +362,4 @@ A：默认全部本地处理；只有主动调用 DeepSeek 时，文本/索引�
 - **模型/评分**：仅用于内容优化参考，不构成成交、ROI 或平台流量承诺。
 
 如果这个项目对你有帮助，欢迎 Star ⭐ / 提 Issue。
+
