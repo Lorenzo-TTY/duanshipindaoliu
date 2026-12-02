@@ -2887,33 +2887,60 @@ def _rule_step_content(facts: Dict[str, Any]) -> Dict[str, str]:
             unique_hint = first_clause[:24] if first_clause else ""
         else:
             unique_hint = ""
-        if any(word in own_text for word in ("延展", "推开", "包装", "质地")):
-            issue = (f"{label} 讲质地/延展{issue_ref}，但画面是{visual_desc}，"
-                     f"观众没看到上手推开的过程，卖点容易听成参数。")
-            rewrite = f"你们看这质地，{subject}一推就开，上脸很服帖，一点也不厚重。"
-            visual = (f"改拍：{label} 先用手背推开质地（当前画面：{visual_desc}），"
-                      f"镜头推近到流动感，字幕「{claim}」，再接半脸服帖对比。")
-            why = f"质地只靠念参数，观众看不到推开的过程，记不住到底好不好用；本段（{label}）单独补质地演示。"
-        elif any(word in own_text for word in ("持妆", "一整天", "出门", "懒", "过年")):
-            issue = (f"{label} 讲持妆场景{issue_ref}，但镜头里没有时间/持妆对比，"
-                     f"观众无法代入自己一整天出门的情况。")
-            rewrite = (f"我从早上出门带妆到现在，{subject}一整天没补，"
-                       f"脸上还是不暗沉，你们看两边差别。")
-            visual = (f"改拍：{label} 切半脸持妆对比（当前画面：{visual_desc}），"
-                      f"加时间字幕证明一整天不脱，最后定格「{claim}」。")
-            why = f"持妆是场景词，没有时间字幕和前后对比，观众不会把它代入自己的一天；本段（{label}）单独补持妆对比。"
-        elif any(word in own_text for word in ("轻薄", "气垫", "膏", "遮瑕力", "拍开", "遮瑕")):
-            issue = (f"{label} 讲遮瑕/轻薄{issue_ref}，但缺少拍开、上脸过程，"
+        if any(word in own_text for word in ("妆前", "隔离", "多效", "打底")):
+            strategy = "妆前打底"
+            issue = (f"{label} 在讲妆前/多效卖点{issue_ref}，但画面是{visual_desc}，"
+                     f"观众看不到它和后续底妆怎么配合。")
+            rewrite = (f"这瓶{subject}我平时当妆前用，先薄薄拍一层再上粉底；"
+                       f"你们看这半张脸更服帖，后面也不容易卡。")
+            visual = (f"改拍：{label} 先拍手背推开，再点半张脸，接着上粉底；"
+                      f"镜头拉近到鼻翼/眼下边缘，字幕打「妆前打底更服帖」，不拍全脸对比。")
+            why = f"妆前卖点要用「顺序」证明：先打底再上妆，观众才知道什么时候用；本段（{label}）单独补打底过程。"
+        elif any(word in own_text for word in ("过年", "懒", "出门", "早上", "通勤")):
+            strategy = "场景演示"
+            issue = (f"{label} 讲出门/懒人场景{issue_ref}，但画面是{visual_desc}，"
+                     f"观众看不到这个场景能省多少事。")
+            rewrite = (f"过年不想早起化妆的姐妹，洗完脸拍一层{subject}就能出门；"
+                       f"我到晚上也没补，你们看这个状态。")
+            visual = (f"改拍：{label} 换成出门场景（换衣/拿包/赶时间），同一光线记录上脸和晚上状态，"
+                      f"字幕打「早上 vs 晚上」；本段不重复半脸对比。")
+            why = f"场景词要配可代入的镜头，观众才会想到自己赶时间的早晨；本段（{label}）单独拍场景。"
+        elif any(word in own_text for word in ("持妆", "一整天", "24h", "不暗沉", "不脱")):
+            strategy = "持妆实测"
+            issue = (f"{label} 讲持妆{issue_ref}，但画面是{visual_desc}，"
+                     f"没有时间/局部状态证明，观众只能听参数。")
+            rewrite = (f"这半张脸只拍了一层{subject}，痘印和暗沉都压住了；"
+                       f"我带妆到晚上再看，鼻翼也没脱。")
+            visual = (f"改拍：{label} 只上半张脸，保留另一半原状；正脸→鼻翼→嘴角三段局部特写，"
+                      f"加「上妆时/带妆后」时间字幕，不喊口号。")
+            why = f"持妆要用局部状态证明，不能只念「24 小时」；本段（{label}）单独做时间点记录。"
+        elif any(word in own_text for word in ("拍开", "遮瑕力", "粉质", "服帖", "轻薄", "遮瑕", "气垫", "膏")):
+            strategy = "上脸演示"
+            issue = (f"{label} 讲遮瑕/服帖{issue_ref}，但缺少拍开、上脸过程，"
                      f"观众只能听不能信。")
-            rewrite = (f"这半张脸我只拍了一层{subject}，遮瑕和提亮都在；"
-                       f"另外半张脸什么都不涂，你们看两边肤色差。")
+            if any(word in own_text for word in ("粉质", "拉近", "细腻")):
+                rewrite = (f"你们把镜头拉近看，{subject}拍开后粉质很细，"
+                           f"鼻翼的泛红也盖住了，边缘不卡。")
+            else:
+                rewrite = (f"我在这半张脸拍开给你们看，{subject}一层就把泛红压住，"
+                           f"边缘也不卡，你们看这个服帖度。")
             visual = (f"改拍：{label} 实拍拍开过程（当前画面：{visual_desc}），"
-                      f"先半脸再全脸，给遮瑕前后对比，字幕「{claim}」。")
+                      f"先局部再半脸，给鼻翼/眼下边缘特写，字幕「{claim}」；不统一做全脸对比。")
             why = f"遮瑕力只用嘴说，没有拍开对比，观众会觉得是广告词；本段（{label}）单独补拍开过程。"
+        elif any(word in own_text for word in ("色号", "肤色", "黄皮", "白皮", "油皮", "干皮")):
+            strategy = "人群/色号适配"
+            issue = (f"{label} 讲人群/色号{issue_ref}，但画面是{visual_desc}，"
+                     f"观众不知道自己该选哪个。")
+            rewrite = (f"黄一白、自然白姐妹对号入座：{subject}选对色号，"
+                       f"上脸不假白；具体选哪个看你们自己的肤色。")
+            visual = (f"改拍：{label} 同框摆两个色号/两种肤色手背试色，字幕标「黄一白/自然白」，"
+                      f"镜头拍试色边缘，不做统一半脸对比。")
+            why = f"人群/色号要给出「怎么选」的画面，观众才能对号入座；本段（{label}）单独拍试色。"
         else:
+            strategy = "效果展示"
             issue = (f"{label} 在讲卖点{issue_ref}，但画面是{visual_desc}，"
                      f"看不到实际效果，观众容易觉得只是口播。")
-            rewrite = f"这瓶{subject}我直接上半张脸，效果你们看两边对比。"
+            rewrite = f"这半张脸我只上了一层{subject}，痘印和暗沉都淡了，你们看两边肤色差。"
             visual = (f"改拍：{label} 补本段产品特写（当前画面：{visual_desc}），"
                       f"再接半脸上脸对比，字幕「{claim}」。")
             why = f"这段卖点「{claim}」缺少对应画面，观众听完记不住具体效果；本段（{label}）单独补上脸效果。"
@@ -2943,8 +2970,9 @@ def _rule_step_content(facts: Dict[str, Any]) -> Dict[str, str]:
                   f"字幕打「点左下角进直播间」，口播同步说「报视频领专属价」。")
         why = "结尾没有明确动作，观众看完就滑走，不会进直播间。"
         priority = "P0"
+    strategy = locals().get("strategy") or {"hook": "钩子", "mechanism": "福利机制", "cta": "进房引导"}.get(stage, stage)
     return {"issue": issue, "rewrite": rewrite, "visual": visual, "why": why,
-            "priority": priority, "quote": quote}
+            "priority": priority, "quote": quote, "strategy": strategy}
 
 
 def _norm_similarity_text(text: Any) -> str:
@@ -3125,6 +3153,7 @@ def _segment_advice_from_step(step: Dict[str, Any], position: int) -> Dict[str, 
                        "keyframe_url": step.get("keyframe_url"),
                        "action": step.get("visual")},
         "expected": step.get("why"), "priority": step.get("priority"),
+        "strategy": step.get("strategy") or step.get("stage"),
         "why": step.get("why"), "estimated": step.get("estimated"),
         "changed": True,
     }
@@ -3196,7 +3225,7 @@ def _canonical_advice_steps(index: Dict[str, Any],
                 facts["quote_text"] = _seg_text(neighbor)
                 facts["quote_estimated"] = True
         content = _rule_step_content(facts)
-        if isinstance(ai_steps, list):
+        if isinstance(ai_steps, list) and facts.get("stage") != "product":
             for ai_step in ai_steps:
                 if not isinstance(ai_step, dict):
                     continue
@@ -3258,6 +3287,7 @@ def _canonical_advice_steps(index: Dict[str, Any],
             "issue": _clean_text(content["issue"]),
             "rewrite": _clean_text(content["rewrite"]),
             "visual": _clean_text(content["visual"]), "why": _clean_text(content["why"]),
+            "strategy": content.get("strategy") or facts["stage"],
             "priority": content["priority"],
             "keyframe_t": (facts["keyframe"] or {}).get("t"),
             "keyframe_url": (facts["keyframe"] or {}).get("url"),
