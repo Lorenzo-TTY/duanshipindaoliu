@@ -2199,6 +2199,8 @@ def _h_diagnosis_create(req: Any) -> Any:
         "coverage": diagnosis_record.get("coverage") or {},
         "missing_stages": list(diagnosis_record.get("missing_stages") or []),
         "missing_stage_advice": list(diagnosis_record.get("missing_stage_advice") or []),
+        "advice_summary": diagnosis_record.get("advice_summary") or {},
+        "kept_segments": list(diagnosis_record.get("kept_segments") or []),
         "key_reasons": diagnosis_record.get("key_reasons") or diagnosis_record.get("issues") or [],
         "sanitized_fields": list(diagnosis_record.get("sanitized_fields") or []),
         "sanitize_covered_fields": list(diagnosis_record.get("sanitize_covered_fields") or []),

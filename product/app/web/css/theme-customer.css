@@ -1283,3 +1283,22 @@ html[data-lf-theme="light"] .dg-seg-time { cursor: pointer; }
   html[data-lf-theme="light"] .vs-seg-row { grid-template-columns: 78px 1fr; }
   html[data-lf-theme="light"] .vs-seg-visual, html[data-lf-theme="light"] .vs-seg-kf { display: none; }
 }
+
+/* =============================================================================
+   Round11 v3.4 · 选择性建议（advice_summary / 仅改 M 段 / 保持不变）
+   ========================================================================== */
+html[data-lf-theme="light"] .dg-advice-summary { display: flex; flex-direction: column; gap: 3px; padding: 13px 16px; border-radius: 14px; background: linear-gradient(135deg, #FFF6F1 0%, #FBF1EA 100%); border: 1px solid rgba(180, 120, 95, .18); margin-bottom: 12px; }
+html[data-lf-theme="light"] .dg-advice-summary b { font-size: 18px; color: var(--lf-text-1, #2E2624); letter-spacing: .1px; }
+html[data-lf-theme="light"] .dg-advice-summary span { font-size: 14px; color: var(--lf-text-3, #7C6470); }
+html[data-lf-theme="light"] .dg-changed-head { display: inline-flex; align-items: center; gap: 6px; margin: 2px 0 10px; padding: 3px 10px; border-radius: 999px; background: var(--lf-rose-soft, rgba(227,155,166,.16)); color: var(--lf-rose-ink, #96505F); font-size: 14px; font-weight: 700; }
+html[data-lf-theme="light"] .dg-kept { margin-top: 18px; padding-top: 14px; border-top: 1px dashed var(--lf-border-2, #D9D2CC); }
+html[data-lf-theme="light"] .dg-kept-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 9px; }
+html[data-lf-theme="light"] .dg-kept-head b { font-size: 16px; color: var(--lf-text-1, #2E2624); }
+html[data-lf-theme="light"] .dg-kept-head span { font-size: 14px; color: var(--lf-text-3, #7C6470); }
+html[data-lf-theme="light"] .dg-kept-strip { display: flex; gap: 9px; overflow-x: auto; padding: 2px 2px 8px; scrollbar-width: thin; }
+html[data-lf-theme="light"] .dg-kept-chip { flex: 0 0 auto; min-width: 168px; max-width: 250px; text-align: left; padding: 9px 11px; border-radius: 12px; border: 1px solid var(--lf-border-1, #E8E4E1); background: #FAF8F5; cursor: pointer; transition: border-color .18s ease, background .18s ease, transform .18s ease; }
+html[data-lf-theme="light"] .dg-kept-chip:hover { border-color: var(--lf-rose-ink, #96505F); background: #FFF8F4; transform: translateY(-1px); }
+html[data-lf-theme="light"] .dg-kept-chip b { display: block; font-size: 14px; color: #3F5F4C; }
+html[data-lf-theme="light"] .dg-kept-chip em { display: block; font-style: normal; font-size: 13px; color: var(--lf-rose-ink, #96505F); margin: 2px 0 4px; }
+html[data-lf-theme="light"] .dg-kept-chip span { display: block; font-size: 13px; line-height: 1.5; color: var(--lf-text-3, #7C6470); }
+html[data-lf-theme="light"] .dg-kept-chip.is-on { border-color: var(--lf-rose-ink, #96505F); box-shadow: 0 0 0 2px rgba(150,80,95,.12); }

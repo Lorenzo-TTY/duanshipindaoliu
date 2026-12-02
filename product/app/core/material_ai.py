@@ -1061,7 +1061,8 @@ def _validate_llm_advice(items: List[Any], segments: List[Dict[str, Any]],
 
 def build_segment_advice(index: Any, diagnosis: Optional[Dict[str, Any]] = None,
                          api_key: Optional[str] = None, model: Optional[str] = None,
-                         base_url: Optional[str] = None, mode: str = "customer") -> Dict[str, Any]:
+                         base_url: Optional[str] = None, mode: str = "customer",
+                         selective: bool = False) -> Dict[str, Any]:
     """逐段针对性建议（≥5 条）：每条含 time_range / 原文引用或画面事实 / issue / before→after /
     visual_fix / expected；有 Key 用 LLM（严格校验），失败/无 Key 用规则且同样引用本片内容。
 
@@ -1163,9 +1164,24 @@ def build_segment_advice(index: Any, diagnosis: Optional[Dict[str, Any]] = None,
             cleaned.append(_make_advice_item(seg, len(cleaned), base,
                                              "这一段缺少足够的文本/画面信息，建议补充素材后重跑",
                                              "补一段口播或一个关键画面，让这一段可被评估"))
+    selective_data: Dict[str, Any] = {}
+    if selective:
+        try:
+            selected, kept_segments, summary = _select_advice_items(cleaned, segments, base, scope)
+            cleaned = selected
+            selective_data = {
+                "kept_segments": kept_segments,
+                "advice_summary": summary,
+                "changed_n": len(selected),
+                "kept_n": max(0, len(segments) - len(selected)),
+                "reviewed_coverage_pct": 100,
+            }
+        except Exception:  # pragma: no cover - 防御
+            selective_data = {}
     result = {
         "ok": True, "mode": mode_out, "mode_scope": scope, "generated_by": generated_by,
         "data": {
+            **selective_data,
             "segment_advice": cleaned[:max(MIN_ADVICE, len(cleaned))],
             "advice_count": len(cleaned),
             "glossary_ids": ["content_power", "hook_power", "proof_power", "mechanism_power",
@@ -1404,3 +1420,112 @@ def build_index_context(index: Any, mode: str = "customer") -> str:
     if total > 8:
         lines.append(f"- …其余 {total - 8} 段略")
     return clean_customer_text("\n".join(lines), scope)
+
+
+# ---------------------------------------------------------------------------
+# Round11：material_ai 选择性建议（无 Key 规则也选择性、去同质化）
+# ---------------------------------------------------------------------------
+def _ma_norm(text: Any) -> str:
+    value = str(text or "")
+    value = re.sub(r"[\s\W_]+", "", value, flags=re.UNICODE).lower()
+    return re.sub(r"\d+", "", value)
+
+
+def _ma_similar(a: Any, b: Any) -> bool:
+    na, nb = _ma_norm(a), _ma_norm(b)
+    if not na or not nb:
+        return False
+    if na == nb:
+        return True
+    if len(na) >= 6 and len(nb) >= 6 and (na in nb or nb in na):
+        return True
+    set_a, set_b = set(na), set(nb)
+    return len(set_a & set_b) / max(1, len(set_a | set_b)) >= 0.75
+
+
+def _ma_item_interval(item: Dict[str, Any]) -> Tuple[Optional[float], Optional[float]]:
+    tr = item.get("time_range") if isinstance(item.get("time_range"), dict) else {}
+    return _num(tr.get("start")), _num(tr.get("end"))
+
+
+def _ma_keep_reason(seg: Dict[str, Any], role: str) -> str:
+    visual = _seg_visual(seg)
+    if visual.get("summary") or visual.get("action"):
+        return "这段已有画面演示/信息，先保持，不必重写"
+    if role in ("hook", "cta"):
+        return "这段已有明确动作，先保持"
+    return "这段与本次优先修改方向重复或已够用，先保持"
+
+
+def _select_advice_items(items: List[Dict[str, Any]], segments: List[Dict[str, Any]],
+                         index: Dict[str, Any], scope: str) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]], Dict[str, Any]]:
+    total = len(segments)
+    target = min(5, max(3, total - 1), total) if total else 0
+    role_priority = {"hook": 0, "cta": 1, "mechanism": 2, "proof": 3, "product": 4}
+    scored = []
+    for item in items:
+        role = str(item.get("role") or "product")
+        start, end = _ma_item_interval(item)
+        scored.append((role_priority.get(role, 9), start or 0, item, role))
+    scored.sort(key=lambda x: (x[0], x[1]))
+    selected: List[Dict[str, Any]] = []
+    selected_ids = set()
+    product_n = 0
+    for prio, start, item, role in scored:
+        if len(selected) >= target:
+            break
+        if role == "product" and product_n >= 2:
+            continue
+        if any(_ma_similar(item.get("after"), prev.get("after"))
+               or _ma_similar((item.get("visual_fix") or {}).get("action"),
+                              (prev.get("visual_fix") or {}).get("action"))
+               for prev in selected if prev.get("role") == role):
+            continue
+        clone = dict(item)
+        clone["changed"] = True
+        clone["kept"] = False
+        selected.append(clone)
+        selected_ids.add(id(item))
+        if role == "product":
+            product_n += 1
+    # 不足最低数时从剩余里补（允许近似但避免完全相同）
+    if len(selected) < min(3, total):
+        for prio, start, item, role in scored:
+            if len(selected) >= min(3, target, total):
+                break
+            if id(item) in selected_ids:
+                continue
+            if any(_ma_norm(item.get("after")) == _ma_norm(prev.get("after")) for prev in selected):
+                continue
+            clone = dict(item)
+            clone["changed"] = True
+            clone["kept"] = False
+            selected.append(clone)
+            selected_ids.add(id(item))
+    selected.sort(key=lambda x: (_ma_item_interval(x)[0] or 0))
+    kept = []
+    for seg in segments:
+        start, end = _seg_time(seg)
+        matched = any(abs((_ma_item_interval(item)[0] or -999) - (start or 0)) <= 0.05
+                      for item in selected)
+        if matched:
+            continue
+        role = str(seg.get("role") or "")
+        kept.append({
+            "segment_id": str(seg.get("id") or ""),
+            "stage": role if role in ROLE_LABELS else "product",
+            "stage_label": ROLE_LABELS.get(role, role),
+            "time_range": {"start": start, "end": end, "label": _time_label(start, end)},
+            "reason": _ma_keep_reason(seg, role),
+            "changed": False, "kept": True,
+        })
+    changed_n = len(selected)
+    kept_n = max(0, total - changed_n)
+    message = f"共 {total} 段，建议修改 {changed_n} 段，其余 {kept_n} 段保持"
+    summary = {
+        "segments_total": total, "changed_n": changed_n, "kept_n": kept_n,
+        "changed_coverage_pct": round(sum(max(0.0, (_ma_item_interval(x)[1] or 0) - (_ma_item_interval(x)[0] or 0))
+                                          for x in selected) / max(1e-6, _duration(index) or 1) * 100, 1),
+        "reviewed_coverage_pct": 100, "message": message,
+    }
+    return selected, kept, summary

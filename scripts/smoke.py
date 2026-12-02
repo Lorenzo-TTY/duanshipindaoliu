@@ -36,7 +36,7 @@ def main() -> int:
         status, body = get(base, "/api/health")
         data = body.get("data") or body
         version = data.get("version") or ""
-        if status != 200 or not str(version).startswith("3.3"):
+        if status != 200 or not str(version).startswith("3.4"):
             raise AssertionError(f"version={version} status={status}")
         return f"v{version}, routes={data.get('capabilities', {}).get('plugin_routes')}"
 
@@ -85,4 +85,5 @@ def main() -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+
 

@@ -1201,12 +1201,12 @@ def _stage_summary(stage_id: str, members: List[Dict[str, Any]], duration: float
     if stage_id == "hook":
         if not texts:
             return f"开场 {start:g}–{end:g} 秒没有有效口播，观众刷到会直接划走。"
-        return f"开场 {start:g}–{end:g} 秒用「{_quote_text(texts, 46)}」开场，负责让目标人群停下来。"
+        return f"开场 {start:g}–{end:g} 秒用「{_safe_quote_fragment(texts, 46) or '本段台词'}」开场，负责让目标人群停下来。"
     if stage_id == "mechanism":
-        return f"{start:g}–{end:g} 秒讲福利：「{_quote_text(texts, 46)}」，要让观众清楚现在买为什么划算。"
+        return f"{start:g}–{end:g} 秒讲福利：「{_safe_quote_fragment(texts, 46) or '本段台词'}」，要让观众清楚现在买为什么划算。"
     if stage_id == "cta":
-        return f"{start:g}–{end:g} 秒做进房引导：「{_quote_text(texts or '暂无明确台词', 46)}」，负责把观众送进直播间。"
-    return f"{start:g}–{end:g} 秒讲产品：「{_quote_text(texts, 46)}」，负责把卖点讲清楚、给到可信理由。"
+        return f"{start:g}–{end:g} 秒做进房引导：「{_safe_quote_fragment(texts, 46) or '暂无明确台词'}」，负责把观众送进直播间。"
+    return f"{start:g}–{end:g} 秒讲产品：「{_safe_quote_fragment(texts, 46) or '本段台词'}」，负责把卖点讲清楚、给到可信理由。"
 
 
 def _canonicalize_index(index: Dict[str, Any], stage_hints: Any = None) -> Dict[str, Any]:
@@ -2839,9 +2839,31 @@ def _group_facts(group: List[Dict[str, Any]]) -> Dict[str, Any]:
             "segment_ids": [item.get("id") for item in timeline if item.get("id")]}
 
 
+def _safe_quote_fragment(text: Any, limit: int = 44) -> str:
+    """返回完整分句（≤limit），超长则尝试按逗号切分；仍超长返回空串（不截断）。"""
+    cleaned = _clean_text(str(text or "")).strip()
+    if not cleaned:
+        return ""
+    for sentence in re.split(r"(?<=[。！？!?；;])", cleaned):
+        sentence = sentence.strip().strip("，,、")
+        if not sentence:
+            continue
+        if len(sentence) <= limit:
+            return sentence
+        for clause in re.split(r"[，,、]", sentence):
+            clause = clause.strip()
+            if clause and len(clause) <= limit:
+                return clause
+        return ""
+    return ""
+
+
 def _rule_step_content(facts: Dict[str, Any]) -> Dict[str, str]:
     stage = facts["stage"]
     label = facts["label"]
+    issue_quote = _safe_quote_fragment(facts.get("quote_text") or facts["text"]
+                                       or ("画面：" + facts["visual_summary"]), 44)
+    issue_ref = f"「{issue_quote}」" if issue_quote else "本段台词"
     quote = (facts.get("quote_text") or facts["text"]
              or "（该段无口播，为自动补齐段）")
     visual_desc = facts["visual_summary"]
@@ -2851,7 +2873,7 @@ def _rule_step_content(facts: Dict[str, Any]) -> Dict[str, str]:
     claim = _benefit_claim(facts["text"])
     price = _price_hint(facts["text"])
     if stage == "hook":
-        issue = (f"开头 {label} 用「{_quote_text(quote, 46)}」直接讲产品/促销，没有先点名人群或问题，"
+        issue = (f"开头 {label} 用{issue_ref}直接讲产品/促销，没有先点名人群或问题，"
                  f"观众刷到不知道这条跟自己有什么关系。")
         rewrite = f"先别划走，被{problem}困扰的姐妹，我用这瓶{subject}上脸给你看。"
         visual = (f"现在画面是{visual_desc}；改成：开头 {label} 先拍手拿{subject}按一泵在手背，"
@@ -2859,20 +2881,51 @@ def _rule_step_content(facts: Dict[str, Any]) -> Dict[str, str]:
         why = "前 5 秒不点名人群，观众没有停下来的理由，很容易直接划走。"
         priority = "P0"
     elif stage == "product":
-        issue = (f"{label} 讲卖点「{_quote_text(quote, 46)}」，但画面是{visual_desc}，"
-                 f"看不到实际效果，观众容易觉得只是口播。")
-        rewrite = f"这瓶{subject}我直接上半张脸：{claim}，你们看前后对比。"
-        visual = (f"目前{visual_desc}；在 {label} 内补两个特写：手背推开看延展、半脸涂抹看遮瑕，"
-                  f"字幕标出「{claim}」，不要只用口播说卖点。")
-        why = "只念卖点不给画面，观众只能听不能信，会觉得像广告。"
+        own_text = facts["text"] or ""
+        if own_text:
+            first_clause = re.split(r"[。！？!?；;]", own_text)[0].strip()
+            unique_hint = first_clause[:24] if first_clause else ""
+        else:
+            unique_hint = ""
+        if any(word in own_text for word in ("延展", "推开", "包装", "质地")):
+            issue = (f"{label} 讲质地/延展{issue_ref}，但画面是{visual_desc}，"
+                     f"观众没看到上手推开的过程，卖点容易听成参数。")
+            rewrite = f"你们看这质地，{subject}一推就开，上脸很服帖，一点也不厚重。"
+            visual = (f"改拍：{label} 先用手背推开质地（当前画面：{visual_desc}），"
+                      f"镜头推近到流动感，字幕「{claim}」，再接半脸服帖对比。")
+            why = f"质地只靠念参数，观众看不到推开的过程，记不住到底好不好用；本段（{label}）单独补质地演示。"
+        elif any(word in own_text for word in ("持妆", "一整天", "出门", "懒", "过年")):
+            issue = (f"{label} 讲持妆场景{issue_ref}，但镜头里没有时间/持妆对比，"
+                     f"观众无法代入自己一整天出门的情况。")
+            rewrite = (f"我从早上出门带妆到现在，{subject}一整天没补，"
+                       f"脸上还是不暗沉，你们看两边差别。")
+            visual = (f"改拍：{label} 切半脸持妆对比（当前画面：{visual_desc}），"
+                      f"加时间字幕证明一整天不脱，最后定格「{claim}」。")
+            why = f"持妆是场景词，没有时间字幕和前后对比，观众不会把它代入自己的一天；本段（{label}）单独补持妆对比。"
+        elif any(word in own_text for word in ("轻薄", "气垫", "膏", "遮瑕力", "拍开", "遮瑕")):
+            issue = (f"{label} 讲遮瑕/轻薄{issue_ref}，但缺少拍开、上脸过程，"
+                     f"观众只能听不能信。")
+            rewrite = (f"这半张脸我只拍了一层{subject}，遮瑕和提亮都在；"
+                       f"另外半张脸什么都不涂，你们看两边肤色差。")
+            visual = (f"改拍：{label} 实拍拍开过程（当前画面：{visual_desc}），"
+                      f"先半脸再全脸，给遮瑕前后对比，字幕「{claim}」。")
+            why = f"遮瑕力只用嘴说，没有拍开对比，观众会觉得是广告词；本段（{label}）单独补拍开过程。"
+        else:
+            issue = (f"{label} 在讲卖点{issue_ref}，但画面是{visual_desc}，"
+                     f"看不到实际效果，观众容易觉得只是口播。")
+            rewrite = f"这瓶{subject}我直接上半张脸，效果你们看两边对比。"
+            visual = (f"改拍：{label} 补本段产品特写（当前画面：{visual_desc}），"
+                      f"再接半脸上脸对比，字幕「{claim}」。")
+            why = f"这段卖点「{claim}」缺少对应画面，观众听完记不住具体效果；本段（{label}）单独补上脸效果。"
         priority = "P1"
     elif stage == "mechanism":
-        issue = (f"{label} 的福利「{_quote_text(quote, 46)}」停在赠品名称/活动名，"
+        issue = (f"{label} 的福利{issue_ref}停在赠品名称/活动名，"
                  f"没有把「现在买为什么划算」算给观众看。")
         gift = "同款小样"
         if "送" in quote:
             clause = next((part for part in re.split(r"[。！？!?；;]", quote) if "送" in part), "")
-            gift_text = clause.split("送", 1)[1].strip(" ，,、.")[:16] if clause else ""
+            gift_text = clause.split("送", 1)[1].strip(" ，,、.") if clause else ""
+            gift_text = re.split(r"[，,、；;]", gift_text)[0].strip(" ，,、.")[:16] if gift_text else ""
             if gift_text:
                 gift = gift_text
         price_text = "更划算" if price == "直播间专属价" else price
@@ -2883,7 +2936,7 @@ def _rule_step_content(facts: Dict[str, Any]) -> Dict[str, str]:
         why = "只报赠品不算账，观众感受不到现在买更划算，进房动力不足。"
         priority = "P1"
     else:
-        issue = (f"结尾 {label} 的「{_quote_text(quote, 46)}」没有明确告诉观众下一步去哪，"
+        issue = (f"结尾 {label} 的{issue_ref}没有明确告诉观众下一步去哪，"
                  f"进房动作偏弱。")
         rewrite = f"想试的姐妹点左下角进直播间，报「视频」领今天的专属价，晚了就恢复原价。"
         visual = (f"目前{visual_desc}；换成直播间入口录屏或主播招手画面，左下角加箭头贴片，"
@@ -2894,33 +2947,255 @@ def _rule_step_content(facts: Dict[str, Any]) -> Dict[str, str]:
             "priority": priority, "quote": quote}
 
 
+def _norm_similarity_text(text: Any) -> str:
+    return re.sub(r"[^\w\u4e00-\u9fff]", "", str(text or "")).lower()
+
+
+def _texts_similar(first: Any, second: Any) -> bool:
+    """归一化后相同/包含/字符 Jaccard≥0.75 视为同质化。"""
+    left = _norm_similarity_text(first)
+    right = _norm_similarity_text(second)
+    if not left or not right:
+        return False
+    if left == right:
+        return True
+    if left in right or right in left:
+        shorter = min(len(left), len(right))
+        longer = max(len(left), len(right))
+        if longer and shorter / longer >= 0.62:
+            return True
+    left_chars, right_chars = set(left), set(right)
+    union = left_chars | right_chars
+    if union and len(left_chars & right_chars) / len(union) >= 0.75:
+        return True
+    return False
+
+
+def _segment_need_score(seg: Dict[str, Any]) -> int:
+    text = _seg_text(seg)
+    visual = _seg_visual(seg)
+    stage = str(seg.get("stage") or "product")
+    score = 0
+    if stage == "hook":
+        if not any(word in text for word in AUDIENCE_WORDS):
+            score += 6
+        if not any(word in text for word in PROBLEM_WORDS):
+            score += 2
+        if len(text) < 8:
+            score += 2
+    elif stage == "cta":
+        if not any(word in text for word in ("点左下角", "进直播间", "点击", "小黄车", "购物车", "预约", "赶紧进")):
+            score += 6
+        if len(text) < 12:
+            score += 2
+    elif stage == "mechanism":
+        if not re.search(r"\d+(?:\.\d+)?\s*(?:元|块)|到手\s*\d+\s*件|拍一發?[六6]", text):
+            score += 5
+    else:
+        action = str(visual.get("action") or "")
+        if not any(word in action for word in ("演示", "对比", "展示")):
+            score += 3
+        if not any(word in text for word in AUDIENCE_WORDS):
+            score += 1
+        if len(text) >= 8:
+            score += 2
+    return score
+
+
+def _select_changed_indices(index: Dict[str, Any],
+                            timeline: List[Dict[str, Any]]) -> List[int]:
+    """确定性选择建议修改段：changed_n=min(5,max(3,segments_n-1))，最多 6。"""
+    total = len(timeline)
+    if total <= 0:
+        return []
+    target = min(6, min(5, max(3, total - 1)))
+    scores = [_segment_need_score(seg) for seg in timeline]
+    selected: List[int] = []
+
+    def add(position: int) -> None:
+        if 0 <= position < total and position not in selected and len(selected) < target:
+            selected.append(position)
+
+    by_stage: Dict[str, List[int]] = {}
+    for position, seg in enumerate(timeline):
+        by_stage.setdefault(str(seg.get("stage") or "product"), []).append(position)
+
+    # 1) hook（若钩子窗有问题；选本 hstage 下信息最完整的一段）
+    hooks = sorted(by_stage.get("hook", []),
+                   key=lambda pos: (not bool(timeline[pos].get("estimated")),
+                                    scores[pos], len(_seg_text(timeline[pos]))), reverse=True)
+    if hooks and scores[hooks[0]] > 0:
+        add(hooks[0])
+    # 2) cta
+    ctas = sorted(by_stage.get("cta", []),
+                  key=lambda pos: (not bool(timeline[pos].get("estimated")), scores[pos],
+                                   len(_seg_text(timeline[pos]))), reverse=True)
+    if ctas and scores[ctas[0]] > 0:
+        add(ctas[0])
+    # 3) mechanism（只选 1 段最需要改的）
+    mechanisms = sorted(by_stage.get("mechanism", []),
+                        key=lambda pos: (scores[pos], len(_seg_text(timeline[pos]))), reverse=True)
+    if mechanisms and scores[mechanisms[0]] > 0:
+        add(mechanisms[0])
+    # 4) product 最多 2 段，从本段自身事实生成不同角度
+    products = sorted(by_stage.get("product", []),
+                      key=lambda pos: (not bool(timeline[pos].get("estimated")),
+                                       scores[pos], len(_seg_text(timeline[pos]))), reverse=True)
+    product_added = 0
+    for position in products:
+        if product_added >= 2:
+            break
+        if not _seg_text(timeline[position]):
+            continue
+        add(position)
+        if position in selected:
+            product_added += 1
+    # 5) 其他未覆盖问题/兜底：按需补足到 target（优先非 estimated、信息更长的段）
+    remaining = sorted([pos for pos in range(total) if pos not in selected],
+                       key=lambda pos: (not bool(timeline[pos].get("estimated")),
+                                        scores[pos], len(_seg_text(timeline[pos]))), reverse=True)
+    for position in remaining:
+        if len(selected) >= target:
+            break
+        if not _seg_text(timeline[position]) and any(
+                _seg_text(timeline[pos]) for pos in remaining if pos not in selected):
+            continue
+        add(position)
+    # 6) 至少 3 个不同 stage（尽可能）
+    if len({str(timeline[pos].get("stage")) for pos in selected}) < 3:
+        for stage in ("hook", "mechanism", "cta", "product"):
+            if len(selected) >= target:
+                break
+            if any(str(timeline[pos].get("stage")) == stage for pos in selected):
+                continue
+            candidates = [pos for pos in by_stage.get(stage, []) if pos not in selected]
+            if candidates:
+                add(candidates[0])
+    # 7) product 硬上限 2 段（稀疏素材只有 hook+product 时 changed_n 允许低于公式，summary 说明）
+    product_selected = [pos for pos in selected if str(timeline[pos].get("stage")) == "product"]
+    if len(product_selected) > 2:
+        for extra in product_selected[2:]:
+            if extra in selected:
+                selected.remove(extra)
+        for position in sorted([pos for pos in range(total)
+                                if pos not in selected
+                                and str(timeline[pos].get("stage")) != "product"],
+                               key=lambda pos: (not bool(timeline[pos].get("estimated")),
+                                                scores[pos], len(_seg_text(timeline[pos]))),
+                               reverse=True):
+            if len(selected) >= target:
+                break
+            add(position)
+    return sorted(selected)
+
+
+def _keep_reason(seg: Dict[str, Any]) -> str:
+    stage = str(seg.get("stage") or "product")
+    if seg.get("estimated"):
+        return "这段是自动补齐的过渡段，原片没有独立台词，先保持现状"
+    if stage == "hook":
+        return "这段钩子已能让观众听懂主题，先保持，不必重写"
+    if stage == "product":
+        visual = _seg_visual(seg)
+        action = str(visual.get("action") or "")
+        if any(word in action for word in ("演示", "对比", "展示")):
+            return "这段已有产品演示/卖点画面，先保持，不必重写"
+        return "这段产品信息与前后段重复度低，先保持"
+    if stage == "mechanism":
+        return "这段福利信息已说明白，先保持"
+    if stage == "cta":
+        return "这段进房动作已相对明确，先保持"
+    return "这段与前后信息衔接正常，先保持"
+
+
+def _segment_advice_from_step(step: Dict[str, Any], position: int) -> Dict[str, Any]:
+    return {
+        "id": "sa_step_%02d" % position,
+        "time_range": dict(step.get("time_range_obj") or {}),
+        "segment_id": step.get("segment_id"), "segment_ids": step.get("segment_ids"),
+        "index_ref": step.get("index_ref"),
+        "stage": step.get("stage"), "stage_label": step.get("stage_label"),
+        "role": step.get("role"), "role_label": step.get("stage_label"),
+        "transcript": step.get("quote"), "before": step.get("quote"),
+        "quote_estimated": step.get("quote_estimated"), "quote_source": step.get("quote_source"),
+        "visual_fact": step.get("visual_fact"),
+        "keyframe_url": step.get("keyframe_url"), "keyframe_t": step.get("keyframe_t"),
+        "issue": step.get("issue"), "after": step.get("rewrite"),
+        "visual_fix": {"time_range": step.get("time_range"),
+                       "keyframe_url": step.get("keyframe_url"),
+                       "action": step.get("visual")},
+        "expected": step.get("why"), "priority": step.get("priority"),
+        "why": step.get("why"), "estimated": step.get("estimated"),
+        "changed": True,
+    }
+
+
+def _dedupe_changed_steps(steps: List[Dict[str, Any]],
+                          timeline: List[Dict[str, Any]]) -> None:
+    """同 stage 内 rewrite/visual 同质化时改不同角度（product 最多 2 段）。"""
+    for position, step in enumerate(steps):
+        stage = str(step.get("stage") or "product")
+        previous = [item for item in steps[:position] if str(item.get("stage")) == stage]
+        if not previous:
+            continue
+        for attempt in range(3):
+            duplicated = False
+            for item in previous:
+                if _texts_similar(step.get("rewrite"), item.get("rewrite")):
+                    duplicated = True
+                    break
+            if not duplicated:
+                break
+            if attempt == 0:
+                step["rewrite"] = ("这一段我换个讲法：先看这半张脸的前后变化，"
+                                   "再告诉你们它到底好在哪里。")
+            elif attempt == 1:
+                step["rewrite"] = ("换一个角度：不重复前面的卖点，这一段只讲一个最具体的上脸效果。")
+            else:
+                step["rewrite"] = ("这段改成先给结果、再解释：一句话说清本段效果，画面同步给对比。")
+    for position, step in enumerate(steps):
+        stage = str(step.get("stage") or "product")
+        previous = [item for item in steps[:position] if str(item.get("stage")) == stage]
+        if not previous:
+            continue
+        for attempt in range(3):
+            duplicated = any(_texts_similar(step.get("visual"), item.get("visual"))
+                             for item in previous)
+            if not duplicated:
+                break
+            keyframe = step.get("keyframe_t")
+            try:
+                kf_text = f"{float(keyframe):g}s" if keyframe is not None else "本段中间"
+            except (TypeError, ValueError):
+                kf_text = "本段中间"
+            step["visual"] = (f"本段单独改画面：在 {kf_text} 先拍产品上脸的近景，"
+                              f"再切半脸对比，最后定格 1 秒字幕，不和其他段用同一组镜头。")
+
+
 def _canonical_advice_steps(index: Dict[str, Any],
                             diagnosis_record: Optional[Dict[str, Any]] = None,
                             ai_steps: Optional[List[Dict[str, Any]]] = None) -> Dict[str, Any]:
+    """R11：只对建议修改段生成建议（changed），其余段进 kept_segments；同 stage 去同质化。"""
     timeline = [item for item in (index.get("timeline") or []) if isinstance(item, dict)]
-    groups = _timeline_groups(timeline)
-    steps: List[Dict[str, Any]] = []
-    segment_advice: List[Dict[str, Any]] = []
     index_text = " ".join(_seg_text(item) for item in timeline)
-    for position, group in enumerate(groups, 1):
-        facts = _group_facts(group)
+    all_steps: List[Dict[str, Any]] = []
+    duration = float(index.get("duration_s") or 0.0)
+    for position, segment in enumerate(timeline, 1):
+        facts = _group_facts([segment])
         facts["index_text"] = index_text
         if not facts["text"]:
             group_ids = set(facts["segment_ids"])
             earlier = [seg for seg in timeline
-                       if str(seg.get("id")) not in group_ids
-                       and _seg_text(seg)
+                       if str(seg.get("id")) not in group_ids and _seg_text(seg)
                        and float(seg.get("end") or 0.0) <= facts["start"] + 0.051]
             later = [seg for seg in timeline
-                     if str(seg.get("id")) not in group_ids
-                     and _seg_text(seg)
+                     if str(seg.get("id")) not in group_ids and _seg_text(seg)
                      and float(seg.get("start") or 0.0) >= facts["end"] - 0.051]
             neighbor = earlier[-1] if earlier else (later[0] if later else None)
             if neighbor is not None:
                 facts["quote_text"] = _seg_text(neighbor)
                 facts["quote_estimated"] = True
         content = _rule_step_content(facts)
-        # AI 内容按时间段匹配后并入（不改变时间边界；校验失败用规则内容）
         if isinstance(ai_steps, list):
             for ai_step in ai_steps:
                 if not isinstance(ai_step, dict):
@@ -2937,11 +3212,18 @@ def _canonical_advice_steps(index: Dict[str, Any],
                 ai_issue = str(ai_step.get("issue") or "")
                 if ai_issue and len(ai_issue) >= 10:
                     content["issue"] = ai_issue[:220]
-                # P1-C：只接收完整可照读句（无省略号、句末标点、长度合理），绝不截断
                 complete_rewrite = (ai_rewrite and 10 <= len(ai_rewrite) <= 240
                                     and "…" not in ai_rewrite and "..." not in ai_rewrite
                                     and ai_rewrite.rstrip().endswith(("。", "！", "？", "!", "?"))
                                     and not ai_rewrite.startswith(("补", "加一句")))
+                if complete_rewrite and facts.get("stage") == "product":
+                    # 用户反馈：product 不能改成人人一样的套话；LLM 泛化句回退到本段规则改写。
+                    generic_markers = ("换个讲法", "前后变化", "适合想要", "日常通勤也能用")
+                    product_terms = ("粉底液", "气垫", "粉霜", "遮瑕", "隔离", "持妆", "提亮",
+                                     "服帖", "清透", "水润", "控油", "暗沉", "肤色", "质地")
+                    if (any(marker in ai_rewrite for marker in generic_markers)
+                            or not any(term in ai_rewrite for term in product_terms)):
+                        complete_rewrite = False
                 if complete_rewrite:
                     content["rewrite"] = ai_rewrite
                 if ai_visual and any(token in ai_visual for token in
@@ -2954,16 +3236,16 @@ def _canonical_advice_steps(index: Dict[str, Any],
         if "…" in str(content.get("rewrite") or "") or "..." in str(content.get("rewrite") or ""):
             content["rewrite"] = {
                 "hook": "先别划走，被卡粉脱妆困扰的姐妹，我用这瓶粉底液上脸给你看。",
-                "product": "这瓶粉底液我直接上半张脸，遮瑕提亮、清透不厚重，你们看前后对比。",
+                "product": "这一段改成直接演效果，先拍产品质地，再给半脸前后对比。",
                 "mechanism": "今天在直播间下单，除了正装还送同款小样，算下来更划算，只限这一场。",
                 "cta": "想试的姐妹点左下角进直播间，报「视频」领今天的专属价，晚了就恢复原价。",
-            }.get(facts.get("stage"), "按上面的时间范围把这句台词完整重写一遍。")
-        step = {
+            }.get(str(facts.get("stage")), "按上面的时间范围把这句台词完整重写一遍。")
+        all_steps.append({
             "order": position, "id": "step_%02d" % position,
             "start": round(facts["start"], 2), "end": round(facts["end"], 2),
-            "time_range": label, "time_range_obj": {"start": round(facts["start"], 2),
-                                                    "end": round(facts["end"], 2),
-                                                    "label": label},
+            "time_range": label,
+            "time_range_obj": {"start": round(facts["start"], 2),
+                               "end": round(facts["end"], 2), "label": label},
             "segment_id": (facts["segment_ids"] or [None])[0],
             "segment_ids": facts["segment_ids"],
             "index_ref": (facts["segment_ids"] or [None])[0],
@@ -2980,27 +3262,29 @@ def _canonical_advice_steps(index: Dict[str, Any],
             "keyframe_t": (facts["keyframe"] or {}).get("t"),
             "keyframe_url": (facts["keyframe"] or {}).get("url"),
             "visual_fact": _clean_text(facts["visual"]),
-            "estimated": any(bool(item.get("estimated")) for item in facts["segments"]),
-        }
-        steps.append(step)
-        segment_advice.append({
-            "id": "sa_step_%02d" % position,
-            "time_range": dict(step["time_range_obj"]),
-            "segment_id": step["segment_id"], "segment_ids": step["segment_ids"],
-            "index_ref": step["index_ref"],
-            "stage": step["stage"], "stage_label": step["stage_label"],
-            "role": step["role"],
-            "role_label": step["stage_label"],
-            "transcript": step["quote"], "before": step["quote"],
-            "quote_estimated": step.get("quote_estimated"),
-            "quote_source": step.get("quote_source"),
-            "visual_fact": step["visual_fact"],
-            "keyframe_url": step["keyframe_url"], "keyframe_t": step["keyframe_t"],
-            "issue": step["issue"], "after": step["rewrite"],
-            "visual_fix": {"time_range": label, "keyframe_url": step["keyframe_url"],
-                           "action": step["visual"]},
-            "expected": step["why"], "priority": step["priority"],
-            "why": step["why"], "estimated": step["estimated"],
+            "estimated": bool(segment.get("estimated")),
+            "changed": False,
+        })
+    selected = _select_changed_indices(index, timeline)
+    changed_steps = [dict(all_steps[position]) for position in selected]
+    for position, step in enumerate(changed_steps, 1):
+        step["order"] = position
+        step["id"] = "step_%02d" % position
+        step["changed"] = True
+    _dedupe_changed_steps(changed_steps, timeline)
+    changed_ids = {str(step.get("segment_id")) for step in changed_steps}
+    kept_segments: List[Dict[str, Any]] = []
+    for segment in timeline:
+        if str(segment.get("id")) in changed_ids:
+            continue
+        kept_segments.append({
+            "segment_id": segment.get("id"),
+            "stage": segment.get("stage"),
+            "stage_label": segment.get("stage_label") or STAGE_LABELS.get(str(segment.get("stage")), "内容"),
+            "time_range": {"start": round(float(segment.get("start") or 0), 2),
+                           "end": round(float(segment.get("end") or 0), 2),
+                           "label": f"{float(segment.get('start') or 0):g}–{float(segment.get('end') or 0):g}s"},
+            "reason": _keep_reason(segment),
         })
     missing_stage_advice: List[Dict[str, Any]] = []
     for stage in (index.get("stages") or []):
@@ -3008,48 +3292,53 @@ def _canonical_advice_steps(index: Dict[str, Any],
             continue
         stage_id = str(stage.get("id") or "")
         label = str(stage.get("label") or STAGE_LABELS.get(stage_id, stage_id))
-        target = next((item for item in steps if item.get("stage") == "cta"), steps[-1] if steps else None)
-        if target is None:
-            continue
-        advice_text = (f"全片缺少「{label}」阶段：建议在 {target['start']:g}–{target['end']:g}s 附近"
-                       f"补拍/补说{label}，用一句具体台词把信息说清。")
+        target = next((item for item in changed_steps if item.get("stage") == "cta"),
+                      changed_steps[-1] if changed_steps else None)
+        advice_text = (f"全片缺少「{label}」阶段：建议在结尾前补拍/补说{label}，"
+                       f"用一句具体台词把信息说清。")
         missing_stage_advice.append({"stage": stage_id, "label": label,
-                                     "time_range": {"start": target["start"], "end": target["end"]},
-                                     "segment_id": target.get("segment_id"),
+                                     "time_range": ({"start": target["start"], "end": target["end"]}
+                                                    if target else {"start": 0.0, "end": duration}),
+                                     "segment_id": target.get("segment_id") if target else None,
                                      "advice": advice_text})
-        target["issue"] = _clean_text(str(target.get("issue") or "") + "；" + advice_text)
-        target["missing_stage"] = stage_id
-        # 同步到 segment_advice（前端按它渲染建议卡）
-        for advice_item in segment_advice:
-            if (advice_item.get("segment_id") == target.get("segment_id")
-                    and abs(float((advice_item.get("time_range") or {}).get("start") or 0)
-                            - float(target.get("start") or 0)) <= 0.051):
-                advice_item["issue"] = _clean_text(str(advice_item.get("issue") or "") + "；" + advice_text)
-                advice_item["missing_stage"] = stage_id
-                advice_item["missing_stage_advice"] = advice_text
-    # steps 至少 5 条：时间轴段数不足时按最长段拆分（仍在 timeline 边界内）
-    while len(steps) < 5 and timeline:
-        longest = max(range(len(steps)), key=lambda pos: (steps[pos]["end"] - steps[pos]["start"]))
-        step = steps[longest]
-        span = step["end"] - step["start"]
-        if span < 1.2:
-            break
-        midpoint = round(step["start"] + span / 2, 2)
-        left = dict(step)
-        right = dict(step)
-        left.update({"end": midpoint, "time_range": f"{step['start']:g}–{midpoint:g}s"})
-        right.update({"start": midpoint, "id": "step_%02d" % (len(steps) + 1),
-                      "time_range": f"{midpoint:g}–{step['end']:g}s"})
-        steps[longest] = left
-        steps.insert(longest + 1, right)
-    for position, step in enumerate(steps, 1):
-        step["order"] = position
-        step["id"] = "step_%02d" % position
-    advice = _key_reason_seed(index, steps)
-    summary = _advice_summary(index, steps, advice)
-    return {"segment_advice": segment_advice, "structured_advice": {
-                "summary": summary, "steps": steps, "generated_by": "rule",
-                "coverage": index.get("coverage")},
+        if target is not None:
+            target["issue"] = _clean_text(str(target.get("issue") or "") + "；" + advice_text)
+            target["missing_stage"] = stage_id
+    for step in changed_steps:
+        for field in ("issue", "why"):
+            value = str(step.get(field) or "")
+            if "…" in value or "..." in value:
+                step[field] = value.replace("…", "").replace("...", "").rstrip("，,、") + "。"
+    for kept_item in kept_segments:
+        reason = str(kept_item.get("reason") or "")
+        if "…" in reason or "..." in reason:
+            kept_item["reason"] = reason.replace("…", "").replace("...", "").rstrip("，,、") + "。"
+    segment_advice = [_segment_advice_from_step(step, position)
+                      for position, step in enumerate(changed_steps, 1)]
+    changed_coverage = round(sum(float(step.get("end") or 0) - float(step.get("start") or 0)
+                                 for step in changed_steps) / duration * 100, 1) if duration else 0.0
+    total = len(timeline)
+    changed_n = len(changed_steps)
+    kept_n = len(kept_segments)
+    advice_summary = {
+        "segments_total": total, "changed_n": changed_n, "kept_n": kept_n,
+        "changed_coverage_pct": changed_coverage, "reviewed_coverage_pct": 100,
+        "message": f"共 {total} 段，建议修改 {changed_n} 段，其余 {kept_n} 段保持",
+    }
+    formula_n = min(6, min(5, max(3, total - 1)))
+    if changed_n < formula_n:
+        advice_summary["note"] = (f"该片除 hook 外主要是 product 段，product 最多改 2 段，"
+                                  f"因此实际建议修改 {changed_n} 段（其余保持）。")
+    reasons = _build_key_reasons(index, changed_steps)
+    summary = _advice_summary(index, changed_steps, reasons)
+    structured = {
+        "summary": summary, "steps": changed_steps,
+        "changed_n": changed_n, "kept_n": kept_n,
+        "changed_coverage_pct": changed_coverage, "reviewed_coverage_pct": 100,
+        "coverage": index.get("coverage"),
+    }
+    return {"segment_advice": segment_advice, "structured_advice": structured,
+            "advice_summary": advice_summary, "kept_segments": kept_segments,
             "generated_by": "rule", "mode": "offline",
             "missing_stage_advice": missing_stage_advice,
             "glossary_ids": ["timeline", "hook", "product", "mechanism", "cta"]}
@@ -3093,7 +3382,7 @@ def _build_key_reasons(index: Dict[str, Any], steps: Optional[List[Dict[str, Any
     claim = _benefit_claim(product_text or hook_text)
     reasons: List[Dict[str, Any]] = []
     # 1) 钩子
-    hook_quote = _quote_text(hook_text or "开头没有有效口播", 52)
+    hook_quote = _safe_quote_fragment(hook_text, 52) or "开头没有完整可引用台词"
     if not any(word in hook_text for word in AUDIENCE_WORDS):
         title = f"钩子没留住人：开头 {hook_label} 没有先点名人群或问题"
         detail = (f"{hook_label} 原话是「{hook_quote}」，观众刷到只听到产品名和促销，"
@@ -3116,7 +3405,7 @@ def _build_key_reasons(index: Dict[str, Any], steps: Optional[List[Dict[str, Any
     if "mechanism" in missing_stages or not mechanism_text:
         focus = _stage_focus(index, "product")
         title = "缺少福利机制：观众看完不知道为什么要现在买"
-        base_quote = _quote_text(focus["text"] or "全片没有价格/赠品信息", 44)
+        base_quote = _safe_quote_fragment(focus["text"], 44) or "本段没有完整可引用台词"
         detail = (f"全片 {duration:g} 秒里基本只讲产品，{focus['label']} 原话是「{base_quote}」，"
                   f"没有出现价格、赠品或活动，观众会觉得东西不错但跟自己现在没关系。"
                   f"在 {max(0.0, duration - 6.0):g} 秒左右补一句「今天直播间下单，除了正装还送同款小样，算下来更划算」，"
@@ -3127,7 +3416,7 @@ def _build_key_reasons(index: Dict[str, Any], steps: Optional[List[Dict[str, Any
     elif not re.search(r"\d+(?:\.\d+)?\s*(?:元|块)|拍一發?[六6]|买一送一|到手\s*\d+\s*件", mechanism_text):
         focus = _stage_focus(index, "mechanism")
         title = "福利没有算账：只报活动名，观众感受不到划算"
-        base_quote = _quote_text(focus["text"], 44)
+        base_quote = _safe_quote_fragment(focus["text"], 44) or "本段没有完整可引用台词"
         detail = (f"{focus['label']} 原话是「{base_quote}」，只报了活动和赠品名称，"
                   f"没有把「到手几件、合多少钱」算给观众看。"
                   f"补一句「拍一瓶到手一瓶再送小样，算下来一件不到 30」，让观众一眼知道现在买更划算。")
@@ -3137,7 +3426,7 @@ def _build_key_reasons(index: Dict[str, Any], steps: Optional[List[Dict[str, Any
     else:
         focus = _stage_focus(index, "product")
         title = "产品介绍只有口播：看不到上脸效果"
-        base_quote = _quote_text(focus["text"], 44)
+        base_quote = _safe_quote_fragment(focus["text"], 44) or "本段没有完整可引用台词"
         detail = (f"{focus['label']} 在讲「{base_quote}」，但画面是{focus['visual']}，"
                   f"观众只能听不能信。"
                   f"补两个镜头：手背推开看延展、半脸涂抹看遮瑕，"
@@ -3163,9 +3452,9 @@ def _build_key_reasons(index: Dict[str, Any], steps: Optional[List[Dict[str, Any
         evidence_text = "结尾没有进房引导台词"
     else:
         focus = _stage_focus(index, "cta")
-        short_quote = _quote_text(focus["text"], 18)
+        short_quote = _safe_quote_fragment(focus["text"], 18) or "这段"
         title = f"进房引导偏弱：结尾只说了「{short_quote}」，没说去哪、怎么进"
-        base_quote = _quote_text(focus["text"], 46)
+        base_quote = _safe_quote_fragment(focus["text"], 46) or "本段没有完整可引用台词"
         detail = (f"{float(cta.get('start') or 0):g}–{float(cta.get('end') or 0):g} 秒原话是「{base_quote}」，"
                   f"观众听完只知道可以试，却不知道要进直播间、点哪里、报什么。"
                   f"把结尾改成「点左下角进直播间，报「视频」领专属价」，并给左下角加箭头贴片，"
@@ -3297,9 +3586,8 @@ def enrich_diagnosis(record: Dict[str, Any], analysis: Optional[Dict[str, Any]] 
         pass
     advice = build_segment_advice(index, record, api_key=api_key, model=model, base_url=base_url)
     segment_advice = advice.get("segment_advice") or []
-    if len(segment_advice) < 5:
+    if len(segment_advice) < 3:
         try:
-            # R10 P1-A：不得追加非 timeline 的全局建议；直接用 canonical（timeline 逐段）建议补
             fallback = _canonical_advice_steps(index or {}, record)
             fallback_advice = fallback.get("segment_advice") or []
             if len(fallback_advice) > len(segment_advice):
@@ -3307,11 +3595,15 @@ def enrich_diagnosis(record: Dict[str, Any], analysis: Optional[Dict[str, Any]] 
                 advice = dict(advice)
                 advice["structured_advice"] = fallback.get("structured_advice")
                 advice["missing_stage_advice"] = fallback.get("missing_stage_advice")
+                advice["advice_summary"] = fallback.get("advice_summary")
+                advice["kept_segments"] = fallback.get("kept_segments")
         except Exception:
             pass
     record["segment_advice"] = segment_advice
     if advice.get("structured_advice"):
         record["structured_advice"] = advice["structured_advice"]
+    record["advice_summary"] = advice.get("advice_summary") or {}
+    record["kept_segments"] = advice.get("kept_segments") or []
     # R10：四阶段/覆盖/缺位 + 关键原因口语化 + 建议全时长对齐
     if isinstance(index, dict) and index.get("stages"):
         record["stages"] = index.get("stages")
@@ -3992,6 +4284,9 @@ def _h_advice(req: Any) -> Dict[str, Any]:
                                   model=model, base_url=body.get("base_url"))
     return _ok(_clean_obj({"segment_advice": result.get("segment_advice") or [],
                 "structured_advice": result.get("structured_advice"),
+                "advice_summary": result.get("advice_summary") or {},
+                "kept_segments": result.get("kept_segments") or [],
+                "missing_stage_advice": result.get("missing_stage_advice") or [],
                 "glossary_ids": result.get("glossary_ids") or [],
                 "generated_by": result.get("generated_by"),
                 "assessment": _basic_assessment(index, api_key=api_key, model=model),

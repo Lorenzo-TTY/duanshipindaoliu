@@ -32,6 +32,7 @@ __all__ = [
     "sanitize_advice_summary",
     "sanitize_diagnosis_fields",
     "enrich_key_reasons",
+    "build_selective_advice",
     "DEFAULT_MODEL",
     "EFFECT_DIMENSIONS",
     "BANNED_PHRASES_EXTRA",
@@ -707,10 +708,12 @@ def _synthetic_segments(index: Dict[str, Any], n: int = 5) -> List[Dict[str, Any
         start = round(i * width, 2)
         end = round(min(float(duration), (i + 1) * width), 2)
         chunk = chunks[i] if i < len(chunks) else ""
+        role = roles[i] if i < len(roles) else "product"
         seg = {
             "id": f"virtual_{i + 1:02d}", "start": start, "end": end,
             "transcript": {"text": chunk},
-            "role": roles[i] if i < len(roles) else "product",
+            "role": role, "stage": role,
+            "stage_label": R10_STAGE_LABELS.get(role, role) if "R10_STAGE_LABELS" in globals() else role,
             "visual": {"summary": visual if (visual and not chunk) else ""},
         }
         out.append(seg)
@@ -1736,21 +1739,37 @@ def _r10_readable_rewrite(index: Dict[str, Any], win: Dict[str, Any]) -> str:
     return _ensure_complete_sentence(rewrite, fallback)
 
 
+def _r10_quote_fragment(text: Any, max_chars: int = 30) -> str:
+    """返回可安全引用的完整句子片段；过长时按标点截断，无法完整截断则返回空串（不显示半句）。"""
+    sentence = _r10_first_sentence(str(text or ""))
+    if not sentence:
+        return ""
+    if len(sentence) <= max_chars:
+        return sentence
+    cut = sentence[:max_chars]
+    pos = max(cut.rfind("，"), cut.rfind("、"), cut.rfind("；"), cut.rfind("。"),
+              cut.rfind("！"), cut.rfind("？"))
+    if pos >= 8:
+        return cut[:pos]
+    return ""
+
+
 def _r10_issue(index: Dict[str, Any], win: Dict[str, Any]) -> str:
     stage = str(win.get("stage") or "product")
     label = win["label"]
-    quote = _r10_first_sentence(str(win.get("text") or ""))[:40]
+    frag = _r10_quote_fragment(str(win.get("text") or ""), 36)
+    ref = f"「{frag}」" if frag else "这一段"
     visual = win.get("visual") if isinstance(win.get("visual"), dict) else {}
     shot = str(visual.get("shot_size") or "").strip()
     if stage == "hook":
-        return f"{label} 这一段原话是「{quote}」，没有先点名人群或问题，观众刷到不知道这条跟自己有什么关系"
+        return f"{label} 这一段原话是{ref}，没有先点名人群或问题，观众刷到不知道这条跟自己有什么关系"
     if stage == "product":
-        return f"{label} 这一段只说了「{quote}」，没有说清{_r10_subject(index, win)}适合谁、解决什么问题"
+        return f"{label} 这一段只说了{ref}，没有说清{_r10_subject(index, win)}适合谁、解决什么问题"
     if stage == "proof":
-        return f"{label} 这一段「{quote}」缺少可验证的画面证据，观众只能听你说"
+        return f"{label} 这一段{ref}缺少可验证的画面证据，观众只能听你说"
     if stage == "mechanism":
-        return f"{label} 这一段「{quote}」没有把权益和适用条件说清楚"
-    return f"{label} 这一段「{quote}」没有明确让观众进直播间"
+        return f"{label} 这一段{ref}没有把权益和适用条件说清楚"
+    return f"{label} 这一段{ref}没有明确让观众进直播间"
 
 
 def _r10_why(stage: str) -> str:
@@ -1761,6 +1780,16 @@ def _r10_why(stage: str) -> str:
         "proof": "看得见的证据比形容词更能让人相信",
         "cta": "明确告诉观众下一步做什么，能减少流失",
     }.get(stage, "这一段影响观众理解与下一步动作")
+
+
+def _r10_step_why(index: Dict[str, Any], win: Dict[str, Any]) -> str:
+    stage = str(win.get("stage") or "product")
+    visual = win.get("visual") if isinstance(win.get("visual"), dict) else {}
+    shot = str(visual.get("shot_size") or "画面").strip()
+    summary = str(visual.get("summary") or visual.get("description") or "").strip()
+    quote = _r10_first_sentence(str(win.get("text") or ""))[:18]
+    fact = summary[:20] or quote or "这一段画面"
+    return f"{win.get('label')} 这一段是{shot}「{fact}」；{_r10_why(stage)}"
 
 
 def _r10_rule_step(index: Dict[str, Any], win: Dict[str, Any], order: int) -> Dict[str, Any]:
@@ -1786,7 +1815,7 @@ def _r10_rule_step(index: Dict[str, Any], win: Dict[str, Any], order: int) -> Di
         "issue": _customer_clean(_r10_issue(index, win), "customer")[:240],
         "rewrite": _ensure_complete_sentence(_customer_clean(rewrite, "customer")),
         "visual": _customer_clean(_r10_specific_visual(index, win), "customer")[:320],
-        "why": _customer_clean(_r10_why(stage), "customer")[:200],
+        "why": _customer_clean(_r10_step_why(index, win), "customer")[:240],
         "priority": "P0" if stage in ("hook", "cta") else "P1",
         "keyframe_t": win.get("keyframe_t"),
         "estimated": bool(win.get("estimated")),
@@ -1968,8 +1997,16 @@ def _r10_repair(base: Dict[str, Any], legacy_steps: List[Dict[str, Any]],
 def build_structured_advice(index: Any, diagnosis: Optional[Dict[str, Any]] = None,
                             basic: Optional[Dict[str, Any]] = None,
                             api_key: Optional[str] = None, model: Optional[str] = None,
-                            base_url: Optional[str] = None, mode: str = "customer") -> Dict[str, Any]:
-    """Round10：结构化建议（全片覆盖/四阶段/具体画面/完整台词/缺位补拍）。"""
+                            base_url: Optional[str] = None, mode: str = "customer",
+                            selective: Optional[bool] = None) -> Dict[str, Any]:
+    """Round10：结构化建议（全片覆盖/四阶段/具体画面/完整台词/缺位补拍）。
+
+    * `selective=True` 时返回 Round11 的**选择性建议**（只输出 3–6 段建议修改 + kept/advice_summary）；
+      默认保持 Round10 全片覆盖行为以兼容旧调用。
+    """
+    if selective:
+        return build_selective_advice(index, diagnosis=diagnosis, basic=basic,
+                                      api_key=api_key, model=model, base_url=base_url, mode=mode)
     scope = "provider" if str(mode or "").lower() in ("provider", "服务商", "internal") else "customer"
     result = _build_structured_advice_legacy(index, diagnosis=diagnosis, basic=basic,
                                              api_key=api_key, model=model, base_url=base_url, mode=mode)
@@ -2080,3 +2117,535 @@ def enrich_key_reasons(issues: Any, index: Any = None,
         out.append(item)
     return {"ok": True, "key_reasons": out, "issues": out, "count": len(out),
             "mode_scope": scope, "covered_fields": ["title", "detail", "time_range", "stage"]}
+
+
+# ---------------------------------------------------------------------------
+# Round11：选择性建议 / 去同质化 / kept 语义（task-64）
+# ---------------------------------------------------------------------------
+R11_MAX_CHANGED = 5
+R11_MIN_CHANGED = 3
+R11_PRODUCT_MAX = 2
+R11_SIM_THRESHOLD = 0.75
+
+
+def _r11_norm(text: Any) -> str:
+    value = str(text or "")
+    value = re.sub(r"[\s\W_]+", "", value, flags=re.UNICODE).lower()
+    value = re.sub(r"\d+", "", value)
+    return value
+
+
+def _r11_similar(a: Any, b: Any) -> bool:
+    na, nb = _r11_norm(a), _r11_norm(b)
+    if not na or not nb:
+        return False
+    if na == nb:
+        return True
+    if len(na) >= 6 and len(nb) >= 6 and (na in nb or nb in na):
+        return True
+    set_a, set_b = set(na), set(nb)
+    jaccard = len(set_a & set_b) / max(1, len(set_a | set_b))
+    if jaccard >= R11_SIM_THRESHOLD:
+        return True
+    grams_a = {na[i:i + 2] for i in range(len(na) - 1)}
+    grams_b = {nb[i:i + 2] for i in range(len(nb) - 1)}
+    bigram = len(grams_a & grams_b) / max(1, len(grams_a | grams_b))
+    return bigram >= R11_SIM_THRESHOLD
+
+
+def _r11_stage_priority(stage: str) -> int:
+    return {"hook": 0, "cta": 1, "mechanism": 2, "product": 3}.get(stage, 4)
+
+
+def _r11_weakness(index: Dict[str, Any], win: Dict[str, Any]) -> int:
+    stage = str(win.get("stage") or "product")
+    text = str(win.get("text") or "")
+    visual = win.get("visual") if isinstance(win.get("visual"), dict) else {}
+    lead = _r10_first_sentence(text)
+    score = 0
+    if stage == "hook":
+        has_audience = any(w in lead for w in _R10_AUDIENCE_WORDS)
+        has_pain = any(w in lead for w in MA._HOOK_PAIN_WORDS)
+        if not (has_audience or has_pain):
+            score += 3
+        if not re.search(r"\d", lead):
+            score += 1
+        if not visual.get("keyframes"):
+            score += 1
+    elif stage == "cta":
+        if not any(w in text for w in _R10_CTA_WORDS):
+            score += 3
+        if len(text) < 6:
+            score += 2
+    elif stage == "mechanism":
+        if not any(w in text for w in _R10_MECH_WORDS):
+            score += 3
+        if not _r10_offer(text) or _r10_offer(text) == "专属活动":
+            score += 1
+    else:
+        if not any(unit in text or unit in str(visual.get("summary") or "")
+                   for unit in _R10_PRODUCT_UNITS):
+            score += 1
+        if not any(w in text for w in _R10_AUDIENCE_WORDS + MA._HOOK_PAIN_WORDS):
+            score += 1
+        if not (visual.get("shot_size") or visual.get("action") or visual.get("keyframes")):
+            score += 1
+        if len(text) < 10:
+            score += 1
+    if win.get("estimated"):
+        score += 1
+    return score
+
+
+def _r11_angle(win: Dict[str, Any]) -> str:
+    text = str(win.get("text") or "")
+    visual = win.get("visual") if isinstance(win.get("visual"), dict) else {}
+    if any(w in text for w in _R10_AUDIENCE_WORDS + MA._HOOK_PAIN_WORDS):
+        return "人群痛点"
+    if any(w in text for w in _R10_MECH_WORDS):
+        return "权益机制"
+    if any(w in text for w in MA._PROOF_WORDS) or any(
+            w in str(visual.get("summary") or "") for w in ("对比", "上脸", "演示", "实测")):
+        return "证明对比"
+    if visual.get("shot_size") or visual.get("action"):
+        return "画面展示"
+    return "产品效果"
+
+
+def _r11_target_changed(total: int) -> int:
+    if total <= 0:
+        return 0
+    if total <= R11_MIN_CHANGED:
+        return total
+    return min(R11_MAX_CHANGED, max(R11_MIN_CHANGED, total - 1), total)
+
+
+def _r11_select_windows(index: Dict[str, Any],
+                        windows: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    total = len(windows)
+    target = _r11_target_changed(total)
+    if target <= 0:
+        return []
+    scored = []
+    for pos, win in enumerate(windows):
+        scored.append((pos, win, _r11_weakness(index, win)))
+    selected: List[Dict[str, Any]] = []
+    selected_idx = set()
+    # 第一轮：每个 stage 选最弱的一段，保证跨阶段
+    for stage in ("hook", "cta", "mechanism", "product"):
+        candidates = [(pos, win, score) for pos, win, score in scored if win.get("stage") == stage]
+        if not candidates:
+            continue
+        candidates.sort(key=lambda item: (-item[2], item[1].get("start") or 0))
+        pos, win, score = candidates[0]
+        selected.append(win)
+        selected_idx.add(pos)
+        if stage == "product":
+            break  # product 先只选 1 段，后续最多补到 2
+        if len(selected) >= target:
+            break
+    product_count = sum(1 for w in selected if w.get("stage") == "product")
+    # 第二轮：按 weakest 补足
+    remaining = [(pos, win, score) for pos, win, score in scored if pos not in selected_idx]
+    remaining.sort(key=lambda item: (-item[2], item[1].get("start") or 0))
+    for pos, win, score in remaining:
+        if len(selected) >= target:
+            break
+        if win.get("stage") == "product" and product_count >= R11_PRODUCT_MAX:
+            continue
+        selected.append(win)
+        selected_idx.add(pos)
+        if win.get("stage") == "product":
+            product_count += 1
+    # 第三轮：仍不足时允许任何未选段（避免少于 3）
+    if len(selected) < min(R11_MIN_CHANGED, total):
+        for pos, win, score in remaining:
+            if len(selected) >= min(R11_MIN_CHANGED, total):
+                break
+            if pos in selected_idx:
+                continue
+            selected.append(win)
+            selected_idx.add(pos)
+    selected.sort(key=lambda w: (w.get("start") or 0))
+    return selected
+
+
+def _r11_keep_reason(index: Dict[str, Any], win: Dict[str, Any]) -> str:
+    stage = str(win.get("stage") or "product")
+    text = str(win.get("text") or "")
+    visual = win.get("visual") if isinstance(win.get("visual"), dict) else {}
+    if stage == "hook":
+        return "开头已有钩子信息，先保持，不必重写"
+    if stage == "cta":
+        return "结尾已有进房引导，先保持"
+    if stage == "mechanism":
+        return "这段权益/机制信息已较完整，先保持"
+    if win.get("estimated"):
+        return "这是自动补齐段，先保持，避免为了改写而虚构画面"
+    if visual.get("shot_size") or visual.get("action"):
+        return "这段已有产品演示/画面信息，先保持，不必重写"
+    return "这段与本次优先修改方向重复或已够用，先保持"
+
+
+def _r11_alt_rewrite(index: Dict[str, Any], win: Dict[str, Any], attempt: int) -> str:
+    stage = str(win.get("stage") or "product")
+    text = str(win.get("text") or "")
+    visual = win.get("visual") if isinstance(win.get("visual"), dict) else {}
+    visual_summary = str(visual.get("summary") or visual.get("description") or "").strip()
+    subject = _r10_subject(index, win)
+    for prefix in ("这款", "这个", "那款"):
+        if subject.startswith(prefix):
+            subject = subject[len(prefix):]
+            break
+    benefit = _r10_benefit(text)
+    audience = _r10_audience(text)
+    frag = _r10_quote_fragment(text, 26)
+    quote = frag
+    if stage == "hook":
+        variants = [
+            f"先别划走——{audience}看这条：{quote or '开头先给结果'}。",
+            f"刷到这条先停一下，如果你也在找{benefit}的{subject}，后面有上脸效果。",
+            f"开头别急着报产品——先说清楚「{quote or '这一类问题'}」，再给{benefit}的结果。",
+        ]
+    elif stage == "product":
+        variants = [
+            f"这一段画面是{visual_summary or subject}：{subject}{benefit}，适合{audience}。",
+            f"你看这里的{visual_summary or '产品'}——{subject}主打{benefit}，{audience}可以重点看。",
+            f"这一段的重点是「{quote or subject}」，把它落到{audience}的具体场景里说清楚。",
+        ]
+    elif stage == "proof":
+        variants = [
+            f"你看这里——{visual_summary or '上脸对比'}，{benefit}是看得见的。",
+            f"这一段用「{quote or '实测'}」做证据，镜头切近{subject}，让观众自己看对比。",
+            f"先给对比画面，再补一句「{quote or '我上脸试过'}」，比只讲形容词可信。",
+        ]
+    elif stage == "mechanism":
+        offer = _r10_offer(text)
+        variants = [
+            f"这一段把「{quote or offer}」说清楚：{offer}，具体以直播间实际为准。",
+            f"观众最关心能拿到什么——这段直接说「{offer}」，再补使用条件。",
+            f"把权益和限制一起说：{offer}，适合{audience}，具体看直播间。",
+        ]
+    else:
+        variants = [
+            "结尾直接说：点关注、点预约，开播进直播间看实物。",
+            "最后给明确动作：先点关注，再预约开播提醒，避免看完就走。",
+            "把下一步说清楚：点关注+预约，开播进直播间看这一款。",
+        ]
+    rewrite = variants[attempt % len(variants)]
+    return _ensure_complete_sentence(rewrite)
+
+
+def _r11_alt_visual(index: Dict[str, Any], win: Dict[str, Any], attempt: int) -> str:
+    stage = str(win.get("stage") or "product")
+    text = str(win.get("text") or "")
+    visual = win.get("visual") if isinstance(win.get("visual"), dict) else {}
+    label = win.get("label") or _r10_label(win.get("start", 0), win.get("end", 0))
+    shot = str(visual.get("shot_size") or "景别").strip()
+    summary = str(visual.get("summary") or visual.get("description") or "").strip()
+    quote = _r10_quote_fragment(text, 22)
+    kf = win.get("keyframe_t")
+    t = f"{kf:g} 秒" if kf is not None else label
+    subject = _r10_subject(index, win)
+    change = {
+        "hook": f"把「{quote or subject}」放到首屏，先给结果/对比，再出品牌字幕",
+        "product": f"用{t}这一帧切到{subject}特写，画面留出产品/色号，配一句{summary or '上手演示'}",
+        "proof": f"用{t}这一帧做前后/左右对比，同一光线，字幕标出对比部位",
+        "mechanism": f"在{label}叠权益贴片字幕（{quote or '活动信息'}），价格/赠品以直播间实际为准",
+        "cta": f"最后 2 秒全屏大字「点关注+预约」，画面留{subject}实物",
+    }.get(stage, f"在{label}补{subject}特写与字幕")
+    return f"{label} 这一段是{shot}「{summary or quote or subject}」；改成：{change}"
+
+
+def _r11_alt_issue(index: Dict[str, Any], win: Dict[str, Any], attempt: int) -> str:
+    stage = str(win.get("stage") or "product")
+    label = win["label"]
+    frag = _r10_quote_fragment(str(win.get("text") or ""), 28)
+    quote = frag or "本段内容"
+    visual = win.get("visual") if isinstance(win.get("visual"), dict) else {}
+    shot = str(visual.get("shot_size") or "画面")
+    summary = str(visual.get("summary") or "").strip()
+    angle = attempt % 3
+    if stage == "product":
+        variants = [
+            f"{label} 这一段在讲「{quote or summary}」，但没有说清适合谁、什么场景用",
+            f"{label} 这一段只念了卖点（{quote or '产品'}），画面没有给对应证据",
+            f"{label} 这一段的产品信息偏泛，观众听完记不住这款和别的有什么不同",
+        ]
+    elif stage == "hook":
+        variants = [
+            f"{label} 开头是「{quote or '产品名'}」，没有先给人群/问题，刷到容易划走",
+            f"{label} 开头信息太泛，观众不知道这条跟自己有没有关系",
+            f"{label} 的开头没有具体结果或反差，缺少停下来的理由",
+        ]
+    elif stage == "mechanism":
+        variants = [
+            f"{label} 这一段把权益一带而过（{quote or '活动'}），没有说清条件",
+            f"{label} 的福利信息不成句，观众听完不知道能拿到什么",
+            f"{label} 这一段没有把价格/赠品/时间和适用条件连起来说",
+        ]
+    elif stage == "cta":
+        variants = [
+            f"{label} 结尾没有明确动作，观众看完不知道该干什么",
+            f"{label} 的进房引导太弱，缺少「现在点哪里」的指令",
+            f"{label} 结尾只说了产品，没有让观众进直播间的理由",
+        ]
+    else:
+        variants = [
+            f"{label} 这一段「{quote or summary}」缺少可验证的画面证据",
+            f"{label} 这段讲的和画面没对上，观众只能听你说",
+            f"{label} 这一段没有明确指出看哪里、证明什么",
+        ]
+    return _customer_clean(variants[angle], "customer")[:240]
+
+
+def _r11_alt_why(index: Dict[str, Any], win: Dict[str, Any], attempt: int) -> str:
+    stage = str(win.get("stage") or "product")
+    label = win["label"]
+    quote = _r10_quote_fragment(str(win.get("text") or ""), 22)
+    visual = win.get("visual") if isinstance(win.get("visual"), dict) else {}
+    shot = str(visual.get("shot_size") or "画面")
+    base = _r10_why(stage)
+    angle = attempt % 3
+    prefix = [
+        f"{label} 这一段是{shot}「{quote or '本片画面'}」；",
+        f"{label} 这一段画面和口播是分开的；",
+        f"{label} 这一段承接上一句「{quote or '内容'}」；",
+    ][angle]
+    return _customer_clean(prefix + base, "customer")[:240]
+
+
+def _r11_keep_entry(win: Dict[str, Any], index: Dict[str, Any]) -> Dict[str, Any]:
+    return {
+        "segment_id": win["index_ref"], "index_ref": win["index_ref"],
+        "stage": win.get("stage"), "stage_label": R10_STAGE_LABELS.get(win.get("stage"), win.get("stage")),
+        "time_range": {"start": win["start"], "end": win["end"], "label": win["label"]},
+        "reason": _r11_keep_reason(index, win),
+        "changed": False, "kept": True,
+    }
+
+
+def _r11_missing_advice(index: Dict[str, Any], windows: List[Dict[str, Any]],
+                        missing: List[str]) -> List[Dict[str, Any]]:
+    out = []
+    for sid in missing:
+        if sid not in R10_STAGE_LABELS or not windows:
+            continue
+        if sid == "hook":
+            win = windows[0]
+        elif sid == "cta":
+            win = windows[-1]
+        elif sid == "mechanism":
+            win = windows[max(0, len(windows) - 2)]
+        else:
+            win = windows[min(len(windows) // 2, len(windows) - 1)]
+        item = _r10_missing_advice(index, win, sid)
+        item["changed"] = True
+        item["missing_stage"] = True
+        out.append({
+            "stage": sid, "stage_label": R10_STAGE_LABELS.get(sid, sid),
+            "time_range": {"start": win["start"], "end": win["end"], "label": win["label"]},
+            "segment_id": win["index_ref"], "index_ref": win["index_ref"],
+            "issue": item.get("issue"), "rewrite": item.get("rewrite"),
+            "visual": item.get("visual"), "priority": item.get("priority", "P1"),
+        })
+    return out
+
+
+def build_selective_advice(index: Any, diagnosis: Optional[Dict[str, Any]] = None,
+                           basic: Optional[Dict[str, Any]] = None,
+                           api_key: Optional[str] = None, model: Optional[str] = None,
+                           base_url: Optional[str] = None,
+                           mode: str = "customer") -> Dict[str, Any]:
+    """Round11：选择性建议（只改 3–6 段 + kept/advice_summary；分析仍覆盖全片）。"""
+    scope = "provider" if str(mode or "").lower() in ("provider", "服务商", "internal") else "customer"
+    base = _index_of(index)
+    duration = _r10_duration(base)
+    try:
+        windows = _r10_coverage_windows(base)
+    except Exception:
+        windows = []
+    if not windows:
+        return {"ok": False, "code": "EMPTY_TIMELINE", "mode_scope": scope}
+    # 稀疏 timeline（原始段 ≤2 或窗口 <5）先合成时间窗，保证选择性仍有 3–6 段候选
+    if len(windows) < MIN_STEPS or len(_segments(base)) <= 2:
+        try:
+            synthetic = _synthetic_segments(base, MIN_STEPS)
+            if synthetic:
+                synthetic_base = dict(base)
+                synthetic_base["timeline"] = synthetic
+                synthetic_windows = _r10_coverage_windows(synthetic_base)
+                if len(synthetic_windows) >= MIN_STEPS:
+                    base = synthetic_base
+                    windows = synthetic_windows
+        except Exception:
+            pass
+    legacy = _build_structured_advice_legacy(index, diagnosis=diagnosis, basic=basic,
+                                             api_key=api_key, model=model, base_url=base_url, mode=mode)
+    legacy_steps = list(((legacy.get("data") or {}).get("steps")) or []) if isinstance(legacy, dict) else []
+    selected_windows = _r11_select_windows(base, windows)
+    steps: List[Dict[str, Any]] = []
+    dropped: List[Dict[str, Any]] = []
+    stage_prev: Dict[str, List[Dict[str, Any]]] = {}
+    product_angles: List[str] = []
+    for order, win in enumerate(selected_windows, 1):
+        stage = str(win.get("stage") or "product")
+        canonical = _r10_rule_step(base, win, order)
+        legacy_step = None
+        for cand in legacy_steps:
+            if not isinstance(cand, dict):
+                continue
+            ref = str(cand.get("index_ref") or cand.get("segment_id") or "")
+            if ref and ref == win["index_ref"]:
+                legacy_step = cand
+                break
+            cs, ce = _r10_num(cand.get("start")), _r10_num(cand.get("end"))
+            if cs is not None and ce is not None and min(ce, win["end"]) - max(cs, win["start"]) > 0.2:
+                legacy_step = cand
+                break
+        if legacy_step:
+            for key in ("issue", "visual", "why", "priority"):
+                if legacy_step.get(key):
+                    canonical[key] = legacy_step[key]
+            canonical["rewrite"] = _r10_readable_rewrite(base, win)
+        # 去同质化：同 stage rewrite/visual 相似 → 换角度；仍相似则改 kept
+        accepted = False
+        current = dict(canonical)
+        for attempt in range(4):
+            if attempt:
+                current["rewrite"] = _r11_alt_rewrite(base, win, attempt)
+                current["visual"] = _r11_alt_visual(base, win, attempt)
+                current["issue"] = _r11_alt_issue(base, win, attempt)
+                current["why"] = _r11_alt_why(base, win, attempt)
+            dup = False
+            for prev in stage_prev.get(stage, []):
+                if _r11_similar(current.get("rewrite"), prev.get("rewrite")) or \
+                        _r11_similar(current.get("visual"), prev.get("visual")) or \
+                        _r11_similar(current.get("issue"), prev.get("issue")) or \
+                        _r11_similar(current.get("why"), prev.get("why")):
+                    dup = True
+                    break
+            if stage == "product" and _r11_angle(win) in product_angles:
+                dup = True
+            if not dup:
+                accepted = True
+                break
+        if not accepted:
+            dropped.append(win)
+            continue
+        if stage == "product":
+            product_angles.append(_r11_angle(win))
+        current["order"] = len(steps) + 1
+        current["window_key"] = f"{win['index_ref']}:{win['start']}:{win['end']}"
+        current["changed"] = True
+        current["kept"] = False
+        current["selected"] = True
+        steps.append(current)
+        stage_prev.setdefault(stage, []).append(current)
+    # 去重后不足最低建议数：从未选窗口补足（优先非 product）
+    selected_ids = {s.get("index_ref") for s in steps}
+    for win in windows:
+        if len(steps) >= R11_MIN_CHANGED:
+            break
+        if win.get("index_ref") in selected_ids or win in dropped:
+            continue
+        stage = str(win.get("stage") or "product")
+        if stage == "product" and sum(1 for s in steps if s.get("stage") == "product") >= R11_PRODUCT_MAX:
+            continue
+        step = _r10_rule_step(base, win, len(steps) + 1)
+        step["window_key"] = f"{win['index_ref']}:{win['start']}:{win['end']}"
+        step["changed"] = True
+        step["kept"] = False
+        step["selected"] = True
+        steps.append(step)
+        selected_ids.add(win.get("index_ref"))
+    steps.sort(key=lambda x: (x.get("start") or 0))
+    for i, step in enumerate(steps, 1):
+        step["order"] = i
+    selected_keys = {str(step.get("window_key") or "") for step in steps}
+    kept = []
+    seen_kept = set()
+    for win in windows:
+        key = f"{win['index_ref']}:{win['start']}:{win['end']}"
+        if key in selected_keys or key in seen_kept:
+            continue
+        seen_kept.add(key)
+        kept.append(_r11_keep_entry(win, base))
+    for win in dropped:
+        key = f"{win['index_ref']}:{win['start']}:{win['end']}"
+        if key in selected_keys or key in seen_kept:
+            continue
+        seen_kept.add(key)
+        entry = _r11_keep_entry(win, base)
+        entry["reason"] = "与同阶段另一段建议角度重复，先保持"
+        kept.append(entry)
+    total = len(windows)
+    changed_n = len(steps)
+    kept_n = len(kept)
+    changed_cov = round(sum(max(0.0, (s.get("end") or 0) - (s.get("start") or 0)) for s in steps)
+                        / max(1e-6, duration) * 100, 1)
+    summary_msg = f"共 {total} 段，建议修改 {changed_n} 段，其余 {kept_n} 段保持"
+    # 缺位阶段独立建议
+    stages_meta = base.get("stages") if isinstance(base.get("stages"), list) else []
+    missing = []
+    if stages_meta:
+        for stage in stages_meta:
+            if isinstance(stage, dict) and (stage.get("present") is False or stage.get("missing") is True):
+                missing.append(str(stage.get("id") or ""))
+    for sid in (base.get("missing_stages") or []):
+        if isinstance(sid, str) and sid in R10_STAGE_LABELS and sid not in missing:
+            missing.append(sid)
+    if not stages_meta:
+        present = {w.get("stage") for w in windows if not w.get("estimated")}
+        missing = [sid for sid in ("product", "mechanism", "cta") if sid not in present]
+    missing_advice = _r11_missing_advice(base, windows, missing)
+    summary = str(((legacy.get("data") or {}).get("summary") if isinstance(legacy, dict) else "") or "")
+    if not summary:
+        try:
+            summary = str((basic_assessment(base).get("data") or {}).get("summary") or "")
+        except Exception:
+            summary = ""
+    summary = _sanitize_summary(summary, base, diagnosis, scope) + " " + summary_msg
+    result = {
+        "ok": True,
+        "mode": (legacy.get("mode") if isinstance(legacy, dict) else "offline") or "offline",
+        "mode_scope": scope,
+        "generated_by": (legacy.get("generated_by") if isinstance(legacy, dict) else "rule") or "rule",
+        "estimated": True,
+        "data": {
+            "summary": _customer_clean(summary, scope)[:320],
+            "steps": steps[:6],
+            "step_count": len(steps[:6]),
+            "changed_n": changed_n,
+            "kept_n": kept_n,
+            "kept_segments": kept,
+            "missing_stage_advice": missing_advice,
+            "advice_summary": {
+                "segments_total": total,
+                "changed_n": changed_n,
+                "kept_n": kept_n,
+                "changed_coverage_pct": changed_cov,
+                "segments_covered_by_changed_or_kept": changed_n + kept_n,
+                "reviewed_coverage_pct": 100,
+                "message": summary_msg,
+            },
+            "coverage": {
+                "duration_s": duration,
+                "steps_n": changed_n,
+                "first_start": steps[0]["start"] if steps else None,
+                "last_end": steps[-1]["end"] if steps else None,
+                "coverage_pct": 100,
+                "contiguous": False,
+                "reviewed": True,
+            },
+            "stages": stages_meta or [
+                {"id": sid, "order": order, "label": label,
+                 "present": sid not in missing, "missing": sid in missing}
+                for sid, label, order in R10_STAGES
+            ],
+            "missing_stages": missing,
+        },
+    }
+    if isinstance(legacy, dict) and legacy.get("fallback_reason"):
+        result["fallback_reason"] = legacy.get("fallback_reason")
+    return result

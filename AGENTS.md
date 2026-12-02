@@ -44,10 +44,11 @@ python scripts/smoke.py --base http://127.0.0.1:8787
 | `scripts/` | 启动、后台部署、健康检查、冒烟 |
 | `docs/` | 产品/模型/数据/汇报文档 |
 
-## 验收基线（v3.3）
+## 验收基线（v3.4）
 
-- `GET /api/health` → `version=3.3.0`、`samples_total=54`
+- `GET /api/health` → `version=3.4.0`、`samples_total=54`
 - `GET /api/diagnosis?sample=43` → 4 维得分、`assessment`、结构化建议
 - `GET /api/deepseek/models` → 含 `deepseek-flash` / `deepseek-v4-pro`
 - 无 Key 时全部页面可用（离线基础评估）
+
 
