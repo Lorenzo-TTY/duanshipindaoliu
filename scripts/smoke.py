@@ -1,4 +1,4 @@
-"""LIVEFLOW 最小冒烟测试（纯标准库）。
+﻿"""LIVEFLOW 最小冒烟测试（纯标准库）。
 
 用法：python scripts/smoke.py [--base http://127.0.0.1:8787]
 退出码 0 = 全部 PASS；非 0 = 有失败。
@@ -36,7 +36,7 @@ def main() -> int:
         status, body = get(base, "/api/health")
         data = body.get("data") or body
         version = data.get("version") or ""
-        if status != 200 or not str(version).startswith("3.2"):
+        if status != 200 or not str(version).startswith("3.3"):
             raise AssertionError(f"version={version} status={status}")
         return f"v{version}, routes={data.get('capabilities', {}).get('plugin_routes')}"
 
@@ -85,3 +85,4 @@ def main() -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+
