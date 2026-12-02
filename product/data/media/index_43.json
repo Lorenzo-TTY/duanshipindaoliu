@@ -4,22 +4,49 @@
  "project_id": "sample",
  "name": "43.mp4",
  "duration_s": 33.7,
- "created_at": "2026-11-07T03:52:48+08:00",
+ "created_at": "2026-12-02T22:40:35+08:00",
  "source": {
   "video_path": "43.mp4",
   "transcript": {
    "source": "sidecar",
    "file": "43.txt",
    "has_timestamps": true,
-   "chars": 349
+   "chars": 349,
+   "segments_n": 6
   },
-  "decomposition_job_id": "344b53406f32"
+  "decomposition_job_id": "92d90aac9dd5",
+  "stage_timeline": [
+   {
+    "stage": "S1",
+    "start": 0.09,
+    "end": 6.29,
+    "text": "89不是一瓶，89，也不是2瓶，为了卡姿兰25周年宠粉，老板直接大放假。"
+   },
+   {
+    "stage": "S3",
+    "start": 6.29,
+    "end": 19.734,
+    "text": "今天下单一瓶粉底液到手一瓶粉底液送便携卸妆湿巾，粉底液试用装，黑瓷贴贴霜爆款唇部精华面定制黑瓷散粉和定制绵软粉扑，买一次直接够用一整年。 什么？"
+   },
+   {
+    "stage": "S2",
+    "start": 20.12,
+    "end": 31.0,
+    "text": "你说的是那个妆前隔离遮瑕，提亮多效合一的小奶猫。 粉底液是那个一秒遮瑕提亮3s，get高级清透柔雾妆，24h水润持妆不暗沉的。"
+   },
+   {
+    "stage": "S4",
+    "start": 31.0,
+    "end": 33.415,
+    "text": "粉底液不说了，赶紧去拍吧。"
+   }
+  ]
  },
  "timeline": [
   {
-   "id": "seg_01",
-   "start": 0.09,
-   "end": 6.29,
+   "id": "seg_01_hook",
+   "start": 0.0,
+   "end": 5.0,
    "role": "hook",
    "role_label": "开头钩子",
    "summary": "钩子（开头留人）｜画面：开场口播（近景特写，主体占画面较大）｜口播：89不是一瓶，89，也不是2瓶，为了卡姿兰25周年宠粉，老板直接大放假。",
@@ -35,10 +62,6 @@
      {
       "t": 1.27,
       "url": "/api/videos/sample-43/index/frames/f00002.jpg"
-     },
-     {
-      "t": 2.77,
-      "url": "/api/videos/sample-43/index/frames/f00004.jpg"
      }
     ]
    },
@@ -48,7 +71,46 @@
    "quality": {
     "transcript_available": true,
     "keyframes_n": 2
-   }
+   },
+   "estimated": false,
+   "stage": "hook",
+   "stage_label": "钩子",
+   "coverage": true
+  },
+  {
+   "id": "seg_01_after",
+   "start": 5.0,
+   "end": 6.29,
+   "role": "product",
+   "role_label": "产品与卖点",
+   "summary": "自动补齐：钩子窗后的延续画面",
+   "transcript": {
+    "text": ""
+   },
+   "visual": {
+    "summary": "自动补齐：钩子窗后的延续画面（原段 0–6.29s）",
+    "shot_size": "近景特写",
+    "camera": "固定机位",
+    "action": "口播/展示",
+    "keyframes": [
+     {
+      "t": 1.27,
+      "url": "/api/videos/sample-43/index/frames/f00002.jpg"
+     }
+    ]
+   },
+   "tags": [
+    "钩子",
+    "自动补齐"
+   ],
+   "quality": {
+    "transcript_available": false,
+    "keyframes_n": 1
+   },
+   "estimated": true,
+   "stage": "product",
+   "stage_label": "产品介绍",
+   "coverage": true
   },
   {
    "id": "seg_02",
@@ -69,10 +131,6 @@
      {
       "t": 17.3,
       "url": "/api/videos/sample-43/index/frames/f00018.jpg"
-     },
-     {
-      "t": 19.1,
-      "url": "/api/videos/sample-43/index/frames/f00020.jpg"
      }
     ]
    },
@@ -85,14 +143,18 @@
    "quality": {
     "transcript_available": true,
     "keyframes_n": 2
-   }
+   },
+   "stage": "mechanism",
+   "stage_label": "福利机制",
+   "coverage": true,
+   "estimated": false
   },
   {
    "id": "seg_03",
    "start": 19.19,
    "end": 19.73,
-   "role": "product",
-   "role_label": "产品与卖点",
+   "role": "mechanism",
+   "role_label": "福利机制",
    "summary": "产品与利益｜画面：产品展示（近景特写，主体占画面较大）｜口播：什么？",
    "transcript": {
     "text": "什么？"
@@ -115,7 +177,45 @@
    "quality": {
     "transcript_available": true,
     "keyframes_n": 1
-   }
+   },
+   "stage": "mechanism",
+   "stage_label": "福利机制",
+   "coverage": true,
+   "estimated": false
+  },
+  {
+   "id": "seg_gap_01",
+   "start": 19.73,
+   "end": 20.12,
+   "role": "mechanism",
+   "role_label": "福利机制",
+   "summary": "自动补齐：原数据缺段，按前后段内容自动补齐",
+   "transcript": {
+    "text": "什么？"
+   },
+   "visual": {
+    "summary": "自动补齐：原数据缺段，按前后段内容自动补齐",
+    "shot_size": "近景特写",
+    "camera": "固定机位",
+    "action": "口播/展示",
+    "keyframes": [
+     {
+      "t": 19.1,
+      "url": "/api/videos/sample-43/index/frames/f00020.jpg"
+     }
+    ]
+   },
+   "tags": [
+    "产品信息"
+   ],
+   "quality": {
+    "transcript_available": true,
+    "keyframes_n": 1
+   },
+   "estimated": true,
+   "stage": "mechanism",
+   "stage_label": "福利机制",
+   "coverage": true
   },
   {
    "id": "seg_04",
@@ -134,8 +234,8 @@
     "action": "口播/展示",
     "keyframes": [
      {
-      "t": 19.1,
-      "url": "/api/videos/sample-43/index/frames/f00020.jpg"
+      "t": 21.91,
+      "url": "/api/videos/sample-43/index/frames/seg_04_00219.jpg"
      }
     ]
    },
@@ -146,7 +246,11 @@
    "quality": {
     "transcript_available": true,
     "keyframes_n": 1
-   }
+   },
+   "stage": "product",
+   "stage_label": "产品介绍",
+   "coverage": true,
+   "estimated": false
   },
   {
    "id": "seg_05",
@@ -167,10 +271,6 @@
      {
       "t": 24.37,
       "url": "/api/videos/sample-43/index/frames/f00025.jpg"
-     },
-     {
-      "t": 26.97,
-      "url": "/api/videos/sample-43/index/frames/f00028.jpg"
      }
     ]
    },
@@ -182,12 +282,16 @@
    "quality": {
     "transcript_available": true,
     "keyframes_n": 2
-   }
+   },
+   "stage": "product",
+   "stage_label": "产品介绍",
+   "coverage": true,
+   "estimated": false
   },
   {
    "id": "seg_06",
    "start": 31.0,
-   "end": 33.41,
+   "end": 33.7,
    "role": "cta",
    "role_label": "进房引导",
    "summary": "进房引导｜画面：产品展示（近景特写，主体占画面较大）｜口播：粉底液不说了，赶紧去拍吧。",
@@ -213,7 +317,11 @@
    "quality": {
     "transcript_available": true,
     "keyframes_n": 1
-   }
+   },
+   "stage": "cta",
+   "stage_label": "进房引导",
+   "coverage": true,
+   "estimated": false
   }
  ],
  "summary": {
@@ -277,10 +385,12 @@
  },
  "metrics": {
   "duration_s": 33.7,
-  "segments_n": 6,
-  "transcript_chars": 182,
-  "keyframes_n": 9,
-  "asr_confidence": null
+  "segments_n": 8,
+  "external_keyframes": 0,
+  "transcript_chars": 185,
+  "keyframes_n": 8,
+  "asr_confidence": null,
+  "estimated_segments": 2
  },
  "warnings": [],
  "status": "indexed",
@@ -288,14 +398,204 @@
   "mode": "offline",
   "generated_by": "rule"
  },
+ "stages": [
+  {
+   "id": "hook",
+   "order": 1,
+   "label": "钩子",
+   "present": true,
+   "missing": false,
+   "start": 0.0,
+   "end": 5.0,
+   "segment_ids": [
+    "seg_01_hook"
+   ],
+   "transcript": "89不是一瓶，89，也不是2瓶，为了卡姿兰25周年宠粉，老板直接大放假。",
+   "visual": "近景特写口播/展示（开场口播（近景特写，主体占画面较大））",
+   "summary": "开场 0–5 秒用「89不是一瓶，89，也不是2瓶，为了卡姿兰25周年宠粉，老板直接大放假。」开场，负责让目标人群停下来。",
+   "estimated": false
+  },
+  {
+   "id": "product",
+   "order": 2,
+   "label": "产品介绍",
+   "present": true,
+   "missing": false,
+   "start": 5.0,
+   "end": 31.0,
+   "segment_ids": [
+    "seg_01_after",
+    "seg_04",
+    "seg_05"
+   ],
+   "transcript": "你说的是那个妆前隔离遮瑕，提亮多效合一的小奶猫。粉底液是那个一秒遮瑕提亮3s，get高级清透柔雾妆，24h水润持妆不暗沉的。",
+   "visual": "近景特写口播/展示（自动补齐：钩子窗后的延续画面（原段 0–6.29s））；近景特写口播/展示（效果演示/对比画面（近景特写，主体占画面较大））；近景特写口播/展示（效果演示/对比画面（近景特写，主体占画面较大））",
+   "summary": "5–31 秒讲产品：「你说的是那个妆前隔离遮瑕，提亮多效合一的小奶猫。 粉底液是那个一秒遮瑕提亮3s，get高级清…」，负责把卖点讲清楚、给到可信理由。",
+   "estimated": true
+  },
+  {
+   "id": "mechanism",
+   "order": 3,
+   "label": "福利机制",
+   "present": true,
+   "missing": false,
+   "start": 6.29,
+   "end": 20.12,
+   "segment_ids": [
+    "seg_02",
+    "seg_03",
+    "seg_gap_01"
+   ],
+   "transcript": "今天下单一瓶粉底液到手一瓶粉底液送便携卸妆湿巾，粉底液试用装，黑瓷贴贴霜爆款唇部精华面定制黑瓷散粉和定制绵软粉扑，买一次直接够用一整年。什么？",
+   "visual": "近景特写口播/展示（福利信息展示（近景特写，主体占画面较大））；近景特写口播/展示（产品展示（近景特写，主体占画面较大））；近景特写口播/展示（自动补齐：原数据缺段，按前后段内容自动补齐）",
+   "summary": "6.29–20.12 秒讲福利：「今天下单一瓶粉底液到手一瓶粉底液送便携卸妆湿巾，粉底液试用装，黑瓷贴贴霜爆款唇部精华面定制黑…」，要让观众清楚现在买为什么划算。",
+   "estimated": true
+  },
+  {
+   "id": "cta",
+   "order": 4,
+   "label": "进房引导",
+   "present": true,
+   "missing": false,
+   "start": 31.0,
+   "end": 33.7,
+   "segment_ids": [
+    "seg_06"
+   ],
+   "transcript": "粉底液不说了，赶紧去拍吧。",
+   "visual": "近景特写口播/展示（产品展示（近景特写，主体占画面较大））",
+   "summary": "31–33.7 秒做进房引导：「粉底液不说了，赶紧去拍吧。」，负责把观众送进直播间。",
+   "estimated": false
+  }
+ ],
+ "coverage": {
+  "duration_s": 33.7,
+  "covered_s": 33.7,
+  "coverage_pct": 100.0,
+  "gaps": [
+   {
+    "start": 19.73,
+    "end": 20.12,
+    "reason": "自动补齐",
+    "estimated": true,
+    "label": "19.73–20.12s"
+   },
+   {
+    "start": 33.41,
+    "end": 33.7,
+    "reason": "结尾自动补齐到视频结束",
+    "estimated": true,
+    "label": "33.41–33.7s"
+   }
+  ],
+  "segments_n": 8,
+  "estimated_segments": 2,
+  "hook_end": 5.0,
+  "first_start": 0.0,
+  "last_end": 33.7
+ },
+ "missing_stages": [],
+ "stage_analysis": {
+  "hook": {
+   "present": true,
+   "missing": false,
+   "start": 0.0,
+   "end": 5.0,
+   "summary": "开场 0–5 秒用「89不是一瓶，89，也不是2瓶，为了卡姿兰25周年宠粉，老板直接大放假。」开场，负责让目标人群停下来。",
+   "segment_ids": [
+    "seg_01_hook"
+   ]
+  },
+  "product": {
+   "present": true,
+   "missing": false,
+   "start": 5.0,
+   "end": 31.0,
+   "summary": "5–31 秒讲产品：「你说的是那个妆前隔离遮瑕，提亮多效合一的小奶猫。 粉底液是那个一秒遮瑕提亮3s，get高级清…」，负责把卖点讲清楚、给到可信理由。",
+   "segment_ids": [
+    "seg_01_after",
+    "seg_04",
+    "seg_05"
+   ]
+  },
+  "mechanism": {
+   "present": true,
+   "missing": false,
+   "start": 6.29,
+   "end": 20.12,
+   "summary": "6.29–20.12 秒讲福利：「今天下单一瓶粉底液到手一瓶粉底液送便携卸妆湿巾，粉底液试用装，黑瓷贴贴霜爆款唇部精华面定制黑…」，要让观众清楚现在买为什么划算。",
+   "segment_ids": [
+    "seg_02",
+    "seg_03",
+    "seg_gap_01"
+   ]
+  },
+  "cta": {
+   "present": true,
+   "missing": false,
+   "start": 31.0,
+   "end": 33.7,
+   "summary": "31–33.7 秒做进房引导：「粉底液不说了，赶紧去拍吧。」，负责把观众送进直播间。",
+   "segment_ids": [
+    "seg_06"
+   ]
+  }
+ },
  "index_summary": {
-  "segments_n": 6,
-  "keyframes_n": 9,
+  "segments_n": 8,
+  "keyframes_n": 8,
+  "keyframes_unique_n": 6,
+  "external_keyframes": 0,
   "transcript_source": "sidecar",
-  "transcript_chars": 182,
+  "transcript": {
+   "source": "sidecar",
+   "model": null
+  },
+  "transcript_chars": 185,
   "duration_s": 33.7,
   "asr_confidence": null,
-  "indexed_at": "2026-11-07T03:52:48+08:00",
-  "status": "indexed"
+  "indexed_at": "2026-12-02T22:40:35+08:00",
+  "status": "indexed",
+  "canonical": "v3.3",
+  "coverage": {
+   "duration_s": 33.7,
+   "covered_s": 33.7,
+   "coverage_pct": 100.0,
+   "gaps": [
+    {
+     "start": 19.73,
+     "end": 20.12,
+     "reason": "自动补齐",
+     "estimated": true,
+     "label": "19.73–20.12s"
+    },
+    {
+     "start": 33.41,
+     "end": 33.7,
+     "reason": "结尾自动补齐到视频结束",
+     "estimated": true,
+     "label": "33.41–33.7s"
+    }
+   ],
+   "segments_n": 8,
+   "estimated_segments": 2,
+   "hook_end": 5.0,
+   "first_start": 0.0,
+   "last_end": 33.7
+  },
+  "coverage_pct": 100.0,
+  "stages": {
+   "hook": true,
+   "product": true,
+   "mechanism": true,
+   "cta": true
+  },
+  "stages_n": 4,
+  "missing_stages": [],
+  "hook": {
+   "start": 0.0,
+   "end": 5.0
+  },
+  "estimated_segments": 2
  }
 }

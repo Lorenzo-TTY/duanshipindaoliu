@@ -4,25 +4,84 @@
  "project_id": "sample",
  "name": "47.mp4",
  "duration_s": 54.27,
- "created_at": "2026-11-07T03:52:51+08:00",
+ "created_at": "2026-12-02T22:40:39+08:00",
  "source": {
   "video_path": "47.mp4",
   "transcript": {
    "source": "sidecar",
    "file": "47.txt",
    "has_timestamps": true,
-   "chars": 578
+   "chars": 578,
+   "segments_n": 8
   },
-  "decomposition_job_id": "5023880ebe4e"
+  "decomposition_job_id": "13c07c4ad9a5",
+  "stage_timeline": [
+   {
+    "stage": "S1",
+    "start": 3.12,
+    "end": 6.06,
+    "text": "这次不拍佳丽马虾青素粉底液，你就真的亏大了。"
+   },
+   {
+    "stage": "S3",
+    "start": 6.06,
+    "end": 24.53,
+    "text": "拍一瓶粉底液直接带走这么多，承包你一年的清透底妆，现在下单送10ml粉底液，中样送嘎嘎大粉扑，送全色号是色卡送来直播间活动，下周可就没有了，赶码持妆36个小时啊，直接给你用。 在包装上是真的有点东西的，延展性很好推，一开感觉立马就融进皮肤，在脸上也很好铺开。"
+   },
+   {
+    "stage": "S2",
+    "start": 24.53,
+    "end": 51.16,
+    "text": "拍开之后遮瑕力一层就可以达到七八成拉近看一下粉质妆感很细腻很服帖。 想要过年的时候，持妆一整天又不会化妆，懒得化妆的，就用这款爆火的嘉丽玛虾青素粉底液。 它比粉膏更轻薄，比气垫更遮瑕，出门涂一层就能搞定，水润透亮肌，里面添加了大半瓶精华，遮瑕提亮的同时还能滋养皮肤，就算大油皮也能拍出无瑕水光肌成模块，还防水，防汗不脱妆。 想要不脱妆，不氧化不暗沉的姐妹，真的可以试试。"
+   },
+   {
+    "stage": "S3",
+    "start": 51.16,
+    "end": 54.175,
+    "text": "现在直播间还有拍一发六的活动，姐妹们还不冲吗？"
+   }
+  ]
  },
  "timeline": [
   {
-   "id": "seg_01",
-   "start": 3.12,
-   "end": 6.06,
+   "id": "seg_head_01",
+   "start": 0.0,
+   "end": 3.12,
    "role": "hook",
    "role_label": "开头钩子",
-   "summary": "钩子（开头留人）｜画面：开场口播（近景特写，主体占画面较大）｜口播：这次不拍佳丽马虾青素粉底液，你就真的亏大了。",
+   "summary": "自动补齐：开场缺少画面/口播，沿用第一句台词自动补齐",
+   "transcript": {
+    "text": "这次不拍佳丽马虾青素粉底液，你就真的亏大了。"
+   },
+   "visual": {
+    "summary": "自动补齐：开场缺少画面/口播，沿用第一句台词自动补齐",
+    "shot_size": "近景特写",
+    "camera": "固定机位",
+    "action": "口播/展示",
+    "keyframes": [
+     {
+      "t": 4.17,
+      "url": "/api/videos/sample-47/index/frames/f00005.jpg"
+     }
+    ]
+   },
+   "tags": [],
+   "quality": {
+    "transcript_available": true,
+    "keyframes_n": 1
+   },
+   "estimated": true,
+   "stage": "hook",
+   "stage_label": "钩子",
+   "coverage": true
+  },
+  {
+   "id": "seg_01_hook",
+   "start": 3.12,
+   "end": 5.0,
+   "role": "hook",
+   "role_label": "开头钩子",
+   "summary": "这次不拍佳丽马虾青素粉底液，你就真的亏大了。",
    "transcript": {
     "text": "这次不拍佳丽马虾青素粉底液，你就真的亏大了。"
    },
@@ -35,29 +94,60 @@
      {
       "t": 4.17,
       "url": "/api/videos/sample-47/index/frames/f00005.jpg"
-     },
+     }
+    ]
+   },
+   "tags": [],
+   "quality": {
+    "transcript_available": true,
+    "keyframes_n": 2
+   },
+   "estimated": false,
+   "stage": "hook",
+   "stage_label": "钩子",
+   "coverage": true
+  },
+  {
+   "id": "seg_01_after",
+   "start": 5.0,
+   "end": 6.06,
+   "role": "product",
+   "role_label": "产品与卖点",
+   "summary": "自动补齐：钩子窗后的延续画面",
+   "transcript": {
+    "text": ""
+   },
+   "visual": {
+    "summary": "自动补齐：钩子窗后的延续画面（原段 3.12–6.06s）",
+    "shot_size": "近景特写",
+    "camera": "固定机位",
+    "action": "口播/展示",
+    "keyframes": [
      {
-      "t": 6.0,
-      "url": "/api/videos/sample-47/index/frames/f00007.jpg"
+      "t": 4.17,
+      "url": "/api/videos/sample-47/index/frames/f00005.jpg"
      }
     ]
    },
    "tags": [
-    "产品信息",
-    "钩子"
+    "自动补齐"
    ],
    "quality": {
-    "transcript_available": true,
-    "keyframes_n": 2
-   }
+    "transcript_available": false,
+    "keyframes_n": 1
+   },
+   "estimated": true,
+   "stage": "product",
+   "stage_label": "产品介绍",
+   "coverage": true
   },
   {
    "id": "seg_02",
    "start": 6.06,
    "end": 18.58,
-   "role": "product",
-   "role_label": "产品与卖点",
-   "summary": "产品与利益｜画面：口播引导画面（近景特写，主体占画面较大）｜口播：拍一瓶粉底液直接带走这么多，承包你一年的清透底妆，现在下单送10ml粉底液，中样",
+   "role": "mechanism",
+   "role_label": "福利机制",
+   "summary": "拍一瓶粉底液直接带走这么多，承包你一年的清透底妆，现在下单送10ml粉底液，中样",
    "transcript": {
     "text": "拍一瓶粉底液直接带走这么多，承包你一年的清透底妆，现在下单送10ml粉底液，中样送嘎嘎大粉扑，送全色号是色卡送来直播间活动，下周可就没有了，赶码持妆36个小时啊，直接给你用。"
    },
@@ -70,32 +160,30 @@
      {
       "t": 7.03,
       "url": "/api/videos/sample-47/index/frames/f00008.jpg"
-     },
-     {
-      "t": 8.03,
-      "url": "/api/videos/sample-47/index/frames/f00009.jpg"
      }
     ]
    },
    "tags": [
-    "证明",
-    "价格利益",
-    "权益",
-    "进房引导",
-    "产品信息"
+    "赠品机制",
+    "效果证明",
+    "直播引导"
    ],
    "quality": {
     "transcript_available": true,
     "keyframes_n": 2
-   }
+   },
+   "stage": "mechanism",
+   "stage_label": "福利机制",
+   "coverage": true,
+   "estimated": false
   },
   {
    "id": "seg_03",
    "start": 18.58,
    "end": 24.53,
-   "role": "cta",
-   "role_label": "进房引导",
-   "summary": "进房引导｜画面：产品展示（近景特写，主体占画面较大）｜口播：在包装上是真的有点东西的，延展性很好推，一开感觉立马就融进皮肤，在脸上也很好铺开",
+   "role": "mechanism",
+   "role_label": "福利机制",
+   "summary": "在包装上是真的有点东西的，延展性很好推，一开感觉立马就融进皮肤，在脸上也很好铺开",
    "transcript": {
     "text": "在包装上是真的有点东西的，延展性很好推，一开感觉立马就融进皮肤，在脸上也很好铺开。"
    },
@@ -108,21 +196,18 @@
      {
       "t": 18.87,
       "url": "/api/videos/sample-47/index/frames/f00020.jpg"
-     },
-     {
-      "t": 20.13,
-      "url": "/api/videos/sample-47/index/frames/f00021.jpg"
      }
     ]
    },
-   "tags": [
-    "产品信息",
-    "进房引导"
-   ],
+   "tags": [],
    "quality": {
     "transcript_available": true,
     "keyframes_n": 2
-   }
+   },
+   "stage": "mechanism",
+   "stage_label": "福利机制",
+   "coverage": true,
+   "estimated": false
   },
   {
    "id": "seg_04",
@@ -130,7 +215,7 @@
    "end": 29.55,
    "role": "product",
    "role_label": "产品与卖点",
-   "summary": "产品与利益｜画面：效果演示/对比画面（近景特写，主体占画面较大）｜口播：拍开之后遮瑕力一层就可以达到七八成拉近看一下粉质妆感很细腻很服帖。",
+   "summary": "拍开之后遮瑕力一层就可以达到七八成拉近看一下粉质妆感很细腻很服帖。",
    "transcript": {
     "text": "拍开之后遮瑕力一层就可以达到七八成拉近看一下粉质妆感很细腻很服帖。"
    },
@@ -143,21 +228,20 @@
      {
       "t": 24.5,
       "url": "/api/videos/sample-47/index/frames/f00025.jpg"
-     },
-     {
-      "t": 27.0,
-      "url": "/api/videos/sample-47/index/frames/f00028.jpg"
      }
     ]
    },
    "tags": [
-    "证明",
-    "产品信息"
+    "效果证明"
    ],
    "quality": {
     "transcript_available": true,
     "keyframes_n": 2
-   }
+   },
+   "stage": "product",
+   "stage_label": "产品介绍",
+   "coverage": true,
+   "estimated": false
   },
   {
    "id": "seg_05",
@@ -165,7 +249,7 @@
    "end": 35.41,
    "role": "product",
    "role_label": "产品与卖点",
-   "summary": "产品与利益｜画面：效果演示/对比画面（近景特写，主体占画面较大）｜口播：想要过年的时候，持妆一整天又不会化妆，懒得化妆的，就用这款爆火的嘉丽玛虾青素粉底",
+   "summary": "想要过年的时候，持妆一整天又不会化妆，懒得化妆的，就用这款爆火的嘉丽玛虾青素粉底",
    "transcript": {
     "text": "想要过年的时候，持妆一整天又不会化妆，懒得化妆的，就用这款爆火的嘉丽玛虾青素粉底液。"
    },
@@ -178,21 +262,20 @@
      {
       "t": 31.3,
       "url": "/api/videos/sample-47/index/frames/f00032.jpg"
-     },
-     {
-      "t": 32.93,
-      "url": "/api/videos/sample-47/index/frames/f00034.jpg"
      }
     ]
    },
    "tags": [
-    "证明",
-    "产品信息"
+    "效果证明"
    ],
    "quality": {
     "transcript_available": true,
     "keyframes_n": 2
-   }
+   },
+   "stage": "product",
+   "stage_label": "产品介绍",
+   "coverage": true,
+   "estimated": false
   },
   {
    "id": "seg_06",
@@ -200,7 +283,7 @@
    "end": 47.88,
    "role": "product",
    "role_label": "产品与卖点",
-   "summary": "产品与利益｜画面：效果演示/对比画面（近景特写，主体占画面较大）｜口播：它比粉膏更轻薄，比气垫更遮瑕，出门涂一层就能搞定，水润透亮肌，里面添加了大半瓶精",
+   "summary": "它比粉膏更轻薄，比气垫更遮瑕，出门涂一层就能搞定，水润透亮肌，里面添加了大半瓶精",
    "transcript": {
     "text": "它比粉膏更轻薄，比气垫更遮瑕，出门涂一层就能搞定，水润透亮肌，里面添加了大半瓶精华，遮瑕提亮的同时还能滋养皮肤，就算大油皮也能拍出无瑕水光肌成模块，还防水，防汗不脱妆。"
    },
@@ -213,31 +296,30 @@
      {
       "t": 35.4,
       "url": "/api/videos/sample-47/index/frames/f00036.jpg"
-     },
-     {
-      "t": 39.8,
-      "url": "/api/videos/sample-47/index/frames/f00041.jpg"
      }
     ]
    },
    "tags": [
-    "人群",
-    "痛点",
-    "证明",
-    "产品信息"
+    "痛点人群",
+    "效果证明",
+    "成分技术"
    ],
    "quality": {
     "transcript_available": true,
     "keyframes_n": 2
-   }
+   },
+   "stage": "product",
+   "stage_label": "产品介绍",
+   "coverage": true,
+   "estimated": false
   },
   {
    "id": "seg_07",
    "start": 47.88,
    "end": 51.16,
-   "role": "cta",
-   "role_label": "进房引导",
-   "summary": "进房引导｜画面：产品展示（近景特写，主体占画面较大）｜口播：想要不脱妆，不氧化不暗沉的姐妹，真的可以试试。",
+   "role": "product",
+   "role_label": "产品与卖点",
+   "summary": "想要不脱妆，不氧化不暗沉的姐妹，真的可以试试。",
    "transcript": {
     "text": "想要不脱妆，不氧化不暗沉的姐妹，真的可以试试。"
    },
@@ -254,22 +336,24 @@
     ]
    },
    "tags": [
-    "痛点",
-    "产品信息",
-    "进房引导"
+    "痛点人群"
    ],
    "quality": {
     "transcript_available": true,
     "keyframes_n": 1
-   }
+   },
+   "stage": "product",
+   "stage_label": "产品介绍",
+   "coverage": true,
+   "estimated": false
   },
   {
    "id": "seg_08",
    "start": 51.16,
-   "end": 54.17,
+   "end": 54.27,
    "role": "cta",
    "role_label": "进房引导",
-   "summary": "进房引导｜画面：口播引导画面（近景特写，主体占画面较大）｜口播：现在直播间还有拍一发六的活动，姐妹们还不冲吗？",
+   "summary": "现在直播间还有拍一发六的活动，姐妹们还不冲吗？",
    "transcript": {
     "text": "现在直播间还有拍一发六的活动，姐妹们还不冲吗？"
    },
@@ -280,23 +364,23 @@
     "action": "口播/展示",
     "keyframes": [
      {
-      "t": 51.13,
-      "url": "/api/videos/sample-47/index/frames/f00052.jpg"
-     },
-     {
       "t": 53.17,
       "url": "/api/videos/sample-47/index/frames/f00054.jpg"
      }
     ]
    },
    "tags": [
-    "价格利益",
-    "进房引导"
+    "赠品机制",
+    "直播引导"
    ],
    "quality": {
     "transcript_available": true,
     "keyframes_n": 2
-   }
+   },
+   "stage": "cta",
+   "stage_label": "进房引导",
+   "coverage": true,
+   "estimated": false
   }
  ],
  "summary": {
@@ -375,25 +459,217 @@
  },
  "metrics": {
   "duration_s": 54.27,
-  "segments_n": 8,
-  "transcript_chars": 355,
-  "keyframes_n": 15,
-  "asr_confidence": null
+  "segments_n": 10,
+  "external_keyframes": 0,
+  "transcript_chars": 377,
+  "keyframes_n": 10,
+  "asr_confidence": null,
+  "estimated_segments": 2
  },
  "warnings": [],
  "status": "indexed",
- "ai": {
-  "mode": "offline",
-  "generated_by": "rule"
+ "stages": [
+  {
+   "id": "hook",
+   "order": 1,
+   "label": "钩子",
+   "present": true,
+   "missing": false,
+   "start": 0.0,
+   "end": 5.0,
+   "segment_ids": [
+    "seg_head_01",
+    "seg_01_hook"
+   ],
+   "transcript": "这次不拍佳丽马虾青素粉底液，你就真的亏大了。",
+   "visual": "近景特写口播/展示（自动补齐：开场缺少画面/口播，沿用第一句台词自动补齐）；近景特写口播/展示（开场口播（近景特写，主体占画面较大））",
+   "summary": "开场 0–5 秒用「这次不拍佳丽马虾青素粉底液，你就真的亏大了。 这次不拍佳丽马虾青素粉底液，你就真的亏大了。」开场，负责让目标人群停下来。",
+   "estimated": true
+  },
+  {
+   "id": "product",
+   "order": 2,
+   "label": "产品介绍",
+   "present": true,
+   "missing": false,
+   "start": 5.0,
+   "end": 51.16,
+   "segment_ids": [
+    "seg_01_after",
+    "seg_04",
+    "seg_05",
+    "seg_06",
+    "seg_07"
+   ],
+   "transcript": "拍开之后遮瑕力一层就可以达到七八成拉近看一下粉质妆感很细腻很服帖。想要过年的时候，持妆一整天又不会化妆，懒得化妆的，就用这款爆火的嘉丽玛虾青素粉底液。它比粉膏更轻薄，比气垫更遮瑕，出门涂一层就能搞定，水润透亮肌，里面添加了大半瓶精华，遮瑕提亮的同时还能滋养皮肤，就算大油皮也能拍出无瑕水光肌成模块，还防水，防汗不脱妆。想要不脱妆，不氧化不暗沉的姐妹，真的可以试试。",
+   "visual": "近景特写口播/展示（自动补齐：钩子窗后的延续画面（原段 3.12–6.06s））；近景特写口播/展示（效果演示/对比画面（近景特写，主体占画面较大））；近景特写口播/展示（效果演示/对比画面（近景特写，主体占画面较大））；近景特写口播/展示（效果演示/对比画面（近景特写，主体占画面较大））；近景特写口播/展示（产品展示（近景特写，主体占画面较大））",
+   "summary": "5–51.16 秒讲产品：「拍开之后遮瑕力一层就可以达到七八成拉近看一下粉质妆感很细腻很服帖。 想要过年的时候，持妆一整…」，负责把卖点讲清楚、给到可信理由。",
+   "estimated": true
+  },
+  {
+   "id": "mechanism",
+   "order": 3,
+   "label": "福利机制",
+   "present": true,
+   "missing": false,
+   "start": 6.06,
+   "end": 24.53,
+   "segment_ids": [
+    "seg_02",
+    "seg_03"
+   ],
+   "transcript": "拍一瓶粉底液直接带走这么多，承包你一年的清透底妆，现在下单送10ml粉底液，中样送嘎嘎大粉扑，送全色号是色卡送来直播间活动，下周可就没有了，赶码持妆36个小时啊，直接给你用。在包装上是真的有点东西的，延展性很好推，一开感觉立马就融进皮肤，在脸上也很好铺开。",
+   "visual": "近景特写口播/展示（口播引导画面（近景特写，主体占画面较大））；近景特写口播/展示（产品展示（近景特写，主体占画面较大））",
+   "summary": "6.06–24.53 秒讲福利：「拍一瓶粉底液直接带走这么多，承包你一年的清透底妆，现在下单送10ml粉底液，中样送嘎嘎大粉扑…」，要让观众清楚现在买为什么划算。",
+   "estimated": false
+  },
+  {
+   "id": "cta",
+   "order": 4,
+   "label": "进房引导",
+   "present": true,
+   "missing": false,
+   "start": 51.16,
+   "end": 54.27,
+   "segment_ids": [
+    "seg_08"
+   ],
+   "transcript": "现在直播间还有拍一发六的活动，姐妹们还不冲吗？",
+   "visual": "近景特写口播/展示（口播引导画面（近景特写，主体占画面较大））",
+   "summary": "51.16–54.27 秒做进房引导：「现在直播间还有拍一发六的活动，姐妹们还不冲吗？」，负责把观众送进直播间。",
+   "estimated": false
+  }
+ ],
+ "coverage": {
+  "duration_s": 54.27,
+  "covered_s": 54.27,
+  "coverage_pct": 100.0,
+  "gaps": [
+   {
+    "start": 0.0,
+    "end": 3.12,
+    "reason": "开场自动补齐",
+    "estimated": true,
+    "label": "0–3.12s"
+   },
+   {
+    "start": 54.17,
+    "end": 54.27,
+    "reason": "结尾自动补齐到视频结束",
+    "estimated": true,
+    "label": "54.17–54.27s"
+   }
+  ],
+  "segments_n": 10,
+  "estimated_segments": 2,
+  "hook_end": 5.0,
+  "first_start": 0.0,
+  "last_end": 54.27
+ },
+ "missing_stages": [],
+ "stage_analysis": {
+  "hook": {
+   "present": true,
+   "missing": false,
+   "start": 0.0,
+   "end": 5.0,
+   "summary": "开场 0–5 秒用「这次不拍佳丽马虾青素粉底液，你就真的亏大了。 这次不拍佳丽马虾青素粉底液，你就真的亏大了。」开场，负责让目标人群停下来。",
+   "segment_ids": [
+    "seg_head_01",
+    "seg_01_hook"
+   ]
+  },
+  "product": {
+   "present": true,
+   "missing": false,
+   "start": 5.0,
+   "end": 51.16,
+   "summary": "5–51.16 秒讲产品：「拍开之后遮瑕力一层就可以达到七八成拉近看一下粉质妆感很细腻很服帖。 想要过年的时候，持妆一整…」，负责把卖点讲清楚、给到可信理由。",
+   "segment_ids": [
+    "seg_01_after",
+    "seg_04",
+    "seg_05",
+    "seg_06",
+    "seg_07"
+   ]
+  },
+  "mechanism": {
+   "present": true,
+   "missing": false,
+   "start": 6.06,
+   "end": 24.53,
+   "summary": "6.06–24.53 秒讲福利：「拍一瓶粉底液直接带走这么多，承包你一年的清透底妆，现在下单送10ml粉底液，中样送嘎嘎大粉扑…」，要让观众清楚现在买为什么划算。",
+   "segment_ids": [
+    "seg_02",
+    "seg_03"
+   ]
+  },
+  "cta": {
+   "present": true,
+   "missing": false,
+   "start": 51.16,
+   "end": 54.27,
+   "summary": "51.16–54.27 秒做进房引导：「现在直播间还有拍一发六的活动，姐妹们还不冲吗？」，负责把观众送进直播间。",
+   "segment_ids": [
+    "seg_08"
+   ]
+  }
  },
  "index_summary": {
-  "segments_n": 8,
-  "keyframes_n": 15,
+  "segments_n": 10,
+  "keyframes_n": 10,
+  "keyframes_unique_n": 8,
+  "external_keyframes": 0,
   "transcript_source": "sidecar",
-  "transcript_chars": 355,
+  "transcript": {
+   "source": "sidecar",
+   "model": null
+  },
+  "transcript_chars": 377,
   "duration_s": 54.27,
   "asr_confidence": null,
-  "indexed_at": "2026-11-07T03:52:51+08:00",
-  "status": "indexed"
+  "indexed_at": "2026-12-02T22:40:39+08:00",
+  "status": "indexed",
+  "canonical": "v3.3",
+  "coverage": {
+   "duration_s": 54.27,
+   "covered_s": 54.27,
+   "coverage_pct": 100.0,
+   "gaps": [
+    {
+     "start": 0.0,
+     "end": 3.12,
+     "reason": "开场自动补齐",
+     "estimated": true,
+     "label": "0–3.12s"
+    },
+    {
+     "start": 54.17,
+     "end": 54.27,
+     "reason": "结尾自动补齐到视频结束",
+     "estimated": true,
+     "label": "54.17–54.27s"
+    }
+   ],
+   "segments_n": 10,
+   "estimated_segments": 2,
+   "hook_end": 5.0,
+   "first_start": 0.0,
+   "last_end": 54.27
+  },
+  "coverage_pct": 100.0,
+  "stages": {
+   "hook": true,
+   "product": true,
+   "mechanism": true,
+   "cta": true
+  },
+  "stages_n": 4,
+  "missing_stages": [],
+  "hook": {
+   "start": 0.0,
+   "end": 5.0
+  },
+  "estimated_segments": 2
  }
 }

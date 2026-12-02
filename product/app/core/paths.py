@@ -137,7 +137,7 @@ _SKILL_PY_CACHE: Optional[Dict[str, Any]] = None
 _FFMPEG_CACHE: Optional[Dict[str, Any]] = None
 
 APP_NAME = "LIVEFLOW Quant Studio"
-APP_VERSION = "3.2.0"
+APP_VERSION = "3.3.0"
 
 # 配置文件缺失时的安全默认值（纯占位，不含任何密钥）
 DEFAULT_CONFIG: Dict[str, Any] = {

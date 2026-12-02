@@ -479,6 +479,10 @@ def _diagnosis_summary(record: Optional[Dict[str, Any]]) -> Optional[Dict[str, A
         "level_label": level.get("label"),
         "created_at": record.get("created_at"),
         "sha256": record.get("sha256"),
+        "coverage_pct": (record.get("coverage") or {}).get("coverage_pct"),
+        "stages_present": [stage.get("id") for stage in (record.get("stages") or [])
+                           if isinstance(stage, dict) and stage.get("present")],
+        "missing_stages": list(record.get("missing_stages") or []),
     }
 
 
@@ -1048,6 +1052,15 @@ def _charts_need_rebuild(record: Dict[str, Any]) -> bool:
     return False
 
 
+def _record_needs_r10(record: Optional[Dict[str, Any]]) -> bool:
+    """v3.3 新字段缺失/建议时间轴未对齐时，读取路径需要重新 enrich。"""
+    try:
+        from . import material_index as _material_index
+        return _material_index._needs_r10_record(record)
+    except Exception:
+        return False
+
+
 def _backfill_sample_record(video_id: str, record: Dict[str, Any]) -> Dict[str, Any]:
     """旧快照/旧缓存回填：charts/segment_advice/index_summary/glossary + 客户标签规范化。
 
@@ -1061,7 +1074,7 @@ def _backfill_sample_record(video_id: str, record: Dict[str, Any]) -> Dict[str, 
         video = _resolve_video(video_id=str(video_id))
     except Exception:
         video = None
-    missing = (_charts_need_rebuild(record)
+    missing = (_charts_need_rebuild(record) or _record_needs_r10(record)
                or len(record.get("segment_advice") or []) < 5
                or not record.get("index_summary")
                or not record.get("glossary_ids"))
@@ -1226,7 +1239,8 @@ def run_diagnosis(video_id: Optional[str] = None, project_id: Optional[str] = No
             except Exception:
                 pass
         existing = _record_video_urls(existing)
-        if not existing.get("segment_advice") or _charts_need_rebuild(existing):
+        if (not existing.get("segment_advice") or _charts_need_rebuild(existing)
+                or _record_needs_r10(existing)):
             try:
                 from . import material_index as _material_index
                 existing = _material_index.enrich_diagnosis(existing, video=video,
@@ -1401,7 +1415,8 @@ def get_latest_diagnosis(video_id: str) -> Dict[str, Any]:
         _err("DIAGNOSIS_NOT_FOUND", f"该视频还没有诊断记录：{video_id}",
              ["POST /api/diagnosis {\"video_id\":\"...\"} 生成诊断"], http_status=404)
     latest = _record_video_urls(dict(versions[-1]))
-    if not latest.get("segment_advice") or _charts_need_rebuild(latest):
+    if (not latest.get("segment_advice") or _charts_need_rebuild(latest)
+            or _record_needs_r10(latest)):
         try:
             from . import material_index as _material_index
             latest = _material_index.enrich_diagnosis(latest, build_index_if_missing=False)
@@ -1426,7 +1441,8 @@ def get_diagnosis(diagnosis_id: str) -> Dict[str, Any]:
         _err("DIAGNOSIS_NOT_FOUND", f"诊断不存在：{diagnosis_id}",
              ["GET /api/diagnosis?video_id= 查看该视频最新诊断与版本"], http_status=404)
     record = _record_video_urls(record)
-    if not record.get("segment_advice") or _charts_need_rebuild(record):
+    if (not record.get("segment_advice") or _charts_need_rebuild(record)
+            or _record_needs_r10(record)):
         try:
             from . import material_index as _material_index
             record = _material_index.enrich_diagnosis(record, build_index_if_missing=False)
@@ -2178,6 +2194,12 @@ def _h_diagnosis_create(req: Any) -> Any:
         "segment_advice": diagnosis_record.get("segment_advice") or [],
         "structured_advice": diagnosis_record.get("structured_advice") or {"summary": "", "steps": []},
         "summary": diagnosis_record.get("summary") or "",
+        "stages": diagnosis_record.get("stages") or [],
+        "stage_analysis": diagnosis_record.get("stage_analysis") or {},
+        "coverage": diagnosis_record.get("coverage") or {},
+        "missing_stages": list(diagnosis_record.get("missing_stages") or []),
+        "missing_stage_advice": list(diagnosis_record.get("missing_stage_advice") or []),
+        "key_reasons": diagnosis_record.get("key_reasons") or diagnosis_record.get("issues") or [],
         "sanitized_fields": list(diagnosis_record.get("sanitized_fields") or []),
         "sanitize_covered_fields": list(diagnosis_record.get("sanitize_covered_fields") or []),
         "assessment": diagnosis_record.get("assessment"),

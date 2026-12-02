@@ -206,6 +206,20 @@ def clean_customer_text(text: Any, mode: str = "customer") -> str:
     return s
 
 
+_ELLIPSIS_ADVICE_RE = re.compile(r"(…+|\.{3,})")
+
+
+def _complete_advice_text(text: Any, fallback: str = "") -> str:
+    value = _ELLIPSIS_ADVICE_RE.sub("", str(text or "")).strip()
+    if not value or len(value) < 6:
+        value = _ELLIPSIS_ADVICE_RE.sub("", str(fallback or "")).strip()
+    if not value:
+        return ""
+    if value[-1] not in "。！？!?":
+        value = value.rstrip("，,；;：:、 ") + "。"
+    return value
+
+
 def _has_forbidden(text: str) -> bool:
     low = (text or "").lower()
     return any(term.lower() in low for term in get_banned_internal_refs())
@@ -285,12 +299,21 @@ def _visual_fact(seg: Dict[str, Any]) -> str:
     bits = []
     if visual.get("summary"):
         bits.append(str(visual["summary"]))
-    for key, label in (("shot_size", "景别"), ("camera", "机位"), ("action", "画面动作")):
+    for key, label in (("shot_size", "景别"), ("camera", "机位"), ("action", "画面动作"),
+                       ("scene", "场景"), ("location", "场景")):
         if visual.get(key):
             bits.append(f"{label}：{visual[key]}")
+    on_screen = visual.get("on_screen_text") or visual.get("subtitles")
+    if isinstance(on_screen, list):
+        on_screen = "、".join(str(x) for x in on_screen[:3] if x)
+    if isinstance(on_screen, str) and on_screen.strip():
+        bits.append(f"字幕：{on_screen.strip()[:30]}")
+    kfs = _keyframes(seg)
+    if kfs and _num(kfs[0].get("t")) is not None:
+        bits.append(f"关键帧：{_fmt(_num(kfs[0].get('t')))} 秒")
     if isinstance(seg.get("visual_summary"), str) and seg["visual_summary"].strip():
         bits.append(seg["visual_summary"].strip())
-    return "；".join(bits)[:120] if bits else "该段暂无可读的画面描述"
+    return "；".join(bits)[:160] if bits else "该段暂无可读的画面描述"
 
 
 def _keyframes(seg: Dict[str, Any]) -> List[Dict[str, Any]]:
@@ -637,6 +660,50 @@ def _first_keyframe(seg: Dict[str, Any]) -> Optional[Dict[str, Any]]:
     return kfs[0] if kfs else None
 
 
+def _visual_action_concrete(seg: Dict[str, Any], role: str, time_label: str,
+                           kf_t: Optional[float]) -> str:
+    """具体画面改法：时间 + 本片画面事实（主体/景别/动作/场景/关键帧）+ 具体动作。"""
+    visual = _seg_visual(seg)
+    summary = str(visual.get("summary") or visual.get("description") or "").strip()
+    shot = str(visual.get("shot_size") or "").strip()
+    action = str(visual.get("action") or "").strip()
+    scene = str(visual.get("scene") or visual.get("location") or "").strip()
+    on_screen = visual.get("on_screen_text") or visual.get("subtitles") or ""
+    if isinstance(on_screen, list):
+        on_screen = "、".join(str(x) for x in on_screen[:2] if x)
+    text = _seg_text(seg) or summary
+    subject = "产品"
+    for unit in ("粉底液", "气垫", "粉霜", "散粉", "遮瑕", "口红", "精华", "面霜", "防晒"):
+        if unit in text or unit in summary:
+            subject = unit
+            break
+    facts = []
+    if summary:
+        facts.append(f"画面是{summary[:24]}")
+    if shot:
+        facts.append(f"景别是{shot}")
+    if action:
+        facts.append(f"动作是{action[:18]}")
+    if scene:
+        facts.append(f"场景是{scene[:16]}")
+    if on_screen:
+        facts.append(f"字幕是「{str(on_screen)[:18]}」")
+    if kf_t is not None:
+        facts.append(f"关键帧在 {kf_t:g} 秒")
+    if not facts:
+        facts.append(f"按原台词「{text[:20]}」看，这一段没有画面描述")
+    t = f"{kf_t:g} 秒" if kf_t is not None else time_label
+    changes = {
+        "hook": f"把{subject}放到画面正中做首屏，先给结果/对比再出品牌，字幕直接打人群+问题",
+        "product": f"切到{subject}特写并占画面一半，一边按压/上手演示，字幕打产品名+色号",
+        "proof": f"用 {t} 这一帧切前后对比/上脸近景，保持同一光线，字幕标出对比部位",
+        "mechanism": f"把权益/活动做成贴片字幕放画面下方，配{subject}实拍；价格以直播间实际为准",
+        "cta": f"最后 2 秒全屏大字「点关注+预约」，画面留{subject}实物，口播同步念",
+    }
+    change = changes.get(role, f"切到{subject}特写并加人群字幕，说明适用人群")
+    return f"{time_label} 这一段" + "，".join(facts) + f"；改成：{change}"
+
+
 def _make_advice_item(seg: Dict[str, Any], idx: int, index: Dict[str, Any],
                       issue: str, after: str, *, priority: str = "P1",
                       expected: str = "", why: str = "") -> Dict[str, Any]:
@@ -646,18 +713,14 @@ def _make_advice_item(seg: Dict[str, Any], idx: int, index: Dict[str, Any],
     role = str(seg.get("role") or _classify_role(seg, idx, len(_timeline(index))))
     kf = _first_keyframe(seg)
     time_label = _time_label(start, end)
-    if kf and _num(kf.get("t")) is not None:
-        visual_fix = {
-            "action": f"在 {_fmt(_num(kf.get('t')))} 秒的关键帧上放大/加字幕，突出画面重点",
-            "time_range": {"start": _num(kf.get("t")), "end": _num(kf.get("t"))},
-            "keyframe_url": kf.get("url"),
-        }
-    else:
-        visual_fix = {
-            "action": f"在 {time_label} 补拍/截取一个能说明问题的镜头（产品特写/上脸/对比）",
-            "time_range": {"start": start, "end": end},
-            "keyframe_url": None,
-        }
+    kf_t = _num(kf.get("t")) if kf else None
+    action_concrete = _visual_action_concrete(seg, role, time_label, kf_t)
+    visual_fix = {
+        "action": action_concrete,
+        "time_range": {"start": kf_t if kf_t is not None else start,
+                       "end": kf_t if kf_t is not None else end},
+        "keyframe_url": kf.get("url") if kf else None,
+    }
     if expected:
         expected = expected
     else:
@@ -747,6 +810,7 @@ def _visual_advice_for_segment(seg: Dict[str, Any], idx: int, index: Dict[str, A
         action_fix = f"在 {kf_hint} 加产品特写镜头和人群字幕"
     if action:
         after = after + f"（这一段画面动作是「{action[:20]}」，可沿用做证明）"
+    action_fix = f"{label} 这一段是{shot}「{visual_summary[:24]}」；改成：" + action_fix
     item = _make_advice_item(seg, idx, index, issue, after, priority="P1",
                              expected=f"这一段更像{ROLE_LABELS.get(role, role)}该有的样子，对应分项有改善空间（方向性估算，不承诺效果）")
     vf = item.get("visual_fix") if isinstance(item.get("visual_fix"), dict) else {}
@@ -950,9 +1014,14 @@ def _validate_llm_advice(items: List[Any], segments: List[Dict[str, Any]],
             continue  # 无口播时必须引用画面事实
         issue = clean_customer_text(item.get("issue") or "", "customer")[:200]
         before = clean_customer_text(item.get("before") or (text or "（该段无口播，仅画面）"), "customer")[:200]
-        after = clean_customer_text(item.get("after") or "", "customer")[:240]
+        after = clean_customer_text(item.get("after") or "", "customer").strip()
         expected = clean_customer_text(item.get("expected") or "", "customer")[:160]
         if not issue or not after:
+            continue
+        if _ELLIPSIS_ADVICE_RE.search(after):
+            continue
+        after = _complete_advice_text(after)
+        if not after or after[-1] not in "。！？!?":
             continue
         if _has_forbidden(issue + before + after + expected) or _has_template_phrase(issue + before + after):
             continue
@@ -1077,6 +1146,8 @@ def build_segment_advice(index: Any, diagnosis: Optional[Dict[str, Any]] = None,
         for key in ("issue", "before", "after", "expected", "visual_fact", "transcript", "why"):
             if isinstance(clone.get(key), str):
                 clone[key] = clean_customer_text(clone[key], scope)
+        if isinstance(clone.get("after"), str):
+            clone["after"] = _complete_advice_text(clone["after"])
         vf = clone.get("visual_fix")
         if isinstance(vf, dict) and isinstance(vf.get("action"), str):
             vf = dict(vf)

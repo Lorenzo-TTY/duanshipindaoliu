@@ -2,8 +2,8 @@
  "schema_version": "1.0.0",
  "source": "sample-47",
  "media": "47.mp4",
- "generated_at": "2026-11-07T06:14:14+08:00",
- "generator": "material_index+diagnosis v3.2 (estimated charts snapshot)",
+ "generated_at": "2026-12-02T22:40:42+08:00",
+ "generator": "material_index+diagnosis v3.3 (canonical timeline/stages)",
  "record": {
   "diagnosis_id": "sample-47-b2ea442987d7",
   "video_id": "sample-47",
@@ -11,7 +11,7 @@
   "path": "47.mp4",
   "sha256": "b2ea442987d7e9c57f53e124c9c89e88b2a9f0d80f731083c0208561b2aa0b0c",
   "version": 1,
-  "created_at": "2026-11-07T06:14:14+08:00",
+  "created_at": "2026-12-02T22:40:42+08:00",
   "duration_s": 54.27,
   "score": {
    "value": 61.1,
@@ -58,107 +58,185 @@
     }
    }
   },
-  "conclusion": "这条视频的内容导流力是 61.1 分（建议重做）；最值得先改的是「证明充分但缺少明确购买理由」——补 2 类机制（赠品/价格/限时）并给出算式。",
+  "conclusion": "全片 54.27 秒共 10 段，已覆盖 100%。钩子没留住人：开头 0–5s 没有先点名人群或问题；福利没有算账：只报活动名，观众感受不到划算；进房引导偏弱：结尾只说了「现在直播间还有拍一发六的活动，姐妹们…」，没说去哪、怎么进。先按时间轴从开头钩子和结尾进房引导改起。",
   "issues": [
    {
-    "id": "V2-01",
-    "title": "证明充分但缺少明确购买理由",
-    "detail": "补 2 类机制（赠品/价格/限时）并给出算式",
+    "id": "reason_01",
+    "title": "钩子没留住人：开头 0–5s 没有先点名人群或问题",
+    "detail": "0–5s 原话是「这次不拍佳丽马虾青素粉底液，你就真的亏大了。」，观众刷到只听到产品名和促销，不知道这条跟自己有什么关系，很容易划走。先把第一句改成「先别划走，被卡粉脱妆困扰的姐妹，我用这瓶粉底液上脸给你看」，前 5 秒只做一件事：让目标人群停下来。",
     "severity": "high",
     "evidence": {
-     "time_window": null,
-     "segment_id": "S3",
-     "dimension": null,
-     "dimension_name": null
+     "time_window": {
+      "start": 0.0,
+      "end": 5.0,
+      "label": "0–5s"
+     },
+     "segment_id": "seg_head_01",
+     "quote": "这次不拍佳丽马虾青素粉底液，你就真的亏大了。",
+     "stage": "hook"
     }
    },
    {
-    "id": "V2-03",
-    "title": "流量能力偏低：曝光/首帧吸引力不足（注意：曝光不是导流 Y）",
-    "detail": "提升前 3 秒画面冲击与信息密度，首帧给结果/反差",
-    "severity": "mid",
+    "id": "reason_02",
+    "title": "福利没有算账：只报活动名，观众感受不到划算",
+    "detail": "6.06–18.58s 原话是「拍一瓶粉底液直接带走这么多，承包你一年的清透底妆，现在下单送10ml粉底液，中样送嘎嘎大…」，只报了活动和赠品名称，没有把「到手几件、合多少钱」算给观众看。补一句「拍一瓶到手一瓶再送小样，算下来一件不到 30」，让观众一眼知道现在买更划算。",
+    "severity": "high",
     "evidence": {
-     "time_window": null,
-     "segment_id": "global",
-     "dimension": null,
-     "dimension_name": null
+     "time_window": {
+      "start": 6.06,
+      "end": 18.58,
+      "label": "6.06–18.58s"
+     },
+     "segment_id": "seg_01_after",
+     "quote": "拍一瓶粉底液直接带走这么多，承包你一年的清透底妆，现在下单送10ml粉底液，中样送嘎嘎大…",
+     "stage": "product"
     }
    },
    {
-    "id": "STR-003-04",
-    "title": "卖点堆砌：一条视频讲太多点，观众记不住核心差异。",
-    "detail": "只打 1 个主卖点（如“持妆 8 小时不暗沉”），其余卖点降级为一句话带过。",
+    "id": "reason_03",
+    "title": "进房引导偏弱：结尾只说了「现在直播间还有拍一发六的活动，姐妹们…」，没说去哪、怎么进",
+    "detail": "51.16–54.27 秒原话是「现在直播间还有拍一发六的活动，姐妹们还不冲吗？」，观众听完只知道可以试，却不知道要进直播间、点哪里、报什么。把结尾改成「点左下角进直播间，报「视频」领专属价」，并给左下角加箭头贴片，让动作一眼可见。",
     "severity": "mid",
     "evidence": {
-     "time_window": null,
-     "segment_id": "S2",
-     "dimension": null,
-     "dimension_name": null
+     "time_window": {
+      "start": 51.16,
+      "end": 54.27,
+      "label": "51.16–54.27s"
+     },
+     "segment_id": "seg_08",
+     "quote": "现在直播间还有拍一发六的活动，姐妹们还不冲吗？",
+     "stage": "cta"
     }
    }
   ],
   "advice_top3": [
    {
-    "id": "V2-01",
+    "id": "advice_01",
     "priority": "P0",
     "priority_label": "立改",
-    "title": "证明充分但缺少明确购买理由",
-    "before": "CTA 机制",
-    "after": "效果看完了，今天直播间拍一发六，算下来一件不到 30。",
-    "expected": "导流份额/规模承接",
-    "why": "导流份额/规模承接"
+    "title": "开头 0–3.12s 用「这次不拍佳丽马虾青素粉底液，你就真的亏大了。」直接讲产品/促销，没有先点名人群或问题，观众刷到不知道这条跟自己有什么关系。",
+    "before": "这次不拍佳丽马虾青素粉底液，你就真的亏大了。",
+    "after": "先别划走，被脱妆困扰的姐妹，我用这瓶粉底液上脸给你看。",
+    "suggestion": "先别划走，被脱妆困扰的姐妹，我用这瓶粉底液上脸给你看。",
+    "detail": "现在画面是近景特写口播/展示（自动补齐：开场缺少画面/口播，沿用第一句台词自动补齐）；改成：开头 0–3.12s 先拍手拿粉底液按一泵在手背，镜头推近看质地，再切半脸暗沉对比，字幕只打「脱妆看这里，实测给你看」，前 2 秒不报价格。",
+    "expected": "前 5 秒不点名人群，观众没有停下来的理由，很容易直接划走。",
+    "why": "前 5 秒不点名人群，观众没有停下来的理由，很容易直接划走。",
+    "time_range": "0–3.12s",
+    "segment_id": "seg_head_01",
+    "index_ref": "seg_head_01",
+    "stage": "hook",
+    "evidence": {
+     "time_window": "0–3.12s",
+     "segment_id": "seg_head_01",
+     "quote": "这次不拍佳丽马虾青素粉底液，你就真的亏大了。"
+    }
    },
    {
-    "id": "V2-03",
-    "priority": "P1",
-    "priority_label": "提升",
-    "title": "流量能力偏低：曝光/首帧吸引力不足（注意：曝光不是导流 Y）",
-    "before": "全片",
-    "after": "0-3 秒：半边脸对比 + 大字「8 小时不暗沉」，随后进入证明。",
-    "expected": "流量能力 提升 8~15 分",
-    "why": "流量能力 提升 8~15 分"
+    "id": "advice_02",
+    "priority": "P0",
+    "priority_label": "立改",
+    "title": "开头 3.12–5s 用「这次不拍佳丽马虾青素粉底液，你就真的亏大了。」直接讲产品/促销，没有先点名人群或问题，观众刷到不知道这条跟自己有什么关系。",
+    "before": "这次不拍佳丽马虾青素粉底液，你就真的亏大了。",
+    "after": "先别划走，被脱妆困扰的姐妹，我用这瓶粉底液上脸给你看。",
+    "suggestion": "先别划走，被脱妆困扰的姐妹，我用这瓶粉底液上脸给你看。",
+    "detail": "现在画面是近景特写口播/展示（开场口播（近景特写，主体占画面较大））；改成：开头 3.12–5s 先拍手拿粉底液按一泵在手背，镜头推近看质地，再切半脸暗沉对比，字幕只打「脱妆看这里，实测给你看」，前 2 秒不报价格。",
+    "expected": "前 5 秒不点名人群，观众没有停下来的理由，很容易直接划走。",
+    "why": "前 5 秒不点名人群，观众没有停下来的理由，很容易直接划走。",
+    "time_range": "3.12–5s",
+    "segment_id": "seg_01_hook",
+    "index_ref": "seg_01_hook",
+    "stage": "hook",
+    "evidence": {
+     "time_window": "3.12–5s",
+     "segment_id": "seg_01_hook",
+     "quote": "这次不拍佳丽马虾青素粉底液，你就真的亏大了。"
+    }
    },
    {
-    "id": "STR-003-04",
+    "id": "advice_03",
     "priority": "P1",
-    "priority_label": "提升",
-    "title": "卖点堆砌：一条视频讲太多点，观众记不住核心差异。",
-    "before": "卖点词 14 个",
-    "after": "这条视频只讲一件事：8 小时不暗沉。其余（遮瑕/色号/赠品）一句话带过，把时间留给证明。",
-    "expected": "D6 +5~10 分",
-    "why": "D6 +5~10 分"
+    "priority_label": "尽快",
+    "title": "5–6.06s 讲卖点「这次不拍佳丽马虾青素粉底液，你就真的亏大了。」，但画面是近景特写口播/展示（自动补齐：钩子窗后的延续画面（原段 3.12–6.06s）），看不到实际效果，观众容易觉得只是口播。",
+    "before": "这次不拍佳丽马虾青素粉底液，你就真的亏大了。",
+    "after": "这瓶粉底液我直接上半张脸：遮瑕提亮、清透不厚重，你们看前后对比。",
+    "suggestion": "这瓶粉底液我直接上半张脸：遮瑕提亮、清透不厚重，你们看前后对比。",
+    "detail": "目前近景特写口播/展示（自动补齐：钩子窗后的延续画面（原段 3.12–6.06s））；在 5–6.06s 内补两个特写：手背推开看延展、半脸涂抹看遮瑕，字幕标出「遮瑕提亮、清透不厚重」，不要只用口播说卖点。",
+    "expected": "只念卖点不给画面，观众只能听不能信，会觉得像广告。",
+    "why": "只念卖点不给画面，观众只能听不能信，会觉得像广告。",
+    "time_range": "5–6.06s",
+    "segment_id": "seg_01_after",
+    "index_ref": "seg_01_after",
+    "stage": "product",
+    "evidence": {
+     "time_window": "5–6.06s",
+     "segment_id": "seg_01_after",
+     "quote": "这次不拍佳丽马虾青素粉底液，你就真的亏大了。"
+    }
    }
   ],
   "advice": [
    {
-    "id": "V2-01",
+    "id": "advice_01",
     "priority": "P0",
     "priority_label": "立改",
-    "title": "证明充分但缺少明确购买理由",
-    "before": "CTA 机制",
-    "after": "效果看完了，今天直播间拍一发六，算下来一件不到 30。",
-    "expected": "导流份额/规模承接",
-    "why": "导流份额/规模承接"
+    "title": "开头 0–3.12s 用「这次不拍佳丽马虾青素粉底液，你就真的亏大了。」直接讲产品/促销，没有先点名人群或问题，观众刷到不知道这条跟自己有什么关系。",
+    "before": "这次不拍佳丽马虾青素粉底液，你就真的亏大了。",
+    "after": "先别划走，被脱妆困扰的姐妹，我用这瓶粉底液上脸给你看。",
+    "suggestion": "先别划走，被脱妆困扰的姐妹，我用这瓶粉底液上脸给你看。",
+    "detail": "现在画面是近景特写口播/展示（自动补齐：开场缺少画面/口播，沿用第一句台词自动补齐）；改成：开头 0–3.12s 先拍手拿粉底液按一泵在手背，镜头推近看质地，再切半脸暗沉对比，字幕只打「脱妆看这里，实测给你看」，前 2 秒不报价格。",
+    "expected": "前 5 秒不点名人群，观众没有停下来的理由，很容易直接划走。",
+    "why": "前 5 秒不点名人群，观众没有停下来的理由，很容易直接划走。",
+    "time_range": "0–3.12s",
+    "segment_id": "seg_head_01",
+    "index_ref": "seg_head_01",
+    "stage": "hook",
+    "evidence": {
+     "time_window": "0–3.12s",
+     "segment_id": "seg_head_01",
+     "quote": "这次不拍佳丽马虾青素粉底液，你就真的亏大了。"
+    }
    },
    {
-    "id": "V2-03",
-    "priority": "P1",
-    "priority_label": "提升",
-    "title": "流量能力偏低：曝光/首帧吸引力不足（注意：曝光不是导流 Y）",
-    "before": "全片",
-    "after": "0-3 秒：半边脸对比 + 大字「8 小时不暗沉」，随后进入证明。",
-    "expected": "流量能力 提升 8~15 分",
-    "why": "流量能力 提升 8~15 分"
+    "id": "advice_02",
+    "priority": "P0",
+    "priority_label": "立改",
+    "title": "开头 3.12–5s 用「这次不拍佳丽马虾青素粉底液，你就真的亏大了。」直接讲产品/促销，没有先点名人群或问题，观众刷到不知道这条跟自己有什么关系。",
+    "before": "这次不拍佳丽马虾青素粉底液，你就真的亏大了。",
+    "after": "先别划走，被脱妆困扰的姐妹，我用这瓶粉底液上脸给你看。",
+    "suggestion": "先别划走，被脱妆困扰的姐妹，我用这瓶粉底液上脸给你看。",
+    "detail": "现在画面是近景特写口播/展示（开场口播（近景特写，主体占画面较大））；改成：开头 3.12–5s 先拍手拿粉底液按一泵在手背，镜头推近看质地，再切半脸暗沉对比，字幕只打「脱妆看这里，实测给你看」，前 2 秒不报价格。",
+    "expected": "前 5 秒不点名人群，观众没有停下来的理由，很容易直接划走。",
+    "why": "前 5 秒不点名人群，观众没有停下来的理由，很容易直接划走。",
+    "time_range": "3.12–5s",
+    "segment_id": "seg_01_hook",
+    "index_ref": "seg_01_hook",
+    "stage": "hook",
+    "evidence": {
+     "time_window": "3.12–5s",
+     "segment_id": "seg_01_hook",
+     "quote": "这次不拍佳丽马虾青素粉底液，你就真的亏大了。"
+    }
    },
    {
-    "id": "STR-003-04",
+    "id": "advice_03",
     "priority": "P1",
-    "priority_label": "提升",
-    "title": "卖点堆砌：一条视频讲太多点，观众记不住核心差异。",
-    "before": "卖点词 14 个",
-    "after": "这条视频只讲一件事：8 小时不暗沉。其余（遮瑕/色号/赠品）一句话带过，把时间留给证明。",
-    "expected": "D6 +5~10 分",
-    "why": "D6 +5~10 分"
+    "priority_label": "尽快",
+    "title": "5–6.06s 讲卖点「这次不拍佳丽马虾青素粉底液，你就真的亏大了。」，但画面是近景特写口播/展示（自动补齐：钩子窗后的延续画面（原段 3.12–6.06s）），看不到实际效果，观众容易觉得只是口播。",
+    "before": "这次不拍佳丽马虾青素粉底液，你就真的亏大了。",
+    "after": "这瓶粉底液我直接上半张脸：遮瑕提亮、清透不厚重，你们看前后对比。",
+    "suggestion": "这瓶粉底液我直接上半张脸：遮瑕提亮、清透不厚重，你们看前后对比。",
+    "detail": "目前近景特写口播/展示（自动补齐：钩子窗后的延续画面（原段 3.12–6.06s））；在 5–6.06s 内补两个特写：手背推开看延展、半脸涂抹看遮瑕，字幕标出「遮瑕提亮、清透不厚重」，不要只用口播说卖点。",
+    "expected": "只念卖点不给画面，观众只能听不能信，会觉得像广告。",
+    "why": "只念卖点不给画面，观众只能听不能信，会觉得像广告。",
+    "time_range": "5–6.06s",
+    "segment_id": "seg_01_after",
+    "index_ref": "seg_01_after",
+    "stage": "product",
+    "evidence": {
+     "time_window": "5–6.06s",
+     "segment_id": "seg_01_after",
+     "quote": "这次不拍佳丽马虾青素粉底液，你就真的亏大了。"
+    }
    }
   ],
   "evidence": {
@@ -254,77 +332,122 @@
    "ai_mode": "offline",
    "generated_by_raw": null,
    "llm_used": 0,
-   "mode_scope": "customer"
+   "mode_scope": "customer",
+   "advice_mode": "offline",
+   "advice_generated_by": "rule",
+   "advice_steps_n": 10,
+   "advice_llm_attempted": false
   },
   "warnings": [],
   "poster_url": "/api/videos/sample-47/poster.jpg",
   "video_url": "/api/media/47.mp4",
   "media_url": "/api/media/47.mp4",
   "index_summary": {
-   "segments_n": 8,
-   "keyframes_n": 15,
-   "keyframes_unique_n": 14,
+   "segments_n": 10,
+   "keyframes_n": 10,
+   "keyframes_unique_n": 8,
    "external_keyframes": 0,
    "transcript_source": "sidecar",
    "transcript": {
     "source": "sidecar",
     "model": null
    },
-   "transcript_chars": 355,
+   "transcript_chars": 377,
    "duration_s": 54.27,
    "asr_confidence": null,
-   "indexed_at": "2026-11-07T03:52:51+08:00",
-   "status": "indexed"
+   "indexed_at": "2026-12-02T22:40:39+08:00",
+   "status": "indexed",
+   "canonical": "v3.3",
+   "coverage": {
+    "duration_s": 54.27,
+    "covered_s": 54.27,
+    "coverage_pct": 100.0,
+    "gaps": [
+     {
+      "start": 0.0,
+      "end": 3.12,
+      "reason": "开场自动补齐",
+      "estimated": true,
+      "label": "0–3.12s"
+     },
+     {
+      "start": 54.17,
+      "end": 54.27,
+      "reason": "结尾自动补齐到视频结束",
+      "estimated": true,
+      "label": "54.17–54.27s"
+     }
+    ],
+    "segments_n": 10,
+    "estimated_segments": 2,
+    "hook_end": 5.0,
+    "first_start": 0.0,
+    "last_end": 54.27
+   },
+   "coverage_pct": 100.0,
+   "stages": {
+    "hook": true,
+    "product": true,
+    "mechanism": true,
+    "cta": true
+   },
+   "stages_n": 4,
+   "missing_stages": [],
+   "hook": {
+    "start": 0.0,
+    "end": 5.0
+   },
+   "estimated_segments": 2
   },
   "assessment": {
-   "content_power_basic": 64.0,
+   "content_power_basic": 62.4,
    "dimensions": [
     {
      "id": "D-A",
      "name": "导流份额",
-     "score": 59.1,
+     "score": 57.8,
      "estimated": true,
      "source": "estimated"
     },
     {
      "id": "D-B",
      "name": "引流效率",
-     "score": 68.6,
+     "score": 67.3,
      "estimated": true,
      "source": "estimated"
     },
     {
      "id": "D-C",
      "name": "规模与承接",
-     "score": 60.1,
+     "score": 58.5,
      "estimated": true,
      "source": "estimated"
     },
     {
      "id": "D-D",
      "name": "内容流量能力",
-     "score": 71.1,
+     "score": 69.9,
      "estimated": true,
      "source": "estimated"
     }
    ],
-   "explanation": "离线基础评估：内容导流力约 64.0 分（字幕/文案文件，8 段/15 帧）；钩子 52 分；证明 72 分；机制 49 分；CTA 72 分；四维基础：导流份额 59、引流效率 69、规模承接 60、流量能力 71。估算值仅供参考，非实测效果，不承诺成交/ROI。",
+   "explanation": "离线基础评估：内容导流力约 62.4 分（字幕/文案文件，10 段/10 帧）；钩子 53 分；证明 67 分；机制 47 分；CTA 72 分；四维基础：导流份额 58、引流效率 67、规模承接 58、流量能力 70。估算值仅供参考，非实测效果，不承诺成交/ROI。",
    "features": {
-    "hook": 52.0,
-    "proof": 72.2,
-    "mechanism": 49.2,
+    "hook": 53.0,
+    "proof": 67.0,
+    "mechanism": 47.0,
     "cta": 72.0,
     "structure": 93.0,
     "duration_s": 54.27,
-    "segments_n": 8,
-    "keyframes_n": 15,
+    "segments_n": 10,
+    "keyframes_n": 10,
     "transcript_source": "字幕/文案文件",
     "transcript_missing": false
    },
    "estimated": true,
    "generated_by": "rule",
    "mode": "offline",
-   "summary": "离线基础评估：内容导流力约 64.0 分（字幕/文案文件，8 段/15 帧）；钩子 52 分；证明 72 分；机制 49 分；CTA 72 分；四维基础：导流份额 59、引流效率 69、规模承接 60、流量能力 71。估算值仅供参考，非实测效果，不承诺成交/ROI。"
+   "summary": "离线基础评估：内容导流力约 62.4 分（字幕/文案文件，10 段/10 帧）；钩子 53 分；证明 67 分；机制 47 分；CTA 72 分；四维基础：导流份额 58、引流效率 67、规模承接 58、流量能力 70。估算值仅供参考，非实测效果，不承诺成交/ROI。"
   },
   "charts": {
    "dimensions": [
@@ -332,156 +455,266 @@
      "id": "D-A",
      "name": "导流份额",
      "plain": "视频带来的进房人数占比",
-     "score": 59.1,
-     "level": "low",
-     "estimated": true,
-     "source": "estimated"
+     "score": 87.0,
+     "level": "high",
+     "estimated": false,
+     "source": "measured"
     },
     {
      "id": "D-B",
      "name": "引流效率",
      "plain": "看到的人有多大比例真的进房",
-     "score": 68.6,
+     "score": 74.8,
      "level": "medium",
-     "estimated": true,
-     "source": "estimated"
+     "estimated": false,
+     "source": "measured"
     },
     {
      "id": "D-C",
      "name": "规模与承接",
      "plain": "来的人多不多、接不接得住",
-     "score": 60.1,
-     "level": "medium",
-     "estimated": true,
-     "source": "estimated"
+     "score": 80.0,
+     "level": "high",
+     "estimated": false,
+     "source": "measured"
     },
     {
      "id": "D-D",
      "name": "内容流量能力",
      "plain": "视频本身拿流量的能力",
-     "score": 71.1,
+     "score": 68.3,
      "level": "medium",
-     "estimated": true,
-     "source": "estimated"
+     "estimated": false,
+     "source": "measured"
     }
    ],
    "content_dimensions": [
     {
-     "id": "",
-     "name": "导流份额",
-     "plain": null,
-     "score": 87.0,
+     "id": "hook",
+     "name": "钩子力",
+     "plain": "钩子力：前 3 秒能不能让人停下来",
+     "score": 61.1,
+     "level": "medium"
+    },
+    {
+     "id": "pain",
+     "name": "痛点人群匹配",
+     "plain": "痛点人群匹配：有没有说中目标人群的问题",
+     "score": 100.0,
      "level": "high"
     },
     {
-     "id": "",
-     "name": "引流效率",
-     "plain": null,
-     "score": 74.85,
-     "level": "medium"
+     "id": "proof",
+     "name": "价值证明力",
+     "plain": "价值证明力：有没有让人信的证据",
+     "score": 99.0,
+     "level": "high"
     },
     {
-     "id": "",
-     "name": "规模与承接",
-     "plain": null,
-     "score": 79.96,
-     "level": "medium"
+     "id": "mech",
+     "name": "转化机制力",
+     "plain": "转化机制力：福利/价格/机制讲清楚没有",
+     "score": 100.0,
+     "level": "high"
     },
     {
-     "id": "",
-     "name": "内容流量能力",
-     "plain": null,
-     "score": 68.28,
-     "level": "medium"
+     "id": "cta",
+     "name": "进房引导力",
+     "plain": "进房引导力：有没有明确让人进直播间",
+     "score": 100.0,
+     "level": "high"
+    },
+    {
+     "id": "struct",
+     "name": "结构效率",
+     "plain": "结构效率：信息顺序是否合理",
+     "score": 55.0,
+     "level": "low"
+    },
+    {
+     "id": "visual",
+     "name": "画面说服力",
+     "plain": "画面表现：画面质量与演示是否到位",
+     "score": null,
+     "level": "unknown"
+    },
+    {
+     "id": "coupling",
+     "name": "图文一致性（耦合，仅增量检验）",
+     "plain": "图文一致性（耦合，仅增量检验）",
+     "score": null,
+     "level": "unknown"
     }
    ],
-   "estimated_count": 4,
-   "estimated": true,
+   "estimated_count": 0,
+   "estimated": false,
    "estimated_version": "r8",
    "features": {
-    "hook": 58.0,
-    "proof": 57.0,
+    "hook": 64.0,
+    "proof": 69.0,
     "mechanism": 66.0,
-    "cta": 88.0
+    "cta": 56.0
    },
    "basic_assessment": {
-    "content_power_basic": 64.0,
+    "content_power_basic": 62.4,
     "dimensions": [
      {
       "id": "D-A",
       "name": "导流份额",
-      "score": 59.1,
+      "score": 57.8,
       "estimated": true,
       "source": "estimated"
      },
      {
       "id": "D-B",
       "name": "引流效率",
-      "score": 68.6,
+      "score": 67.3,
       "estimated": true,
       "source": "estimated"
      },
      {
       "id": "D-C",
       "name": "规模与承接",
-      "score": 60.1,
+      "score": 58.5,
       "estimated": true,
       "source": "estimated"
      },
      {
       "id": "D-D",
       "name": "内容流量能力",
-      "score": 71.1,
+      "score": 69.9,
       "estimated": true,
       "source": "estimated"
      }
     ],
-    "explanation": "离线基础评估：内容导流力约 64.0 分（字幕/文案文件，8 段/15 帧）；钩子 52 分；证明 72 分；机制 49 分；CTA 72 分；四维基础：导流份额 59、引流效率 69、规模承接 60、流量能力 71。估算值仅供参考，非实测效果，不承诺成交/ROI。",
+    "explanation": "离线基础评估：内容导流力约 62.4 分（字幕/文案文件，10 段/10 帧）；钩子 53 分；证明 67 分；机制 47 分；CTA 72 分；四维基础：导流份额 58、引流效率 67、规模承接 58、流量能力 70。估算值仅供参考，非实测效果，不承诺成交/ROI。",
     "features": {
-     "hook": 52.0,
-     "proof": 72.2,
-     "mechanism": 49.2,
+     "hook": 53.0,
+     "proof": 67.0,
+     "mechanism": 47.0,
      "cta": 72.0,
      "structure": 93.0,
      "duration_s": 54.27,
-     "segments_n": 8,
-     "keyframes_n": 15,
+     "segments_n": 10,
+     "keyframes_n": 10,
      "transcript_source": "字幕/文案文件",
      "transcript_missing": false
     },
     "estimated": true,
     "generated_by": "rule",
     "mode": "offline",
-    "summary": "离线基础评估：内容导流力约 64.0 分（字幕/文案文件，8 段/15 帧）；钩子 52 分；证明 72 分；机制 49 分；CTA 72 分；四维基础：导流份额 59、引流效率 69、规模承接 60、流量能力 71。估算值仅供参考，非实测效果，不承诺成交/ROI。"
+    "summary": "离线基础评估：内容导流力约 62.4 分（字幕/文案文件，10 段/10 帧）；钩子 53 分；证明 67 分；机制 47 分；CTA 72 分；四维基础：导流份额 58、引流效率 67、规模承接 58、流量能力 70。估算值仅供参考，非实测效果，不承诺成交/ROI。"
    },
-   "indicators": [],
+   "indicators": [
+    {
+     "id": "I1",
+     "name": "短视频引流占比",
+     "score": null,
+     "level": "unknown",
+     "plain": "导流份额：视频带来的进房人数占比"
+    },
+    {
+     "id": "I9",
+     "name": "自然流量占比",
+     "score": null,
+     "level": "unknown",
+     "plain": "导流份额：视频带来的进房人数占比"
+    },
+    {
+     "id": "I2",
+     "name": "平台穿透率",
+     "score": null,
+     "level": "unknown",
+     "plain": "引流效率：看到的人有多大比例进房"
+    },
+    {
+     "id": "I3",
+     "name": "曝光进房效率",
+     "score": null,
+     "level": "unknown",
+     "plain": "引流效率：看到的人有多大比例进房"
+    },
+    {
+     "id": "I4",
+     "name": "引流观看人次(log)",
+     "score": null,
+     "level": "unknown",
+     "plain": "规模承接：来的人多不多、接不接得住"
+    },
+    {
+     "id": "I5",
+     "name": "承接质量",
+     "score": null,
+     "level": "unknown",
+     "plain": "规模承接：来的人多不多、接不接得住"
+    },
+    {
+     "id": "I6",
+     "name": "成交效率",
+     "score": null,
+     "level": "unknown",
+     "plain": "规模承接：来的人多不多、接不接得住"
+    },
+    {
+     "id": "I8",
+     "name": "视频引导销量增量",
+     "score": null,
+     "level": "unknown",
+     "plain": "规模承接：来的人多不多、接不接得住"
+    },
+    {
+     "id": "I7",
+     "name": "视频曝光量(log)",
+     "score": null,
+     "level": "unknown",
+     "plain": "流量能力：视频本身拿流量的能力"
+    }
+   ],
    "series": [
     {
-     "segment_id": "seg_01",
-     "start": 3.12,
-     "end": 6.06,
+     "segment_id": "seg_head_01",
+     "start": 0.0,
+     "end": 3.12,
      "role": "hook",
      "label": "开头钩子",
-     "heat": 50.0,
-     "level": "low"
+     "heat": 61.1,
+     "level": "medium"
+    },
+    {
+     "segment_id": "seg_01_hook",
+     "start": 3.12,
+     "end": 5.0,
+     "role": "hook",
+     "label": "开头钩子",
+     "heat": 61.1,
+     "level": "medium"
+    },
+    {
+     "segment_id": "seg_01_after",
+     "start": 5.0,
+     "end": 6.06,
+     "role": "product",
+     "label": "产品与卖点",
+     "heat": 99.0,
+     "level": "high"
     },
     {
      "segment_id": "seg_02",
      "start": 6.06,
      "end": 18.58,
-     "role": "product",
-     "label": "产品与卖点",
-     "heat": 50.0,
-     "level": "low"
+     "role": "mechanism",
+     "label": "福利机制",
+     "heat": 100.0,
+     "level": "high"
     },
     {
      "segment_id": "seg_03",
      "start": 18.58,
      "end": 24.53,
-     "role": "cta",
-     "label": "进房引导",
-     "heat": 50.0,
-     "level": "low"
+     "role": "mechanism",
+     "label": "福利机制",
+     "heat": 100.0,
+     "level": "high"
     },
     {
      "segment_id": "seg_04",
@@ -489,8 +722,8 @@
      "end": 29.55,
      "role": "product",
      "label": "产品与卖点",
-     "heat": 50.0,
-     "level": "low"
+     "heat": 99.0,
+     "level": "high"
     },
     {
      "segment_id": "seg_05",
@@ -498,8 +731,8 @@
      "end": 35.41,
      "role": "product",
      "label": "产品与卖点",
-     "heat": 50.0,
-     "level": "low"
+     "heat": 99.0,
+     "level": "high"
     },
     {
      "segment_id": "seg_06",
@@ -507,26 +740,26 @@
      "end": 47.88,
      "role": "product",
      "label": "产品与卖点",
-     "heat": 50.0,
-     "level": "low"
+     "heat": 99.0,
+     "level": "high"
     },
     {
      "segment_id": "seg_07",
      "start": 47.88,
      "end": 51.16,
-     "role": "cta",
-     "label": "进房引导",
-     "heat": 50.0,
-     "level": "low"
+     "role": "product",
+     "label": "产品与卖点",
+     "heat": 99.0,
+     "level": "high"
     },
     {
      "segment_id": "seg_08",
      "start": 51.16,
-     "end": 54.17,
+     "end": 54.27,
      "role": "cta",
      "label": "进房引导",
-     "heat": 50.0,
-     "level": "low"
+     "heat": 100.0,
+     "level": "high"
     }
    ],
    "chart_types": [
@@ -545,314 +778,905 @@
    {
     "id": "sa_step_01",
     "time_range": {
-     "start": 3.12,
-     "end": 6.06,
-     "label": "3.12-6.06s"
+     "start": 0.0,
+     "end": 3.12,
+     "label": "0–3.12s"
     },
-    "segment_id": null,
+    "segment_id": "seg_head_01",
+    "segment_ids": [
+     "seg_head_01"
+    ],
+    "index_ref": "seg_head_01",
+    "stage": "hook",
+    "stage_label": "钩子",
     "role": "hook",
-    "role_label": "开头钩子",
+    "role_label": "钩子",
     "transcript": "这次不拍佳丽马虾青素粉底液，你就真的亏大了。",
-    "visual_fact": "",
-    "keyframe_url": null,
-    "issue": "开头这句「这次不拍佳丽马虾青素粉底液，你就真的亏大了。」没有点名人群或具体问题，观众缺少停下来的理由",
     "before": "这次不拍佳丽马虾青素粉底液，你就真的亏大了。",
-    "after": "把开头改成点名人群+问题：例如「目标人群、这次不拍佳丽马虾青素粉底液，你就真的亏大…」；先给结果/冲突，再展开",
+    "quote_estimated": false,
+    "quote_source": "segment",
+    "visual_fact": "近景特写口播/展示（自动补齐：开场缺少画面/口播，沿用第一句台词自动补齐）",
+    "keyframe_url": "/api/videos/sample-47/index/frames/f00005.jpg",
+    "keyframe_t": 4.17,
+    "issue": "开头 0–3.12s 用「这次不拍佳丽马虾青素粉底液，你就真的亏大了。」直接讲产品/促销，没有先点名人群或问题，观众刷到不知道这条跟自己有什么关系。",
+    "after": "先别划走，被脱妆困扰的姐妹，我用这瓶粉底液上脸给你看。",
     "visual_fix": {
-     "time_range": "3.12-6.06s",
-     "keyframe_url": null,
-     "action": "在 4.2 秒的关键帧上放大/加字幕，突出画面重点"
+     "time_range": "0–3.12s",
+     "keyframe_url": "/api/videos/sample-47/index/frames/f00005.jpg",
+     "action": "现在画面是近景特写口播/展示（自动补齐：开场缺少画面/口播，沿用第一句台词自动补齐）；改成：开头 0–3.12s 先拍手拿粉底液按一泵在手背，镜头推近看质地，再切半脸暗沉对比，字幕只打「脱妆看这里，实测给你看」，前 2 秒不报价格。"
     },
-    "expected": "前 3 秒决定观众是否继续看，点名人群+问题比平铺直叙更有效",
+    "expected": "前 5 秒不点名人群，观众没有停下来的理由，很容易直接划走。",
     "priority": "P0",
-    "why": "前 3 秒决定观众是否继续看，点名人群+问题比平铺直叙更有效"
+    "why": "前 5 秒不点名人群，观众没有停下来的理由，很容易直接划走。",
+    "estimated": true
    },
    {
     "id": "sa_step_02",
     "time_range": {
-     "start": 6.06,
-     "end": 18.58,
-     "label": "6.06-18.58s"
+     "start": 3.12,
+     "end": 5.0,
+     "label": "3.12–5s"
     },
-    "segment_id": null,
-    "role": "product",
-    "role_label": "产品与卖点",
-    "transcript": "拍一瓶粉底液直接带走这么多，承包你一年的清透底妆，现在下单送10ml粉底液，中样送嘎嘎大粉扑，送全色号是色卡送来直播间活动，下周可就没有了，赶码持妆36个小时啊，直接给你用。",
-    "visual_fact": "",
-    "keyframe_url": null,
-    "issue": "产品信息已有，但「拍一瓶粉底液直接带走这么多，承包你一年的清透底妆，现在下单送」偏泛，没有和具体人群/场景绑定",
-    "before": "拍一瓶粉底液直接带走这么多，承包你一年的清透底妆，现在下单送10ml粉底液，中样送嘎嘎大粉扑，送全色号是色卡送来直播间活动，下周可就没有了，赶码持妆36个小时啊，直接给你用。",
-    "after": "把「拍一瓶粉底液直接带走这么多，承包你一年的」的卖点翻译成「对谁、在什么场景有用」，再补一个画面证明",
+    "segment_id": "seg_01_hook",
+    "segment_ids": [
+     "seg_01_hook"
+    ],
+    "index_ref": "seg_01_hook",
+    "stage": "hook",
+    "stage_label": "钩子",
+    "role": "hook",
+    "role_label": "钩子",
+    "transcript": "这次不拍佳丽马虾青素粉底液，你就真的亏大了。",
+    "before": "这次不拍佳丽马虾青素粉底液，你就真的亏大了。",
+    "quote_estimated": false,
+    "quote_source": "segment",
+    "visual_fact": "近景特写口播/展示（开场口播（近景特写，主体占画面较大））",
+    "keyframe_url": "/api/videos/sample-47/index/frames/f00005.jpg",
+    "keyframe_t": 4.17,
+    "issue": "开头 3.12–5s 用「这次不拍佳丽马虾青素粉底液，你就真的亏大了。」直接讲产品/促销，没有先点名人群或问题，观众刷到不知道这条跟自己有什么关系。",
+    "after": "先别划走，被脱妆困扰的姐妹，我用这瓶粉底液上脸给你看。",
     "visual_fix": {
-     "time_range": "6.06-18.58s",
-     "keyframe_url": null,
-     "action": "在 7 秒的关键帧上放大/加字幕，突出画面重点"
+     "time_range": "3.12–5s",
+     "keyframe_url": "/api/videos/sample-47/index/frames/f00005.jpg",
+     "action": "现在画面是近景特写口播/展示（开场口播（近景特写，主体占画面较大））；改成：开头 3.12–5s 先拍手拿粉底液按一泵在手背，镜头推近看质地，再切半脸暗沉对比，字幕只打「脱妆看这里，实测给你看」，前 2 秒不报价格。"
     },
-    "expected": "观众需要快速知道这是什么产品、对谁有用",
-    "priority": "P1",
-    "why": "观众需要快速知道这是什么产品、对谁有用"
+    "expected": "前 5 秒不点名人群，观众没有停下来的理由，很容易直接划走。",
+    "priority": "P0",
+    "why": "前 5 秒不点名人群，观众没有停下来的理由，很容易直接划走。",
+    "estimated": false
    },
    {
     "id": "sa_step_03",
     "time_range": {
-     "start": 18.58,
-     "end": 24.53,
-     "label": "18.58-24.53s"
+     "start": 5.0,
+     "end": 6.06,
+     "label": "5–6.06s"
     },
-    "segment_id": null,
-    "role": "cta",
-    "role_label": "进房引导",
-    "transcript": "在包装上是真的有点东西的，延展性很好推，一开感觉立马就融进皮肤，在脸上也很好铺开。",
-    "visual_fact": "",
-    "keyframe_url": null,
-    "issue": "结尾「在包装上是真的有点东西的，延展性很好推，一开感觉立马就融进皮肤，在脸上也」没有明确的进直播间指令",
-    "before": "在包装上是真的有点东西的，延展性很好推，一开感觉立马就融进皮肤，在脸上也很好铺开。",
-    "after": "把结尾「在包装上是真的有点东西的，延展性很好推，」换成明确动作：点关注+预约，开播进直播间看实物；补一个现在进的理由（权益/时间，未确认不写）",
+    "segment_id": "seg_01_after",
+    "segment_ids": [
+     "seg_01_after"
+    ],
+    "index_ref": "seg_01_after",
+    "stage": "product",
+    "stage_label": "产品介绍",
+    "role": "product",
+    "role_label": "产品介绍",
+    "transcript": "这次不拍佳丽马虾青素粉底液，你就真的亏大了。",
+    "before": "这次不拍佳丽马虾青素粉底液，你就真的亏大了。",
+    "quote_estimated": true,
+    "quote_source": "nearest_transcript",
+    "visual_fact": "近景特写口播/展示（自动补齐：钩子窗后的延续画面（原段 3.12–6.06s））",
+    "keyframe_url": "/api/videos/sample-47/index/frames/f00005.jpg",
+    "keyframe_t": 4.17,
+    "issue": "5–6.06s 讲卖点「这次不拍佳丽马虾青素粉底液，你就真的亏大了。」，但画面是近景特写口播/展示（自动补齐：钩子窗后的延续画面（原段 3.12–6.06s）），看不到实际效果，观众容易觉得只是口播。",
+    "after": "这瓶粉底液我直接上半张脸：遮瑕提亮、清透不厚重，你们看前后对比。",
     "visual_fix": {
-     "time_range": "18.58-24.53s",
-     "keyframe_url": null,
-     "action": "在 18.9 秒的关键帧上放大/加字幕，突出画面重点"
+     "time_range": "5–6.06s",
+     "keyframe_url": "/api/videos/sample-47/index/frames/f00005.jpg",
+     "action": "目前近景特写口播/展示（自动补齐：钩子窗后的延续画面（原段 3.12–6.06s））；在 5–6.06s 内补两个特写：手背推开看延展、半脸涂抹看遮瑕，字幕标出「遮瑕提亮、清透不厚重」，不要只用口播说卖点。"
     },
-    "expected": "观众需要被明确告知下一步动作",
-    "priority": "P0",
-    "why": "观众需要被明确告知下一步动作"
+    "expected": "只念卖点不给画面，观众只能听不能信，会觉得像广告。",
+    "priority": "P1",
+    "why": "只念卖点不给画面，观众只能听不能信，会觉得像广告。",
+    "estimated": true
    },
    {
     "id": "sa_step_04",
     "time_range": {
-     "start": 24.53,
-     "end": 29.55,
-     "label": "24.53-29.55s"
+     "start": 6.06,
+     "end": 18.58,
+     "label": "6.06–18.58s"
     },
-    "segment_id": null,
-    "role": "product",
-    "role_label": "产品与卖点",
-    "transcript": "拍开之后遮瑕力一层就可以达到七八成拉近看一下粉质妆感很细腻很服帖。",
-    "visual_fact": "",
-    "keyframe_url": null,
-    "issue": "产品信息已有，但「拍开之后遮瑕力一层就可以达到七八成拉近看一下粉质妆感很细腻很」偏泛，没有和具体人群/场景绑定",
-    "before": "拍开之后遮瑕力一层就可以达到七八成拉近看一下粉质妆感很细腻很服帖。",
-    "after": "把「拍开之后遮瑕力一层就可以达到七八成拉近看」的卖点翻译成「对谁、在什么场景有用」，再补一个画面证明",
+    "segment_id": "seg_02",
+    "segment_ids": [
+     "seg_02"
+    ],
+    "index_ref": "seg_02",
+    "stage": "mechanism",
+    "stage_label": "福利机制",
+    "role": "mechanism",
+    "role_label": "福利机制",
+    "transcript": "拍一瓶粉底液直接带走这么多，承包你一年的清透底妆，现在下单送10ml粉底液，中样送嘎嘎大粉扑，送全色号是色卡送来直播间活动，下周可就没有了，赶码持妆36个小时啊，直接给你用。",
+    "before": "拍一瓶粉底液直接带走这么多，承包你一年的清透底妆，现在下单送10ml粉底液，中样送嘎嘎大粉扑，送全色号是色卡送来直播间活动，下周可就没有了，赶码持妆36个小时啊，直接给你用。",
+    "quote_estimated": false,
+    "quote_source": "segment",
+    "visual_fact": "近景特写口播/展示（口播引导画面（近景特写，主体占画面较大））",
+    "keyframe_url": "/api/videos/sample-47/index/frames/f00008.jpg",
+    "keyframe_t": 7.03,
+    "issue": "6.06–18.58s 的福利「拍一瓶粉底液直接带走这么多，承包你一年的清透底妆，现在下单送10ml粉底液，中样送嘎嘎大粉扑…」停在赠品名称/活动名，没有把「现在买为什么划算」算给观众看。",
+    "after": "今天在直播间下单，除了正装还送10ml粉底液，中样送嘎嘎大粉扑，算下来更划算，只限这一场。",
     "visual_fix": {
-     "time_range": "24.53-29.55s",
-     "keyframe_url": null,
-     "action": "在 24.5 秒的关键帧上放大/加字幕，突出画面重点"
+     "time_range": "6.06–18.58s",
+     "keyframe_url": "/api/videos/sample-47/index/frames/f00008.jpg",
+     "action": "目前近景特写口播/展示（口播引导画面（近景特写，主体占画面较大））；把正装和赠品摆到桌面，手指逐一点数，屏幕打出「到手清单」，最后定格价格牌 2 秒，口播把 直播间专属价 和赠品一次说清。"
     },
-    "expected": "观众需要快速知道这是什么产品、对谁有用",
+    "expected": "只报赠品不算账，观众感受不到现在买更划算，进房动力不足。",
     "priority": "P1",
-    "why": "观众需要快速知道这是什么产品、对谁有用"
+    "why": "只报赠品不算账，观众感受不到现在买更划算，进房动力不足。",
+    "estimated": false
    },
    {
     "id": "sa_step_05",
     "time_range": {
-     "start": 29.55,
-     "end": 35.41,
-     "label": "29.55-35.41s"
+     "start": 18.58,
+     "end": 24.53,
+     "label": "18.58–24.53s"
     },
-    "segment_id": null,
-    "role": "product",
-    "role_label": "产品与卖点",
-    "transcript": "想要过年的时候，持妆一整天又不会化妆，懒得化妆的，就用这款爆火的嘉丽玛虾青素粉底液。",
-    "visual_fact": "",
-    "keyframe_url": null,
-    "issue": "产品信息已有，但「想要过年的时候，持妆一整天又不会化妆，懒得化妆的，就用这款爆」偏泛，没有和具体人群/场景绑定",
-    "before": "想要过年的时候，持妆一整天又不会化妆，懒得化妆的，就用这款爆火的嘉丽玛虾青素粉底液。",
-    "after": "把「想要过年的时候，持妆一整天又不会化妆，懒」的卖点翻译成「对谁、在什么场景有用」，再补一个画面证明",
+    "segment_id": "seg_03",
+    "segment_ids": [
+     "seg_03"
+    ],
+    "index_ref": "seg_03",
+    "stage": "mechanism",
+    "stage_label": "福利机制",
+    "role": "mechanism",
+    "role_label": "福利机制",
+    "transcript": "在包装上是真的有点东西的，延展性很好推，一开感觉立马就融进皮肤，在脸上也很好铺开。",
+    "before": "在包装上是真的有点东西的，延展性很好推，一开感觉立马就融进皮肤，在脸上也很好铺开。",
+    "quote_estimated": false,
+    "quote_source": "segment",
+    "visual_fact": "近景特写口播/展示（产品展示（近景特写，主体占画面较大））",
+    "keyframe_url": "/api/videos/sample-47/index/frames/f00020.jpg",
+    "keyframe_t": 18.87,
+    "issue": "18.58–24.53s 的福利「在包装上是真的有点东西的，延展性很好推，一开感觉立马就融进皮肤，在脸上也很好铺开。」停在赠品名称/活动名，没有把「现在买为什么划算」算给观众看。",
+    "after": "今天在直播间下单，除了正装还送同款小样，算下来更划算，只限这一场。",
     "visual_fix": {
-     "time_range": "29.55-35.41s",
-     "keyframe_url": null,
-     "action": "在 31.3 秒的关键帧上放大/加字幕，突出画面重点"
+     "time_range": "18.58–24.53s",
+     "keyframe_url": "/api/videos/sample-47/index/frames/f00020.jpg",
+     "action": "目前近景特写口播/展示（产品展示（近景特写，主体占画面较大））；把正装和赠品摆到桌面，手指逐一点数，屏幕打出「到手清单」，最后定格价格牌 2 秒，口播把 直播间专属价 和赠品一次说清。"
     },
-    "expected": "观众需要快速知道这是什么产品、对谁有用",
+    "expected": "只报赠品不算账，观众感受不到现在买更划算，进房动力不足。",
     "priority": "P1",
-    "why": "观众需要快速知道这是什么产品、对谁有用"
+    "why": "只报赠品不算账，观众感受不到现在买更划算，进房动力不足。",
+    "estimated": false
    },
    {
     "id": "sa_step_06",
     "time_range": {
-     "start": 35.41,
-     "end": 47.88,
-     "label": "35.41-47.88s"
+     "start": 24.53,
+     "end": 29.55,
+     "label": "24.53–29.55s"
     },
-    "segment_id": null,
+    "segment_id": "seg_04",
+    "segment_ids": [
+     "seg_04"
+    ],
+    "index_ref": "seg_04",
+    "stage": "product",
+    "stage_label": "产品介绍",
     "role": "product",
-    "role_label": "产品与卖点",
-    "transcript": "它比粉膏更轻薄，比气垫更遮瑕，出门涂一层就能搞定，水润透亮肌，里面添加了大半瓶精华，遮瑕提亮的同时还能滋养皮肤，就算大油皮也能拍出无瑕水光肌成模块，还防水，防汗不脱妆。",
-    "visual_fact": "",
-    "keyframe_url": null,
-    "issue": "产品信息已有，但「它比粉膏更轻薄，比气垫更遮瑕，出门涂一层就能搞定，水润透亮肌」偏泛，没有和具体人群/场景绑定",
-    "before": "它比粉膏更轻薄，比气垫更遮瑕，出门涂一层就能搞定，水润透亮肌，里面添加了大半瓶精华，遮瑕提亮的同时还能滋养皮肤，就算大油皮也能拍出无瑕水光肌成模块，还防水，防汗不脱妆。",
-    "after": "把「它比粉膏更轻薄，比气垫更遮瑕，出门涂一层」的卖点翻译成「对谁、在什么场景有用」，再补一个画面证明",
+    "role_label": "产品介绍",
+    "transcript": "拍开之后遮瑕力一层就可以达到七八成拉近看一下粉质妆感很细腻很服帖。",
+    "before": "拍开之后遮瑕力一层就可以达到七八成拉近看一下粉质妆感很细腻很服帖。",
+    "quote_estimated": false,
+    "quote_source": "segment",
+    "visual_fact": "近景特写口播/展示（效果演示/对比画面（近景特写，主体占画面较大））",
+    "keyframe_url": "/api/videos/sample-47/index/frames/f00025.jpg",
+    "keyframe_t": 24.5,
+    "issue": "24.53–29.55s 讲卖点「拍开之后遮瑕力一层就可以达到七八成拉近看一下粉质妆感很细腻很服帖。」，但画面是近景特写口播/展示（效果演示/对比画面（近景特写，主体占画面较大）），看不到实际效果，观众容易觉得只是口播。",
+    "after": "这瓶粉底液我直接上半张脸：拍开之后遮瑕力一层就可以达到七八成拉近看一下粉质妆感很细，你们看前后对比。",
     "visual_fix": {
-     "time_range": "35.41-47.88s",
-     "keyframe_url": null,
-     "action": "在 35.4 秒的关键帧上放大/加字幕，突出画面重点"
+     "time_range": "24.53–29.55s",
+     "keyframe_url": "/api/videos/sample-47/index/frames/f00025.jpg",
+     "action": "目前近景特写口播/展示（效果演示/对比画面（近景特写，主体占画面较大））；在 24.53–29.55s 内补两个特写：手背推开看延展、半脸涂抹看遮瑕，字幕标出「拍开之后遮瑕力一层就可以达到七八成拉近看一下粉质妆感很细」，不要只用口播说卖点。"
     },
-    "expected": "观众需要快速知道这是什么产品、对谁有用",
+    "expected": "只念卖点不给画面，观众只能听不能信，会觉得像广告。",
     "priority": "P1",
-    "why": "观众需要快速知道这是什么产品、对谁有用"
+    "why": "只念卖点不给画面，观众只能听不能信，会觉得像广告。",
+    "estimated": false
    },
    {
     "id": "sa_step_07",
     "time_range": {
-     "start": 47.88,
-     "end": 51.16,
-     "label": "47.88-51.16s"
+     "start": 29.55,
+     "end": 35.41,
+     "label": "29.55–35.41s"
     },
-    "segment_id": null,
-    "role": "cta",
-    "role_label": "进房引导",
-    "transcript": "想要不脱妆，不氧化不暗沉的姐妹，真的可以试试。",
-    "visual_fact": "",
-    "keyframe_url": null,
-    "issue": "结尾「想要不脱妆，不氧化不暗沉的姐妹，真的可以试试。」没有明确的进直播间指令",
-    "before": "想要不脱妆，不氧化不暗沉的姐妹，真的可以试试。",
-    "after": "把结尾「想要不脱妆，不氧化不暗沉的姐妹，真的可以」换成明确动作：点关注+预约，开播进直播间看实物；补一个现在进的理由（权益/时间，未确认不写）",
+    "segment_id": "seg_05",
+    "segment_ids": [
+     "seg_05"
+    ],
+    "index_ref": "seg_05",
+    "stage": "product",
+    "stage_label": "产品介绍",
+    "role": "product",
+    "role_label": "产品介绍",
+    "transcript": "想要过年的时候，持妆一整天又不会化妆，懒得化妆的，就用这款爆火的嘉丽玛虾青素粉底液。",
+    "before": "想要过年的时候，持妆一整天又不会化妆，懒得化妆的，就用这款爆火的嘉丽玛虾青素粉底液。",
+    "quote_estimated": false,
+    "quote_source": "segment",
+    "visual_fact": "近景特写口播/展示（效果演示/对比画面（近景特写，主体占画面较大））",
+    "keyframe_url": "/api/videos/sample-47/index/frames/f00032.jpg",
+    "keyframe_t": 31.3,
+    "issue": "29.55–35.41s 讲卖点「想要过年的时候，持妆一整天又不会化妆，懒得化妆的，就用这款爆火的嘉丽玛虾青素粉底液。」，但画面是近景特写口播/展示（效果演示/对比画面（近景特写，主体占画面较大）），看不到实际效果，观众容易觉得只是口播。",
+    "after": "这瓶粉底液我直接上半张脸：持妆一整天又不会化妆，你们看前后对比。",
     "visual_fix": {
-     "time_range": "47.88-51.16s",
-     "keyframe_url": null,
-     "action": "在 51.1 秒的关键帧上放大/加字幕，突出画面重点"
+     "time_range": "29.55–35.41s",
+     "keyframe_url": "/api/videos/sample-47/index/frames/f00032.jpg",
+     "action": "目前近景特写口播/展示（效果演示/对比画面（近景特写，主体占画面较大））；在 29.55–35.41s 内补两个特写：手背推开看延展、半脸涂抹看遮瑕，字幕标出「持妆一整天又不会化妆」，不要只用口播说卖点。"
     },
-    "expected": "观众需要被明确告知下一步动作",
-    "priority": "P0",
-    "why": "观众需要被明确告知下一步动作"
+    "expected": "只念卖点不给画面，观众只能听不能信，会觉得像广告。",
+    "priority": "P1",
+    "why": "只念卖点不给画面，观众只能听不能信，会觉得像广告。",
+    "estimated": false
    },
    {
     "id": "sa_step_08",
     "time_range": {
-     "start": 51.16,
-     "end": 54.17,
-     "label": "51.16-54.17s"
+     "start": 35.41,
+     "end": 47.88,
+     "label": "35.41–47.88s"
     },
-    "segment_id": null,
+    "segment_id": "seg_06",
+    "segment_ids": [
+     "seg_06"
+    ],
+    "index_ref": "seg_06",
+    "stage": "product",
+    "stage_label": "产品介绍",
+    "role": "product",
+    "role_label": "产品介绍",
+    "transcript": "它比粉膏更轻薄，比气垫更遮瑕，出门涂一层就能搞定，水润透亮肌，里面添加了大半瓶精华，遮瑕提亮的同时还能滋养皮肤，就算大油皮也能拍出无瑕水光肌成模块，还防水，防汗不脱妆。",
+    "before": "它比粉膏更轻薄，比气垫更遮瑕，出门涂一层就能搞定，水润透亮肌，里面添加了大半瓶精华，遮瑕提亮的同时还能滋养皮肤，就算大油皮也能拍出无瑕水光肌成模块，还防水，防汗不脱妆。",
+    "quote_estimated": false,
+    "quote_source": "segment",
+    "visual_fact": "近景特写口播/展示（效果演示/对比画面（近景特写，主体占画面较大））",
+    "keyframe_url": "/api/videos/sample-47/index/frames/f00036.jpg",
+    "keyframe_t": 35.4,
+    "issue": "35.41–47.88s 讲卖点「它比粉膏更轻薄，比气垫更遮瑕，出门涂一层就能搞定，水润透亮肌，里面添加了大半瓶精华，遮瑕提亮…」，但画面是近景特写口播/展示（效果演示/对比画面（近景特写，主体占画面较大）），看不到实际效果，观众容易觉得只是口播。",
+    "after": "这瓶粉底液我直接上半张脸：它比粉膏更轻薄，你们看前后对比。",
+    "visual_fix": {
+     "time_range": "35.41–47.88s",
+     "keyframe_url": "/api/videos/sample-47/index/frames/f00036.jpg",
+     "action": "目前近景特写口播/展示（效果演示/对比画面（近景特写，主体占画面较大））；在 35.41–47.88s 内补两个特写：手背推开看延展、半脸涂抹看遮瑕，字幕标出「它比粉膏更轻薄」，不要只用口播说卖点。"
+    },
+    "expected": "只念卖点不给画面，观众只能听不能信，会觉得像广告。",
+    "priority": "P1",
+    "why": "只念卖点不给画面，观众只能听不能信，会觉得像广告。",
+    "estimated": false
+   },
+   {
+    "id": "sa_step_09",
+    "time_range": {
+     "start": 47.88,
+     "end": 51.16,
+     "label": "47.88–51.16s"
+    },
+    "segment_id": "seg_07",
+    "segment_ids": [
+     "seg_07"
+    ],
+    "index_ref": "seg_07",
+    "stage": "product",
+    "stage_label": "产品介绍",
+    "role": "product",
+    "role_label": "产品介绍",
+    "transcript": "想要不脱妆，不氧化不暗沉的姐妹，真的可以试试。",
+    "before": "想要不脱妆，不氧化不暗沉的姐妹，真的可以试试。",
+    "quote_estimated": false,
+    "quote_source": "segment",
+    "visual_fact": "近景特写口播/展示（产品展示（近景特写，主体占画面较大））",
+    "keyframe_url": "/api/videos/sample-47/index/frames/f00052.jpg",
+    "keyframe_t": 51.13,
+    "issue": "47.88–51.16s 讲卖点「想要不脱妆，不氧化不暗沉的姐妹，真的可以试试。」，但画面是近景特写口播/展示（产品展示（近景特写，主体占画面较大）），看不到实际效果，观众容易觉得只是口播。",
+    "after": "这瓶粉底液我直接上半张脸：想要不脱妆，你们看前后对比。",
+    "visual_fix": {
+     "time_range": "47.88–51.16s",
+     "keyframe_url": "/api/videos/sample-47/index/frames/f00052.jpg",
+     "action": "目前近景特写口播/展示（产品展示（近景特写，主体占画面较大））；在 47.88–51.16s 内补两个特写：手背推开看延展、半脸涂抹看遮瑕，字幕标出「想要不脱妆」，不要只用口播说卖点。"
+    },
+    "expected": "只念卖点不给画面，观众只能听不能信，会觉得像广告。",
+    "priority": "P1",
+    "why": "只念卖点不给画面，观众只能听不能信，会觉得像广告。",
+    "estimated": false
+   },
+   {
+    "id": "sa_step_10",
+    "time_range": {
+     "start": 51.16,
+     "end": 54.27,
+     "label": "51.16–54.27s"
+    },
+    "segment_id": "seg_08",
+    "segment_ids": [
+     "seg_08"
+    ],
+    "index_ref": "seg_08",
+    "stage": "cta",
+    "stage_label": "进房引导",
     "role": "cta",
     "role_label": "进房引导",
     "transcript": "现在直播间还有拍一发六的活动，姐妹们还不冲吗？",
-    "visual_fact": "",
-    "keyframe_url": null,
-    "issue": "已有进房引导，但「现在直播间还有拍一发六的活动，姐妹们还不冲吗？」还缺一个现在就进的理由",
     "before": "现在直播间还有拍一发六的活动，姐妹们还不冲吗？",
-    "after": "在「现在直播间还有拍一发六的活动，姐」前补一个现在就进的理由（正在讲什么/有什么权益，未确认的数字不写）",
+    "quote_estimated": false,
+    "quote_source": "segment",
+    "visual_fact": "近景特写口播/展示（口播引导画面（近景特写，主体占画面较大））",
+    "keyframe_url": "/api/videos/sample-47/index/frames/f00054.jpg",
+    "keyframe_t": 53.17,
+    "issue": "结尾 51.16–54.27s 的「现在直播间还有拍一发六的活动，姐妹们还不冲吗？」没有明确告诉观众下一步去哪，进房动作偏弱。",
+    "after": "想试的姐妹点左下角进直播间，报「视频」领今天的专属价，晚了就恢复原价。",
     "visual_fix": {
-     "time_range": "51.16-54.17s",
-     "keyframe_url": null,
-     "action": "在 51.1 秒的关键帧上放大/加字幕，突出画面重点"
+     "time_range": "51.16–54.27s",
+     "keyframe_url": "/api/videos/sample-47/index/frames/f00054.jpg",
+     "action": "目前近景特写口播/展示（口播引导画面（近景特写，主体占画面较大））；换成直播间入口录屏或主播招手画面，左下角加箭头贴片，字幕打「点左下角进直播间」，口播同步说「报视频领专属价」。"
     },
-    "expected": "明确的下一步动作能减少观众流失",
-    "priority": "P1",
-    "why": "明确的下一步动作能减少观众流失"
+    "expected": "结尾没有明确动作，观众看完就滑走，不会进直播间。",
+    "priority": "P0",
+    "why": "结尾没有明确动作，观众看完就滑走，不会进直播间。",
+    "estimated": false
    }
   ],
   "structured_advice": {
-   "summary": "这条视频的内容导流力是 61.1 分（建议重做）；最值得先改的是「证明充分但缺少明确购买理由」——补 2 类机制（赠品/价格/限时）并给出算式；优先改：开头这句「这次不拍佳丽马虾青素粉底液，你就真的亏大了。」没有点名人群或具体问题，观众缺少停下来的理由。",
+   "summary": "全片 54.27 秒共 10 段，已覆盖 100%。钩子没留住人：开头 0–5s 没有先点名人群或问题；福利没有算账：只报活动名，观众感受不到划算；进房引导偏弱：结尾只说了「现在直播间还有拍一发六的活动，姐妹们…」，没说去哪、怎么进。先按时间轴从开头钩子和结尾进房引导改起。",
    "steps": [
     {
      "order": 1,
-     "time_range": "3.12-6.06s",
-     "start": 3.12,
-     "end": 6.06,
+     "id": "step_01",
+     "start": 0.0,
+     "end": 3.12,
+     "time_range": "0–3.12s",
+     "time_range_obj": {
+      "start": 0.0,
+      "end": 3.12,
+      "label": "0–3.12s"
+     },
+     "segment_id": "seg_head_01",
+     "segment_ids": [
+      "seg_head_01"
+     ],
+     "index_ref": "seg_head_01",
+     "stage": "hook",
+     "stage_label": "钩子",
      "role": "hook",
      "quote": "这次不拍佳丽马虾青素粉底液，你就真的亏大了。",
-     "issue": "开头这句「这次不拍佳丽马虾青素粉底液，你就真的亏大了。」没有点名人群或具体问题，观众缺少停下来的理由",
-     "rewrite": "把开头改成点名人群+问题：例如「目标人群、这次不拍佳丽马虾青素粉底液，你就真的亏大…」；先给结果/冲突，再展开",
-     "visual": "在 4.2 秒的关键帧上放大/加字幕，突出画面重点",
-     "why": "前 3 秒决定观众是否继续看，点名人群+问题比平铺直叙更有效",
-     "priority": "P0"
+     "quote_estimated": false,
+     "quote_source": "segment",
+     "issue": "开头 0–3.12s 用「这次不拍佳丽马虾青素粉底液，你就真的亏大了。」直接讲产品/促销，没有先点名人群或问题，观众刷到不知道这条跟自己有什么关系。",
+     "rewrite": "先别划走，被脱妆困扰的姐妹，我用这瓶粉底液上脸给你看。",
+     "visual": "现在画面是近景特写口播/展示（自动补齐：开场缺少画面/口播，沿用第一句台词自动补齐）；改成：开头 0–3.12s 先拍手拿粉底液按一泵在手背，镜头推近看质地，再切半脸暗沉对比，字幕只打「脱妆看这里，实测给你看」，前 2 秒不报价格。",
+     "why": "前 5 秒不点名人群，观众没有停下来的理由，很容易直接划走。",
+     "priority": "P0",
+     "keyframe_t": 4.17,
+     "keyframe_url": "/api/videos/sample-47/index/frames/f00005.jpg",
+     "visual_fact": "近景特写口播/展示（自动补齐：开场缺少画面/口播，沿用第一句台词自动补齐）",
+     "estimated": true
     },
     {
      "order": 2,
-     "time_range": "6.06-18.58s",
-     "start": 6.06,
-     "end": 18.58,
-     "role": "product",
-     "quote": "拍一瓶粉底液直接带走这么多，承包你一年的清透底妆，现在下单送10ml粉底液，中样送嘎嘎大粉扑，送全色号是色卡送来直播间活动，下周可就没有了，赶码持妆36个小时啊，直接给你用。",
-     "issue": "产品信息已有，但「拍一瓶粉底液直接带走这么多，承包你一年的清透底妆，现在下单送」偏泛，没有和具体人群/场景绑定",
-     "rewrite": "把「拍一瓶粉底液直接带走这么多，承包你一年的」的卖点翻译成「对谁、在什么场景有用」，再补一个画面证明",
-     "visual": "在 7 秒的关键帧上放大/加字幕，突出画面重点",
-     "why": "观众需要快速知道这是什么产品、对谁有用",
-     "priority": "P1"
+     "id": "step_02",
+     "start": 3.12,
+     "end": 5.0,
+     "time_range": "3.12–5s",
+     "time_range_obj": {
+      "start": 3.12,
+      "end": 5.0,
+      "label": "3.12–5s"
+     },
+     "segment_id": "seg_01_hook",
+     "segment_ids": [
+      "seg_01_hook"
+     ],
+     "index_ref": "seg_01_hook",
+     "stage": "hook",
+     "stage_label": "钩子",
+     "role": "hook",
+     "quote": "这次不拍佳丽马虾青素粉底液，你就真的亏大了。",
+     "quote_estimated": false,
+     "quote_source": "segment",
+     "issue": "开头 3.12–5s 用「这次不拍佳丽马虾青素粉底液，你就真的亏大了。」直接讲产品/促销，没有先点名人群或问题，观众刷到不知道这条跟自己有什么关系。",
+     "rewrite": "先别划走，被脱妆困扰的姐妹，我用这瓶粉底液上脸给你看。",
+     "visual": "现在画面是近景特写口播/展示（开场口播（近景特写，主体占画面较大））；改成：开头 3.12–5s 先拍手拿粉底液按一泵在手背，镜头推近看质地，再切半脸暗沉对比，字幕只打「脱妆看这里，实测给你看」，前 2 秒不报价格。",
+     "why": "前 5 秒不点名人群，观众没有停下来的理由，很容易直接划走。",
+     "priority": "P0",
+     "keyframe_t": 4.17,
+     "keyframe_url": "/api/videos/sample-47/index/frames/f00005.jpg",
+     "visual_fact": "近景特写口播/展示（开场口播（近景特写，主体占画面较大））",
+     "estimated": false
     },
     {
      "order": 3,
-     "time_range": "18.58-24.53s",
-     "start": 18.58,
-     "end": 24.53,
-     "role": "cta",
-     "quote": "在包装上是真的有点东西的，延展性很好推，一开感觉立马就融进皮肤，在脸上也很好铺开。",
-     "issue": "结尾「在包装上是真的有点东西的，延展性很好推，一开感觉立马就融进皮肤，在脸上也」没有明确的进直播间指令",
-     "rewrite": "把结尾「在包装上是真的有点东西的，延展性很好推，」换成明确动作：点关注+预约，开播进直播间看实物；补一个现在进的理由（权益/时间，未确认不写）",
-     "visual": "在 18.9 秒的关键帧上放大/加字幕，突出画面重点",
-     "why": "观众需要被明确告知下一步动作",
-     "priority": "P0"
+     "id": "step_03",
+     "start": 5.0,
+     "end": 6.06,
+     "time_range": "5–6.06s",
+     "time_range_obj": {
+      "start": 5.0,
+      "end": 6.06,
+      "label": "5–6.06s"
+     },
+     "segment_id": "seg_01_after",
+     "segment_ids": [
+      "seg_01_after"
+     ],
+     "index_ref": "seg_01_after",
+     "stage": "product",
+     "stage_label": "产品介绍",
+     "role": "product",
+     "quote": "这次不拍佳丽马虾青素粉底液，你就真的亏大了。",
+     "quote_estimated": true,
+     "quote_source": "nearest_transcript",
+     "issue": "5–6.06s 讲卖点「这次不拍佳丽马虾青素粉底液，你就真的亏大了。」，但画面是近景特写口播/展示（自动补齐：钩子窗后的延续画面（原段 3.12–6.06s）），看不到实际效果，观众容易觉得只是口播。",
+     "rewrite": "这瓶粉底液我直接上半张脸：遮瑕提亮、清透不厚重，你们看前后对比。",
+     "visual": "目前近景特写口播/展示（自动补齐：钩子窗后的延续画面（原段 3.12–6.06s））；在 5–6.06s 内补两个特写：手背推开看延展、半脸涂抹看遮瑕，字幕标出「遮瑕提亮、清透不厚重」，不要只用口播说卖点。",
+     "why": "只念卖点不给画面，观众只能听不能信，会觉得像广告。",
+     "priority": "P1",
+     "keyframe_t": 4.17,
+     "keyframe_url": "/api/videos/sample-47/index/frames/f00005.jpg",
+     "visual_fact": "近景特写口播/展示（自动补齐：钩子窗后的延续画面（原段 3.12–6.06s））",
+     "estimated": true
     },
     {
      "order": 4,
-     "time_range": "24.53-29.55s",
-     "start": 24.53,
-     "end": 29.55,
-     "role": "product",
-     "quote": "拍开之后遮瑕力一层就可以达到七八成拉近看一下粉质妆感很细腻很服帖。",
-     "issue": "产品信息已有，但「拍开之后遮瑕力一层就可以达到七八成拉近看一下粉质妆感很细腻很」偏泛，没有和具体人群/场景绑定",
-     "rewrite": "把「拍开之后遮瑕力一层就可以达到七八成拉近看」的卖点翻译成「对谁、在什么场景有用」，再补一个画面证明",
-     "visual": "在 24.5 秒的关键帧上放大/加字幕，突出画面重点",
-     "why": "观众需要快速知道这是什么产品、对谁有用",
-     "priority": "P1"
+     "id": "step_04",
+     "start": 6.06,
+     "end": 18.58,
+     "time_range": "6.06–18.58s",
+     "time_range_obj": {
+      "start": 6.06,
+      "end": 18.58,
+      "label": "6.06–18.58s"
+     },
+     "segment_id": "seg_02",
+     "segment_ids": [
+      "seg_02"
+     ],
+     "index_ref": "seg_02",
+     "stage": "mechanism",
+     "stage_label": "福利机制",
+     "role": "mechanism",
+     "quote": "拍一瓶粉底液直接带走这么多，承包你一年的清透底妆，现在下单送10ml粉底液，中样送嘎嘎大粉扑，送全色号是色卡送来直播间活动，下周可就没有了，赶码持妆36个小时啊，直接给你用。",
+     "quote_estimated": false,
+     "quote_source": "segment",
+     "issue": "6.06–18.58s 的福利「拍一瓶粉底液直接带走这么多，承包你一年的清透底妆，现在下单送10ml粉底液，中样送嘎嘎大粉扑…」停在赠品名称/活动名，没有把「现在买为什么划算」算给观众看。",
+     "rewrite": "今天在直播间下单，除了正装还送10ml粉底液，中样送嘎嘎大粉扑，算下来更划算，只限这一场。",
+     "visual": "目前近景特写口播/展示（口播引导画面（近景特写，主体占画面较大））；把正装和赠品摆到桌面，手指逐一点数，屏幕打出「到手清单」，最后定格价格牌 2 秒，口播把 直播间专属价 和赠品一次说清。",
+     "why": "只报赠品不算账，观众感受不到现在买更划算，进房动力不足。",
+     "priority": "P1",
+     "keyframe_t": 7.03,
+     "keyframe_url": "/api/videos/sample-47/index/frames/f00008.jpg",
+     "visual_fact": "近景特写口播/展示（口播引导画面（近景特写，主体占画面较大））",
+     "estimated": false
     },
     {
      "order": 5,
-     "time_range": "29.55-35.41s",
-     "start": 29.55,
-     "end": 35.41,
-     "role": "product",
-     "quote": "想要过年的时候，持妆一整天又不会化妆，懒得化妆的，就用这款爆火的嘉丽玛虾青素粉底液。",
-     "issue": "产品信息已有，但「想要过年的时候，持妆一整天又不会化妆，懒得化妆的，就用这款爆」偏泛，没有和具体人群/场景绑定",
-     "rewrite": "把「想要过年的时候，持妆一整天又不会化妆，懒」的卖点翻译成「对谁、在什么场景有用」，再补一个画面证明",
-     "visual": "在 31.3 秒的关键帧上放大/加字幕，突出画面重点",
-     "why": "观众需要快速知道这是什么产品、对谁有用",
-     "priority": "P1"
+     "id": "step_05",
+     "start": 18.58,
+     "end": 24.53,
+     "time_range": "18.58–24.53s",
+     "time_range_obj": {
+      "start": 18.58,
+      "end": 24.53,
+      "label": "18.58–24.53s"
+     },
+     "segment_id": "seg_03",
+     "segment_ids": [
+      "seg_03"
+     ],
+     "index_ref": "seg_03",
+     "stage": "mechanism",
+     "stage_label": "福利机制",
+     "role": "mechanism",
+     "quote": "在包装上是真的有点东西的，延展性很好推，一开感觉立马就融进皮肤，在脸上也很好铺开。",
+     "quote_estimated": false,
+     "quote_source": "segment",
+     "issue": "18.58–24.53s 的福利「在包装上是真的有点东西的，延展性很好推，一开感觉立马就融进皮肤，在脸上也很好铺开。」停在赠品名称/活动名，没有把「现在买为什么划算」算给观众看。",
+     "rewrite": "今天在直播间下单，除了正装还送同款小样，算下来更划算，只限这一场。",
+     "visual": "目前近景特写口播/展示（产品展示（近景特写，主体占画面较大））；把正装和赠品摆到桌面，手指逐一点数，屏幕打出「到手清单」，最后定格价格牌 2 秒，口播把 直播间专属价 和赠品一次说清。",
+     "why": "只报赠品不算账，观众感受不到现在买更划算，进房动力不足。",
+     "priority": "P1",
+     "keyframe_t": 18.87,
+     "keyframe_url": "/api/videos/sample-47/index/frames/f00020.jpg",
+     "visual_fact": "近景特写口播/展示（产品展示（近景特写，主体占画面较大））",
+     "estimated": false
     },
     {
      "order": 6,
-     "time_range": "35.41-47.88s",
-     "start": 35.41,
-     "end": 47.88,
+     "id": "step_06",
+     "start": 24.53,
+     "end": 29.55,
+     "time_range": "24.53–29.55s",
+     "time_range_obj": {
+      "start": 24.53,
+      "end": 29.55,
+      "label": "24.53–29.55s"
+     },
+     "segment_id": "seg_04",
+     "segment_ids": [
+      "seg_04"
+     ],
+     "index_ref": "seg_04",
+     "stage": "product",
+     "stage_label": "产品介绍",
      "role": "product",
-     "quote": "它比粉膏更轻薄，比气垫更遮瑕，出门涂一层就能搞定，水润透亮肌，里面添加了大半瓶精华，遮瑕提亮的同时还能滋养皮肤，就算大油皮也能拍出无瑕水光肌成模块，还防水，防汗不脱妆。",
-     "issue": "产品信息已有，但「它比粉膏更轻薄，比气垫更遮瑕，出门涂一层就能搞定，水润透亮肌」偏泛，没有和具体人群/场景绑定",
-     "rewrite": "把「它比粉膏更轻薄，比气垫更遮瑕，出门涂一层」的卖点翻译成「对谁、在什么场景有用」，再补一个画面证明",
-     "visual": "在 35.4 秒的关键帧上放大/加字幕，突出画面重点",
-     "why": "观众需要快速知道这是什么产品、对谁有用",
-     "priority": "P1"
+     "quote": "拍开之后遮瑕力一层就可以达到七八成拉近看一下粉质妆感很细腻很服帖。",
+     "quote_estimated": false,
+     "quote_source": "segment",
+     "issue": "24.53–29.55s 讲卖点「拍开之后遮瑕力一层就可以达到七八成拉近看一下粉质妆感很细腻很服帖。」，但画面是近景特写口播/展示（效果演示/对比画面（近景特写，主体占画面较大）），看不到实际效果，观众容易觉得只是口播。",
+     "rewrite": "这瓶粉底液我直接上半张脸：拍开之后遮瑕力一层就可以达到七八成拉近看一下粉质妆感很细，你们看前后对比。",
+     "visual": "目前近景特写口播/展示（效果演示/对比画面（近景特写，主体占画面较大））；在 24.53–29.55s 内补两个特写：手背推开看延展、半脸涂抹看遮瑕，字幕标出「拍开之后遮瑕力一层就可以达到七八成拉近看一下粉质妆感很细」，不要只用口播说卖点。",
+     "why": "只念卖点不给画面，观众只能听不能信，会觉得像广告。",
+     "priority": "P1",
+     "keyframe_t": 24.5,
+     "keyframe_url": "/api/videos/sample-47/index/frames/f00025.jpg",
+     "visual_fact": "近景特写口播/展示（效果演示/对比画面（近景特写，主体占画面较大））",
+     "estimated": false
     },
     {
      "order": 7,
-     "time_range": "47.88-51.16s",
-     "start": 47.88,
-     "end": 51.16,
-     "role": "cta",
-     "quote": "想要不脱妆，不氧化不暗沉的姐妹，真的可以试试。",
-     "issue": "结尾「想要不脱妆，不氧化不暗沉的姐妹，真的可以试试。」没有明确的进直播间指令",
-     "rewrite": "把结尾「想要不脱妆，不氧化不暗沉的姐妹，真的可以」换成明确动作：点关注+预约，开播进直播间看实物；补一个现在进的理由（权益/时间，未确认不写）",
-     "visual": "在 51.1 秒的关键帧上放大/加字幕，突出画面重点",
-     "why": "观众需要被明确告知下一步动作",
-     "priority": "P0"
+     "id": "step_07",
+     "start": 29.55,
+     "end": 35.41,
+     "time_range": "29.55–35.41s",
+     "time_range_obj": {
+      "start": 29.55,
+      "end": 35.41,
+      "label": "29.55–35.41s"
+     },
+     "segment_id": "seg_05",
+     "segment_ids": [
+      "seg_05"
+     ],
+     "index_ref": "seg_05",
+     "stage": "product",
+     "stage_label": "产品介绍",
+     "role": "product",
+     "quote": "想要过年的时候，持妆一整天又不会化妆，懒得化妆的，就用这款爆火的嘉丽玛虾青素粉底液。",
+     "quote_estimated": false,
+     "quote_source": "segment",
+     "issue": "29.55–35.41s 讲卖点「想要过年的时候，持妆一整天又不会化妆，懒得化妆的，就用这款爆火的嘉丽玛虾青素粉底液。」，但画面是近景特写口播/展示（效果演示/对比画面（近景特写，主体占画面较大）），看不到实际效果，观众容易觉得只是口播。",
+     "rewrite": "这瓶粉底液我直接上半张脸：持妆一整天又不会化妆，你们看前后对比。",
+     "visual": "目前近景特写口播/展示（效果演示/对比画面（近景特写，主体占画面较大））；在 29.55–35.41s 内补两个特写：手背推开看延展、半脸涂抹看遮瑕，字幕标出「持妆一整天又不会化妆」，不要只用口播说卖点。",
+     "why": "只念卖点不给画面，观众只能听不能信，会觉得像广告。",
+     "priority": "P1",
+     "keyframe_t": 31.3,
+     "keyframe_url": "/api/videos/sample-47/index/frames/f00032.jpg",
+     "visual_fact": "近景特写口播/展示（效果演示/对比画面（近景特写，主体占画面较大））",
+     "estimated": false
     },
     {
      "order": 8,
-     "time_range": "51.16-54.17s",
+     "id": "step_08",
+     "start": 35.41,
+     "end": 47.88,
+     "time_range": "35.41–47.88s",
+     "time_range_obj": {
+      "start": 35.41,
+      "end": 47.88,
+      "label": "35.41–47.88s"
+     },
+     "segment_id": "seg_06",
+     "segment_ids": [
+      "seg_06"
+     ],
+     "index_ref": "seg_06",
+     "stage": "product",
+     "stage_label": "产品介绍",
+     "role": "product",
+     "quote": "它比粉膏更轻薄，比气垫更遮瑕，出门涂一层就能搞定，水润透亮肌，里面添加了大半瓶精华，遮瑕提亮的同时还能滋养皮肤，就算大油皮也能拍出无瑕水光肌成模块，还防水，防汗不脱妆。",
+     "quote_estimated": false,
+     "quote_source": "segment",
+     "issue": "35.41–47.88s 讲卖点「它比粉膏更轻薄，比气垫更遮瑕，出门涂一层就能搞定，水润透亮肌，里面添加了大半瓶精华，遮瑕提亮…」，但画面是近景特写口播/展示（效果演示/对比画面（近景特写，主体占画面较大）），看不到实际效果，观众容易觉得只是口播。",
+     "rewrite": "这瓶粉底液我直接上半张脸：它比粉膏更轻薄，你们看前后对比。",
+     "visual": "目前近景特写口播/展示（效果演示/对比画面（近景特写，主体占画面较大））；在 35.41–47.88s 内补两个特写：手背推开看延展、半脸涂抹看遮瑕，字幕标出「它比粉膏更轻薄」，不要只用口播说卖点。",
+     "why": "只念卖点不给画面，观众只能听不能信，会觉得像广告。",
+     "priority": "P1",
+     "keyframe_t": 35.4,
+     "keyframe_url": "/api/videos/sample-47/index/frames/f00036.jpg",
+     "visual_fact": "近景特写口播/展示（效果演示/对比画面（近景特写，主体占画面较大））",
+     "estimated": false
+    },
+    {
+     "order": 9,
+     "id": "step_09",
+     "start": 47.88,
+     "end": 51.16,
+     "time_range": "47.88–51.16s",
+     "time_range_obj": {
+      "start": 47.88,
+      "end": 51.16,
+      "label": "47.88–51.16s"
+     },
+     "segment_id": "seg_07",
+     "segment_ids": [
+      "seg_07"
+     ],
+     "index_ref": "seg_07",
+     "stage": "product",
+     "stage_label": "产品介绍",
+     "role": "product",
+     "quote": "想要不脱妆，不氧化不暗沉的姐妹，真的可以试试。",
+     "quote_estimated": false,
+     "quote_source": "segment",
+     "issue": "47.88–51.16s 讲卖点「想要不脱妆，不氧化不暗沉的姐妹，真的可以试试。」，但画面是近景特写口播/展示（产品展示（近景特写，主体占画面较大）），看不到实际效果，观众容易觉得只是口播。",
+     "rewrite": "这瓶粉底液我直接上半张脸：想要不脱妆，你们看前后对比。",
+     "visual": "目前近景特写口播/展示（产品展示（近景特写，主体占画面较大））；在 47.88–51.16s 内补两个特写：手背推开看延展、半脸涂抹看遮瑕，字幕标出「想要不脱妆」，不要只用口播说卖点。",
+     "why": "只念卖点不给画面，观众只能听不能信，会觉得像广告。",
+     "priority": "P1",
+     "keyframe_t": 51.13,
+     "keyframe_url": "/api/videos/sample-47/index/frames/f00052.jpg",
+     "visual_fact": "近景特写口播/展示（产品展示（近景特写，主体占画面较大））",
+     "estimated": false
+    },
+    {
+     "order": 10,
+     "id": "step_10",
      "start": 51.16,
-     "end": 54.17,
+     "end": 54.27,
+     "time_range": "51.16–54.27s",
+     "time_range_obj": {
+      "start": 51.16,
+      "end": 54.27,
+      "label": "51.16–54.27s"
+     },
+     "segment_id": "seg_08",
+     "segment_ids": [
+      "seg_08"
+     ],
+     "index_ref": "seg_08",
+     "stage": "cta",
+     "stage_label": "进房引导",
      "role": "cta",
      "quote": "现在直播间还有拍一发六的活动，姐妹们还不冲吗？",
-     "issue": "已有进房引导，但「现在直播间还有拍一发六的活动，姐妹们还不冲吗？」还缺一个现在就进的理由",
-     "rewrite": "在「现在直播间还有拍一发六的活动，姐」前补一个现在就进的理由（正在讲什么/有什么权益，未确认的数字不写）",
-     "visual": "在 51.1 秒的关键帧上放大/加字幕，突出画面重点",
-     "why": "明确的下一步动作能减少观众流失",
-     "priority": "P1"
+     "quote_estimated": false,
+     "quote_source": "segment",
+     "issue": "结尾 51.16–54.27s 的「现在直播间还有拍一发六的活动，姐妹们还不冲吗？」没有明确告诉观众下一步去哪，进房动作偏弱。",
+     "rewrite": "想试的姐妹点左下角进直播间，报「视频」领今天的专属价，晚了就恢复原价。",
+     "visual": "目前近景特写口播/展示（口播引导画面（近景特写，主体占画面较大））；换成直播间入口录屏或主播招手画面，左下角加箭头贴片，字幕打「点左下角进直播间」，口播同步说「报视频领专属价」。",
+     "why": "结尾没有明确动作，观众看完就滑走，不会进直播间。",
+     "priority": "P0",
+     "keyframe_t": 53.17,
+     "keyframe_url": "/api/videos/sample-47/index/frames/f00054.jpg",
+     "visual_fact": "近景特写口播/展示（口播引导画面（近景特写，主体占画面较大））",
+     "estimated": false
     }
    ],
-   "generated_by": "rule"
+   "generated_by": "rule",
+   "coverage": {
+    "duration_s": 54.27,
+    "covered_s": 54.27,
+    "coverage_pct": 100.0,
+    "gaps": [
+     {
+      "start": 0.0,
+      "end": 3.12,
+      "reason": "开场自动补齐",
+      "estimated": true,
+      "label": "0–3.12s"
+     },
+     {
+      "start": 54.17,
+      "end": 54.27,
+      "reason": "结尾自动补齐到视频结束",
+      "estimated": true,
+      "label": "54.17–54.27s"
+     }
+    ],
+    "segments_n": 10,
+    "estimated_segments": 2,
+    "hook_end": 5.0,
+    "first_start": 0.0,
+    "last_end": 54.27
+   }
   },
+  "stages": [
+   {
+    "id": "hook",
+    "order": 1,
+    "label": "钩子",
+    "present": true,
+    "missing": false,
+    "start": 0.0,
+    "end": 5.0,
+    "segment_ids": [
+     "seg_head_01",
+     "seg_01_hook"
+    ],
+    "transcript": "这次不拍佳丽马虾青素粉底液，你就真的亏大了。",
+    "visual": "近景特写口播/展示（自动补齐：开场缺少画面/口播，沿用第一句台词自动补齐）；近景特写口播/展示（开场口播（近景特写，主体占画面较大））",
+    "summary": "开场 0–5 秒用「这次不拍佳丽马虾青素粉底液，你就真的亏大了。 这次不拍佳丽马虾青素粉底液，你就真的亏大了。」开场，负责让目标人群停下来。",
+    "estimated": true
+   },
+   {
+    "id": "product",
+    "order": 2,
+    "label": "产品介绍",
+    "present": true,
+    "missing": false,
+    "start": 5.0,
+    "end": 51.16,
+    "segment_ids": [
+     "seg_01_after",
+     "seg_04",
+     "seg_05",
+     "seg_06",
+     "seg_07"
+    ],
+    "transcript": "拍开之后遮瑕力一层就可以达到七八成拉近看一下粉质妆感很细腻很服帖。想要过年的时候，持妆一整天又不会化妆，懒得化妆的，就用这款爆火的嘉丽玛虾青素粉底液。它比粉膏更轻薄，比气垫更遮瑕，出门涂一层就能搞定，水润透亮肌，里面添加了大半瓶精华，遮瑕提亮的同时还能滋养皮肤，就算大油皮也能拍出无瑕水光肌成模块，还防水，防汗不脱妆。想要不脱妆，不氧化不暗沉的姐妹，真的可以试试。",
+    "visual": "近景特写口播/展示（自动补齐：钩子窗后的延续画面（原段 3.12–6.06s））；近景特写口播/展示（效果演示/对比画面（近景特写，主体占画面较大））；近景特写口播/展示（效果演示/对比画面（近景特写，主体占画面较大））；近景特写口播/展示（效果演示/对比画面（近景特写，主体占画面较大））；近景特写口播/展示（产品展示（近景特写，主体占画面较大））",
+    "summary": "5–51.16 秒讲产品：「拍开之后遮瑕力一层就可以达到七八成拉近看一下粉质妆感很细腻很服帖。 想要过年的时候，持妆一整…」，负责把卖点讲清楚、给到可信理由。",
+    "estimated": true
+   },
+   {
+    "id": "mechanism",
+    "order": 3,
+    "label": "福利机制",
+    "present": true,
+    "missing": false,
+    "start": 6.06,
+    "end": 24.53,
+    "segment_ids": [
+     "seg_02",
+     "seg_03"
+    ],
+    "transcript": "拍一瓶粉底液直接带走这么多，承包你一年的清透底妆，现在下单送10ml粉底液，中样送嘎嘎大粉扑，送全色号是色卡送来直播间活动，下周可就没有了，赶码持妆36个小时啊，直接给你用。在包装上是真的有点东西的，延展性很好推，一开感觉立马就融进皮肤，在脸上也很好铺开。",
+    "visual": "近景特写口播/展示（口播引导画面（近景特写，主体占画面较大））；近景特写口播/展示（产品展示（近景特写，主体占画面较大））",
+    "summary": "6.06–24.53 秒讲福利：「拍一瓶粉底液直接带走这么多，承包你一年的清透底妆，现在下单送10ml粉底液，中样送嘎嘎大粉扑…」，要让观众清楚现在买为什么划算。",
+    "estimated": false
+   },
+   {
+    "id": "cta",
+    "order": 4,
+    "label": "进房引导",
+    "present": true,
+    "missing": false,
+    "start": 51.16,
+    "end": 54.27,
+    "segment_ids": [
+     "seg_08"
+    ],
+    "transcript": "现在直播间还有拍一发六的活动，姐妹们还不冲吗？",
+    "visual": "近景特写口播/展示（口播引导画面（近景特写，主体占画面较大））",
+    "summary": "51.16–54.27 秒做进房引导：「现在直播间还有拍一发六的活动，姐妹们还不冲吗？」，负责把观众送进直播间。",
+    "estimated": false
+   }
+  ],
+  "coverage": {
+   "duration_s": 54.27,
+   "covered_s": 54.27,
+   "coverage_pct": 100.0,
+   "gaps": [
+    {
+     "start": 0.0,
+     "end": 3.12,
+     "reason": "开场自动补齐",
+     "estimated": true,
+     "label": "0–3.12s"
+    },
+    {
+     "start": 54.17,
+     "end": 54.27,
+     "reason": "结尾自动补齐到视频结束",
+     "estimated": true,
+     "label": "54.17–54.27s"
+    }
+   ],
+   "segments_n": 10,
+   "estimated_segments": 2,
+   "hook_end": 5.0,
+   "first_start": 0.0,
+   "last_end": 54.27
+  },
+  "missing_stages": [],
+  "stage_analysis": {
+   "hook": {
+    "present": true,
+    "missing": false,
+    "start": 0.0,
+    "end": 5.0,
+    "summary": "开场 0–5 秒用「这次不拍佳丽马虾青素粉底液，你就真的亏大了。 这次不拍佳丽马虾青素粉底液，你就真的亏大了。」开场，负责让目标人群停下来。",
+    "segment_ids": [
+     "seg_head_01",
+     "seg_01_hook"
+    ]
+   },
+   "product": {
+    "present": true,
+    "missing": false,
+    "start": 5.0,
+    "end": 51.16,
+    "summary": "5–51.16 秒讲产品：「拍开之后遮瑕力一层就可以达到七八成拉近看一下粉质妆感很细腻很服帖。 想要过年的时候，持妆一整…」，负责把卖点讲清楚、给到可信理由。",
+    "segment_ids": [
+     "seg_01_after",
+     "seg_04",
+     "seg_05",
+     "seg_06",
+     "seg_07"
+    ]
+   },
+   "mechanism": {
+    "present": true,
+    "missing": false,
+    "start": 6.06,
+    "end": 24.53,
+    "summary": "6.06–24.53 秒讲福利：「拍一瓶粉底液直接带走这么多，承包你一年的清透底妆，现在下单送10ml粉底液，中样送嘎嘎大粉扑…」，要让观众清楚现在买为什么划算。",
+    "segment_ids": [
+     "seg_02",
+     "seg_03"
+    ]
+   },
+   "cta": {
+    "present": true,
+    "missing": false,
+    "start": 51.16,
+    "end": 54.27,
+    "summary": "51.16–54.27 秒做进房引导：「现在直播间还有拍一发六的活动，姐妹们还不冲吗？」，负责把观众送进直播间。",
+    "segment_ids": [
+     "seg_08"
+    ]
+   }
+  },
+  "missing_stage_advice": [],
+  "key_reasons": [
+   {
+    "id": "reason_01",
+    "title": "钩子没留住人：开头 0–5s 没有先点名人群或问题",
+    "detail": "0–5s 原话是「这次不拍佳丽马虾青素粉底液，你就真的亏大了。」，观众刷到只听到产品名和促销，不知道这条跟自己有什么关系，很容易划走。先把第一句改成「先别划走，被卡粉脱妆困扰的姐妹，我用这瓶粉底液上脸给你看」，前 5 秒只做一件事：让目标人群停下来。",
+    "severity": "high",
+    "evidence": {
+     "time_window": {
+      "start": 0.0,
+      "end": 5.0,
+      "label": "0–5s"
+     },
+     "segment_id": "seg_head_01",
+     "quote": "这次不拍佳丽马虾青素粉底液，你就真的亏大了。",
+     "stage": "hook"
+    }
+   },
+   {
+    "id": "reason_02",
+    "title": "福利没有算账：只报活动名，观众感受不到划算",
+    "detail": "6.06–18.58s 原话是「拍一瓶粉底液直接带走这么多，承包你一年的清透底妆，现在下单送10ml粉底液，中样送嘎嘎大…」，只报了活动和赠品名称，没有把「到手几件、合多少钱」算给观众看。补一句「拍一瓶到手一瓶再送小样，算下来一件不到 30」，让观众一眼知道现在买更划算。",
+    "severity": "high",
+    "evidence": {
+     "time_window": {
+      "start": 6.06,
+      "end": 18.58,
+      "label": "6.06–18.58s"
+     },
+     "segment_id": "seg_01_after",
+     "quote": "拍一瓶粉底液直接带走这么多，承包你一年的清透底妆，现在下单送10ml粉底液，中样送嘎嘎大…",
+     "stage": "product"
+    }
+   },
+   {
+    "id": "reason_03",
+    "title": "进房引导偏弱：结尾只说了「现在直播间还有拍一发六的活动，姐妹们…」，没说去哪、怎么进",
+    "detail": "51.16–54.27 秒原话是「现在直播间还有拍一发六的活动，姐妹们还不冲吗？」，观众听完只知道可以试，却不知道要进直播间、点哪里、报什么。把结尾改成「点左下角进直播间，报「视频」领专属价」，并给左下角加箭头贴片，让动作一眼可见。",
+    "severity": "mid",
+    "evidence": {
+     "time_window": {
+      "start": 51.16,
+      "end": 54.27,
+      "label": "51.16–54.27s"
+     },
+     "segment_id": "seg_08",
+     "quote": "现在直播间还有拍一发六的活动，姐妹们还不冲吗？",
+     "stage": "cta"
+    }
+   }
+  ],
+  "summary": "全片 54.27 秒共 10 段，已覆盖 100%。钩子没留住人：开头 0–5s 没有先点名人群或问题；福利没有算账：只报活动名，观众感受不到划算；进房引导偏弱：结尾只说了「现在直播间还有拍一发六的活动，姐妹们…」，没说去哪、怎么进。先按时间轴从开头钩子和结尾进房引导改起。",
   "glossary": [
    {
     "id": "content_power",
@@ -908,8 +1732,8 @@
     "label": "机制力",
     "definition": "有没有给出“现在买”的理由",
     "how_to_judge": "看赠品、价格、限时或保障有没有讲清楚。",
-    "for_value": "本片有 2 段讲到权益/机制，例如「拍一瓶粉底液直接带走这么多，承包你一年的清透底妆，现在下单送10ml粉底…」",
-    "current_value": "本片有 2 段讲到权益/机制，例如「拍一瓶粉底液直接带走这么多，承包你一年的清透底妆，现在下单送10ml粉底…」",
+    "for_value": "本片有 3 段讲到权益/机制，例如「拍一瓶粉底液直接带走这么多，承包你一年的清透底妆，现在下单送10ml粉底…」",
+    "current_value": "本片有 3 段讲到权益/机制，例如「拍一瓶粉底液直接带走这么多，承包你一年的清透底妆，现在下单送10ml粉底…」",
     "current_reading": "诊断后显示",
     "aliases": [
      "转化机制",
@@ -917,7 +1741,7 @@
     ],
     "related": [],
     "level": "basic",
-    "current_value_display": "本片有 2 段讲到权益/机制，例如「拍一瓶粉底液直接带走这么多，承包你一年的清透底妆，现在下单送10ml粉底…」"
+    "current_value_display": "本片有 3 段讲到权益/机制，例如「拍一瓶粉底液直接带走这么多，承包你一年的清透底妆，现在下单送10ml粉底…」"
    },
    {
     "id": "cta_power",
@@ -1020,8 +1844,8 @@
     "label": "时间轴分段",
     "definition": "按时间把视频分成开场/产品/证明/引导等段",
     "how_to_judge": "一段一段看：每段说了什么、画面给了什么、建议改什么。",
-    "for_value": "本片共 8 段，可按时间段逐段看建议",
-    "current_value": "本片共 8 段，可按时间段逐段看建议",
+    "for_value": "本片共 10 段，可按时间段逐段看建议",
+    "current_value": "本片共 10 段，可按时间段逐段看建议",
     "current_reading": "诊断后显示",
     "aliases": [
      "分段",
@@ -1029,15 +1853,15 @@
     ],
     "related": [],
     "level": "basic",
-    "current_value_display": "本片共 8 段，可按时间段逐段看建议"
+    "current_value_display": "本片共 10 段，可按时间段逐段看建议"
    },
    {
     "id": "keyframe",
     "label": "关键帧",
     "definition": "视频里关键时刻的截图",
     "how_to_judge": "点任意关键帧，画面会跳到对应时间，方便对照台词。",
-    "for_value": "本片索引含 15 张关键帧",
-    "current_value": "本片索引含 15 张关键帧",
+    "for_value": "本片索引含 10 张关键帧",
+    "current_value": "本片索引含 10 张关键帧",
     "current_reading": "诊断后显示",
     "aliases": [
      "关键画面",
@@ -1045,7 +1869,7 @@
     ],
     "related": [],
     "level": "basic",
-    "current_value_display": "本片索引含 15 张关键帧"
+    "current_value_display": "本片索引含 10 张关键帧"
    }
   ],
   "glossary_ids": [
@@ -1063,9 +1887,20 @@
    "keyframe",
    "timeline",
    "hook",
-   "proof"
+   "product",
+   "mechanism"
   ],
   "index_status": "indexed",
-  "index_url": "/api/videos/sample-47/index"
+  "index_url": "/api/videos/sample-47/index",
+  "sanitized_fields": [],
+  "ai_mode": "offline",
+  "sanitize_covered_fields": [
+   "conclusion",
+   "summary",
+   "issues",
+   "advice_top3",
+   "advice"
+  ],
+  "generated_by": "r10-v3.3"
  }
 }

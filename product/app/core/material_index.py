@@ -189,13 +189,15 @@ def _read_index(video: Dict[str, Any]) -> Optional[Dict[str, Any]]:
     if path is not None:
         document = _read_json(path, None)
         if isinstance(document, dict) and document.get("schema_version") == SCHEMA_VERSION:
-            return document
+            source = document.get("source") if isinstance(document.get("source"), dict) else {}
+            return _ensure_r10_index(document, stage_hints=source.get("stage_timeline"))
     fid = _sample_fid(video)
     if fid:
         seed = _sample_index_file(fid)
         document = _read_json(seed, None) if seed else None
         if isinstance(document, dict) and document.get("schema_version") == SCHEMA_VERSION:
-            return document
+            source = document.get("source") if isinstance(document.get("source"), dict) else {}
+            return _ensure_r10_index(document, stage_hints=source.get("stage_timeline"))
     return None
 
 
@@ -226,7 +228,9 @@ def _decode_text_bytes(data: bytes) -> str:
 
 
 def _clock_seconds(value: str) -> Optional[float]:
-    parts = [part for part in str(value or "").strip().split(":") if part != ""]
+    cleaned = str(value or "").strip().replace(",", ".")
+    cleaned = re.sub(r"[^0-9:.]", "", cleaned)
+    parts = [part for part in cleaned.split(":") if part != ""]
     try:
         numbers = [float(part) for part in parts]
     except ValueError:
@@ -1014,6 +1018,449 @@ def _clean_text(text: Any) -> str:
 # ---------------------------------------------------------------------------
 # 构建入口
 # ---------------------------------------------------------------------------
+# ===========================================================================
+# R10 v3.3：canonical timeline / 四阶段 / 覆盖 / 具体建议 / 关键原因
+# ===========================================================================
+STAGE_DEFS = (("hook", "钩子"), ("product", "产品介绍"),
+              ("mechanism", "福利机制"), ("cta", "进房引导"))
+STAGE_LABELS = dict(STAGE_DEFS)
+STAGE_ORDER = [stage_id for stage_id, _label in STAGE_DEFS]
+STAGE_ROLES = {"hook": "hook", "product": "product", "mechanism": "mechanism", "cta": "cta"}
+_S_STAGE = {"S1": "hook", "S2": "product", "S3": "mechanism", "S4": "cta"}
+MECHANISM_KEYWORDS = ("下单", "送", "赠", "到手", "优惠", "券", "活动", "买一送一", "拍一发",
+                      "带走", "福利", "机制", "立减", "秒杀", "满减", "价格", "算下来", "一件只要")
+CTA_KEYWORDS = ("直播间", "进房", "点击", "左下角", "赶紧", "冲", "预约", "关注", "快来",
+                "等你", "拍", "下单", "小黄车", "购物车")
+PRODUCT_KEYWORDS = ("粉底液", "气垫", "粉饼", "遮瑕", "提亮", "持妆", "成分", "质地", "妆效",
+                    "适合", "肤质", "色号", "隔离", "防晒", "面霜", "精华", "口红", "唇")
+AUDIENCE_WORDS = ("油皮", "干皮", "混油", "混干", "黄黑皮", "敏感肌", "痘肌", "学生",
+                  "通勤", "宝妈", "熬夜", "姐妹", "新手")
+PROBLEM_WORDS = ("卡粉", "脱妆", "暗沉", "斑驳", "毛孔", "出油", "干燥", "起皮", "浮粉", "氧化")
+_AUTO_VISUAL = "自动补齐"
+
+
+def _seg_text(seg: Dict[str, Any]) -> str:
+    return str(((seg or {}).get("transcript") or {}).get("text") or "").strip()
+
+
+def _seg_visual(seg: Dict[str, Any]) -> Dict[str, Any]:
+    visual = (seg or {}).get("visual")
+    return visual if isinstance(visual, dict) else {}
+
+
+def _seg_visual_desc(seg: Dict[str, Any]) -> str:
+    visual = _seg_visual(seg)
+    shot = str(visual.get("shot_size") or "画面")
+    action = str(visual.get("action") or "口播/展示")
+    summary = str(visual.get("summary") or "").strip()
+    if summary:
+        return f"{shot}{action}（{summary}）"
+    return f"{shot}{action}"
+
+
+def _seg_keyframe(seg: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    frames = (_seg_visual(seg).get("keyframes") or [])
+    for frame in frames:
+        if isinstance(frame, dict) and frame.get("url"):
+            return frame
+    return None
+
+
+def _stage_hint(start: float, end: float, hints: Any) -> Optional[str]:
+    if not isinstance(hints, list):
+        return None
+    best = None
+    best_overlap = 0.0
+    for hint in hints:
+        if not isinstance(hint, dict):
+            continue
+        try:
+            h_start = float(hint.get("start") or 0.0)
+            h_end = float(hint.get("end") or 0.0)
+        except (TypeError, ValueError):
+            continue
+        overlap = max(0.0, min(end, h_end) - max(start, h_start))
+        if overlap > best_overlap:
+            best_overlap = overlap
+            best = str(hint.get("stage") or "").upper()
+    return _S_STAGE.get(best) if best else None
+
+
+def _classify_stage(start: float, end: float, duration: float, text: str,
+                    role: str, hint: Optional[str], index: int, total: int,
+                    hook_end: float) -> str:
+    if end <= hook_end + 0.051:
+        return "hook"
+    combined = text or ""
+    # 结尾段优先识别进房引导（避免「活动/拍一发」或分解 S3 提示被误判为福利机制）
+    if index == total - 1 and any(word in combined for word in
+                                  ("直播间", "进房", "点击", "左下角", "冲", "小黄车",
+                                   "购物车", "赶紧", "预约")):
+        return "cta"
+    if hint and hint != "hook":
+        return hint
+    if any(word in combined for word in MECHANISM_KEYWORDS):
+        return "mechanism"
+    if (index == total - 1 or start >= duration * 0.78) and any(word in combined for word in CTA_KEYWORDS):
+        return "cta"
+    if hint == "hook" and start < hook_end and end > hook_end:
+        return "hook"
+    if role in ("hook",) and end <= hook_end + 0.2:
+        return "hook"
+    if role == "mechanism":
+        return "mechanism"
+    if role == "cta" and any(word in combined for word in CTA_KEYWORDS):
+        return "cta"
+    if any(word in combined for word in PRODUCT_KEYWORDS):
+        return "product"
+    if role in ("product", "proof"):
+        return "product"
+    if start >= duration * 0.85 and any(word in combined for word in CTA_KEYWORDS):
+        return "cta"
+    return "product"
+
+
+def _strip_time_gap(gaps: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    cleaned = []
+    for gap in gaps:
+        try:
+            start = round(float(gap.get("start") or 0.0), 2)
+            end = round(float(gap.get("end") or 0.0), 2)
+        except (TypeError, ValueError):
+            continue
+        if end - start <= 0.01:
+            continue
+        gap["start"], gap["end"] = start, end
+        gap["label"] = f"{start:g}–{end:g}s"
+        cleaned.append(gap)
+    return cleaned
+
+
+def _make_estimated_segment(start: float, end: float, neighbor: Dict[str, Any],
+                            reason: str, segment_id: str) -> Dict[str, Any]:
+    neighbor = neighbor if isinstance(neighbor, dict) else {}
+    visual = dict(_seg_visual(neighbor))
+    visual["summary"] = f"{_AUTO_VISUAL}：{reason}"
+    visual["shot_size"] = visual.get("shot_size") or "中近景"
+    visual["action"] = visual.get("action") or "口播/展示"
+    text = _seg_text(neighbor)
+    return {
+        "id": segment_id,
+        "start": round(float(start), 2),
+        "end": round(float(end), 2),
+        "role": neighbor.get("role") or "product",
+        "role_label": neighbor.get("role_label") or ROLE_LABELS.get("product", "内容"),
+        "summary": f"{_AUTO_VISUAL}：{reason}",
+        "transcript": {"text": text},
+        "visual": visual,
+        "tags": list(neighbor.get("tags") or []),
+        "quality": {"transcript_available": bool(text), "keyframes_n": len(visual.get("keyframes") or [])},
+        "estimated": True,
+    }
+
+
+def _dedupe_join(texts: List[str]) -> str:
+    """按句子拼接并去掉连续重复句（47 的补齐钩子段会重复第一句）。"""
+    pieces: List[str] = []
+    seen: Optional[str] = None
+    for text in texts:
+        for sentence in re.split(r"(?<=[。！？!?；;])", str(text or "")):
+            sentence = sentence.strip()
+            if not sentence or sentence == seen:
+                continue
+            pieces.append(sentence)
+            seen = sentence
+    return "".join(pieces)
+
+
+def _stage_focus(index: Dict[str, Any], stage_id: str) -> Dict[str, Any]:
+    """取某阶段台词最完整的一段作为关键原因证据（时间窗/原台词更聚焦）。"""
+    members = [item for item in (index.get("timeline") or [])
+               if isinstance(item, dict) and str(item.get("stage")) == stage_id]
+    if not members:
+        members = [item for item in (index.get("timeline") or []) if isinstance(item, dict)]
+    if not members:
+        return {"start": 0.0, "end": 0.0, "label": "全片", "text": "",
+                "segment_id": None, "visual": "画面"}
+    best = max(members, key=lambda item: len(_seg_text(item)))
+    start = float(best.get("start") or 0.0)
+    end = float(best.get("end") or start)
+    return {"start": start, "end": end,
+            "label": f"{start:g}–{end:g}s",
+            "text": _seg_text(best) or ("画面：" + _seg_visual_desc(best)),
+            "segment_id": best.get("id"),
+            "visual": _seg_visual_desc(best)}
+
+
+def _stage_summary(stage_id: str, members: List[Dict[str, Any]], duration: float) -> str:
+    texts = " ".join(_seg_text(item) for item in members).strip()
+    start = min((_num(item.get("start")) or 0.0) for item in members) if members else 0.0
+    end = max((_num(item.get("end")) or 0.0) for item in members) if members else 0.0
+    if not members:
+        return f"全片没有{STAGE_LABELS.get(stage_id, stage_id)}阶段，需要补拍或补说。"
+    if stage_id == "hook":
+        if not texts:
+            return f"开场 {start:g}–{end:g} 秒没有有效口播，观众刷到会直接划走。"
+        return f"开场 {start:g}–{end:g} 秒用「{_quote_text(texts, 46)}」开场，负责让目标人群停下来。"
+    if stage_id == "mechanism":
+        return f"{start:g}–{end:g} 秒讲福利：「{_quote_text(texts, 46)}」，要让观众清楚现在买为什么划算。"
+    if stage_id == "cta":
+        return f"{start:g}–{end:g} 秒做进房引导：「{_quote_text(texts or '暂无明确台词', 46)}」，负责把观众送进直播间。"
+    return f"{start:g}–{end:g} 秒讲产品：「{_quote_text(texts, 46)}」，负责把卖点讲清楚、给到可信理由。"
+
+
+def _canonicalize_index(index: Dict[str, Any], stage_hints: Any = None) -> Dict[str, Any]:
+    """把任意旧索引规范成 v3.3：首 0 末 duration、无空洞、钩子≤5s、四阶段、coverage/stages。"""
+    if not isinstance(index, dict):
+        return index
+    duration = _num(index.get("duration_s"))
+    timeline = [dict(item) for item in (index.get("timeline") or []) if isinstance(item, dict)]
+    if duration is None or duration <= 0:
+        duration = max((_num(item.get("end")) or 0.0) for item in timeline) if timeline else 0.0
+    duration = round(float(duration or 0.0), 2)
+    hints = stage_hints if isinstance(stage_hints, list) else None
+    if hints is None:
+        source = index.get("source") if isinstance(index.get("source"), dict) else {}
+        hints = source.get("stage_timeline") if isinstance(source.get("stage_timeline"), list) else None
+    segments: List[Dict[str, Any]] = []
+    for position, item in enumerate(timeline):
+        start = _num(item.get("start"))
+        end = _num(item.get("end"))
+        if start is None:
+            continue
+        start = max(0.0, float(start))
+        if end is None or float(end) <= start:
+            end = start + 0.5
+        item["start"], item["end"] = start, float(end)
+        item.setdefault("id", "seg_%02d" % (position + 1))
+        item.setdefault("transcript", {"text": ""})
+        item.setdefault("visual", {})
+        segments.append(item)
+    segments.sort(key=lambda item: (float(item.get("start") or 0.0), float(item.get("end") or 0.0)))
+    # 去掉重叠（后段起点不得早于前段终点）
+    cursor = 0.0
+    normalized: List[Dict[str, Any]] = []
+    for item in segments:
+        start = float(item.get("start") or 0.0)
+        end = float(item.get("end") or 0.0)
+        start = max(start, cursor)
+        if end <= start + 0.05:
+            continue
+        item["start"], item["end"] = start, end
+        normalized.append(item)
+        cursor = end
+    segments = normalized
+    gaps: List[Dict[str, Any]] = []
+    if not segments:
+        if duration > 0:
+            segments = [_make_estimated_segment(0.0, duration, {}, "原数据没有可用的时间轴，整段自动补齐", "seg_auto_01")]
+        else:
+            return index
+    # 首段：小偏差直接归零；明显从 0 之后开始（如 47 从 3.12s 起）补 estimated 钩子头段
+    if float(segments[0].get("start") or 0.0) > 0.5:
+        head_end = float(segments[0].get("start") or 0.0)
+        head = _make_estimated_segment(0.0, head_end, segments[0],
+                                       "开场缺少画面/口播，沿用第一句台词自动补齐", "seg_head_01")
+        segments.insert(0, head)
+        gaps.append({"start": 0.0, "end": round(head_end, 2),
+                     "reason": "开场自动补齐", "estimated": True})
+    else:
+        segments[0]["start"] = 0.0
+    # 补齐首段前的空洞 / 段间空洞
+    filled: List[Dict[str, Any]] = []
+    prev_end = 0.0
+    gap_number = 0
+    for position, item in enumerate(segments):
+        start = float(item.get("start") or 0.0)
+        if start > prev_end + 0.011:
+            gap_number += 1
+            neighbor = item if position == 0 else filled[-1]
+            reason = ("开场缺少画面/口播，沿用第一句台词自动补齐" if position == 0
+                      else "原数据缺段，按前后段内容自动补齐")
+            gap_seg = _make_estimated_segment(prev_end, start, neighbor, reason,
+                                              f"seg_gap_{gap_number:02d}")
+            filled.append(gap_seg)
+            gaps.append({"start": round(prev_end, 2), "end": round(start, 2),
+                         "reason": "自动补齐", "estimated": True})
+        filled.append(item)
+        prev_end = max(prev_end, float(item.get("end") or 0.0))
+    # 末段补到 duration（延伸最后一段而不是新增空洞）
+    if duration > prev_end + 0.011:
+        filled[-1]["end"] = duration
+        gaps.append({"start": round(prev_end, 2), "end": duration,
+                     "reason": "结尾自动补齐到视频结束", "estimated": True})
+    # 钩子窗 0–min(5,duration)：切分跨 5s 的首段
+    hook_end = min(5.0, duration) if duration > 0 else 5.0
+    split_result: List[Dict[str, Any]] = []
+    split_number = 0
+    for item in filled:
+        start = float(item.get("start") or 0.0)
+        end = float(item.get("end") or 0.0)
+        if start < hook_end - 0.001 and end > hook_end + 0.051:
+            split_number += 1
+            first = dict(item)
+            first["id"] = str(item.get("id") or "seg") + "_hook"
+            first["end"] = round(hook_end, 2)
+            first["estimated"] = bool(item.get("estimated"))
+            first["summary"] = str(item.get("summary") or "")
+            second = dict(item)
+            second["id"] = str(item.get("id") or "seg") + "_after"
+            second["start"] = round(hook_end, 2)
+            second["transcript"] = {"text": ""}
+            second_visual = dict(_seg_visual(item))
+            second_visual["summary"] = f"{_AUTO_VISUAL}：钩子窗后的延续画面（原段 {start:g}–{end:g}s）"
+            second["visual"] = second_visual
+            second["summary"] = f"{_AUTO_VISUAL}：钩子窗后的延续画面"
+            second["estimated"] = True
+            second["tags"] = list(item.get("tags") or []) + ["自动补齐"]
+            second["quality"] = {"transcript_available": False,
+                                 "keyframes_n": len(second_visual.get("keyframes") or [])}
+            split_result.extend([first, second])
+        else:
+            split_result.append(item)
+    # 稀疏 timeline：规范切到 ≥5 段（保证建议可按段一一对齐，不追加全局建议）
+    while len(split_result) < 5:
+        longest = None
+        longest_index = -1
+        for position, item in enumerate(split_result):
+            span = float(item.get("end") or 0.0) - float(item.get("start") or 0.0)
+            if span > 0.8 and (longest is None or span > longest):
+                longest = span
+                longest_index = position
+        if longest_index < 0:
+            break
+        item = split_result[longest_index]
+        start = float(item.get("start") or 0.0)
+        end = float(item.get("end") or 0.0)
+        midpoint = round(start + (end - start) / 2.0, 2)
+        if midpoint <= start + 0.2 or midpoint >= end - 0.2:
+            break
+        first = dict(item)
+        first["id"] = str(item.get("id") or "seg") + "_a"
+        first["end"] = midpoint
+        second = dict(item)
+        second["id"] = str(item.get("id") or "seg") + "_b"
+        second["start"] = midpoint
+        second["transcript"] = {"text": ""}
+        second_visual = dict(_seg_visual(item))
+        second_visual["summary"] = f"{_AUTO_VISUAL}：为满足全片逐段建议自动拆分（原段 {start:g}–{end:g}s）"
+        second["visual"] = second_visual
+        second["summary"] = f"{_AUTO_VISUAL}：逐段建议拆分"
+        second["estimated"] = True
+        second["tags"] = list(item.get("tags") or []) + ["自动补齐"]
+        second["quality"] = {"transcript_available": False,
+                             "keyframes_n": len(second_visual.get("keyframes") or [])}
+        split_result[longest_index] = first
+        split_result.insert(longest_index + 1, second)
+    # 重新排序 + 唯一 id + 阶段
+    split_result.sort(key=lambda item: (float(item.get("start") or 0.0), float(item.get("end") or 0.0)))
+    used_ids = set()
+    final_timeline: List[Dict[str, Any]] = []
+    for position, item in enumerate(split_result):
+        segment_id = str(item.get("id") or f"seg_{position + 1:02d}")
+        while segment_id in used_ids:
+            segment_id += "x"
+        used_ids.add(segment_id)
+        item["id"] = segment_id
+        start = float(item.get("start") or 0.0)
+        end = float(item.get("end") or 0.0)
+        text = _seg_text(item)
+        role = str(item.get("role") or "product")
+        hint = _stage_hint(start, end, hints)
+        stage_id = _classify_stage(start, end, duration, text, role, hint,
+                                   position, len(split_result), hook_end)
+        if start < hook_end - 0.001 and end <= hook_end + 0.051:
+            stage_id = "hook"
+        item["stage"] = stage_id
+        item["stage_label"] = STAGE_LABELS.get(stage_id, "内容")
+        item["coverage"] = True
+        item["estimated"] = bool(item.get("estimated"))
+        item["role"] = STAGE_ROLES.get(stage_id, role)
+        item["role_label"] = ROLE_LABELS.get(item["role"], "内容")
+        item.setdefault("summary", text[:40] if text else _seg_visual(item).get("summary") or "")
+        final_timeline.append(item)
+    # 四阶段
+    stages: List[Dict[str, Any]] = []
+    missing: List[str] = []
+    for stage_id, label in STAGE_DEFS:
+        members = [item for item in final_timeline if item.get("stage") == stage_id]
+        texts = [_seg_text(item) for item in members if _seg_text(item)]
+        visuals = [_seg_visual_desc(item) for item in members]
+        start = min((float(item.get("start") or 0.0)) for item in members) if members else 0.0
+        end = max((float(item.get("end") or 0.0)) for item in members) if members else 0.0
+        present = bool(members) and any(texts)
+        if stage_id == "hook" and members:
+            present = bool(texts) or any(visuals)
+        if stage_id == "mechanism":
+            present = any(any(word in text for word in MECHANISM_KEYWORDS) for text in texts)
+        if stage_id == "cta":
+            present = any(any(word in text for word in CTA_KEYWORDS) for text in texts)
+        stage = {
+            "id": stage_id, "order": STAGE_ORDER.index(stage_id) + 1, "label": label,
+            "present": bool(present), "missing": not bool(present),
+            "start": round(start, 2), "end": round(end, 2),
+            "segment_ids": [item.get("id") for item in members],
+            "transcript": _dedupe_join(texts),
+            "visual": "；".join(visuals),
+            "summary": _stage_summary(stage_id, members, duration),
+            "estimated": any(bool(item.get("estimated")) for item in members),
+        }
+        stages.append(stage)
+        if not present:
+            missing.append(stage_id)
+    covered = sum(max(0.0, float(item.get("end") or 0.0) - float(item.get("start") or 0.0))
+                  for item in final_timeline)
+    coverage = {
+        "duration_s": duration,
+        "covered_s": round(min(covered, duration), 2) if duration else 0.0,
+        "coverage_pct": round(100.0 * (min(covered, duration) / duration), 1) if duration else 0.0,
+        "gaps": _strip_time_gap(gaps),
+        "segments_n": len(final_timeline),
+        "estimated_segments": sum(1 for item in final_timeline if item.get("estimated")),
+        "hook_end": round(hook_end, 2),
+        "first_start": round(float(final_timeline[0].get("start") or 0.0), 2),
+        "last_end": round(float(final_timeline[-1].get("end") or 0.0), 2),
+    }
+    index["timeline"] = final_timeline
+    index["stages"] = stages
+    index["coverage"] = coverage
+    index["missing_stages"] = missing
+    index["stage_analysis"] = {stage["id"]: {"present": stage["present"],
+                                             "missing": stage["missing"],
+                                             "start": stage["start"], "end": stage["end"],
+                                             "summary": stage["summary"],
+                                             "segment_ids": stage["segment_ids"]}
+                               for stage in stages}
+    index["duration_s"] = duration
+    metrics = index.get("metrics") if isinstance(index.get("metrics"), dict) else {}
+    metrics["segments_n"] = len(final_timeline)
+    metrics["duration_s"] = duration
+    metrics["keyframes_n"] = sum(len(((_seg_visual(item).get("keyframes")) or [])) for item in final_timeline)
+    metrics["transcript_chars"] = sum(len(_seg_text(item)) for item in final_timeline)
+    metrics["estimated_segments"] = coverage["estimated_segments"]
+    index["metrics"] = metrics
+    return index
+
+
+def _needs_r10_index(index: Optional[Dict[str, Any]]) -> bool:
+    if not isinstance(index, dict):
+        return True
+    if not isinstance(index.get("stages"), list) or not isinstance(index.get("coverage"), dict):
+        return True
+    coverage = index.get("coverage") or {}
+    if coverage.get("coverage_pct") != 100:
+        return True
+    return False
+
+
+def _ensure_r10_index(index: Optional[Dict[str, Any]], stage_hints: Any = None) -> Optional[Dict[str, Any]]:
+    if not isinstance(index, dict):
+        return index
+    if not _needs_r10_index(index):
+        return index
+    return _canonicalize_index(index, stage_hints=stage_hints)
+
+
 def build_index(video_id: Optional[str] = None, project_id: Optional[str] = None,
                 path: Optional[str] = None, force: bool = False, asr: Any = "auto",
                 use_llm: bool = False, api_key: Optional[str] = None,
@@ -1034,8 +1481,11 @@ def build_index(video_id: Optional[str] = None, project_id: Optional[str] = None
         except Exception:
             stale_sidecar = False
         if not stale_frames and not stale_sidecar:
+            source_existing = existing.get("source") if isinstance(existing.get("source"), dict) else {}
+            existing = _ensure_r10_index(existing, stage_hints=source_existing.get("stage_timeline"))
+            existing["index_summary"] = summarize_index(existing)
             return {"index": existing, "indexed": True, "cached": True,
-                    "index_summary": summarize_index(existing),
+                    "index_summary": existing["index_summary"],
                     "elapsed_ms": int((time.time() - started) * 1000)}
     abs_path = _abs_video_path(video)
     if abs_path is None:
@@ -1132,16 +1582,46 @@ def build_index(video_id: Optional[str] = None, project_id: Optional[str] = None
     material_ai = _lazy_material_ai()
     if material_ai is not None and callable(getattr(material_ai, "structure_material", None)):
         try:
-            enriched = material_ai.structure_material(index, api_key=api_key, model=model,
+            # 传入浅拷贝，禁止 AI 模块原地改写 canonical timeline（R10 唯一真相）
+            ai_input = dict(index)
+            ai_input["timeline"] = [dict(item) for item in (index.get("timeline") or [])
+                                    if isinstance(item, dict)]
+            enriched = material_ai.structure_material(ai_input, api_key=api_key, model=model,
                                                       base_url=base_url, mode=mode)
             data = enriched.get("data") if isinstance(enriched, dict) else None
-            if isinstance(data, dict) and data.get("timeline"):
-                index["timeline"] = data["timeline"]
-                index["summary"] = data.get("summary") or index["summary"]
-                index["ai"] = {"mode": enriched.get("mode"),
-                               "generated_by": enriched.get("generated_by")}
+            if isinstance(data, dict) and isinstance(data.get("timeline"), list):
+                candidate = data.get("timeline") or []
+                valid = True
+                last_end = -1.0
+                for position, item in enumerate(candidate):
+                    if not isinstance(item, dict):
+                        valid = False
+                        break
+                    start = _num(item.get("start"))
+                    end = _num(item.get("end"))
+                    if start is None or end is None or end <= start or start < last_end - 0.051:
+                        valid = False
+                        break
+                    if position == 0 and abs(float(start)) > 0.51:
+                        valid = False
+                        break
+                    last_end = float(end)
+                if valid and candidate and duration and abs(float(last_end) - float(duration)) > 0.51:
+                    valid = False
+                # R10：AI 时间轴必须严格覆盖全片，否则丢弃（timeline 唯一真相）
+                if valid and candidate:
+                    index["timeline"] = candidate
+                    index["summary"] = data.get("summary") or index["summary"]
+                    index["ai"] = {"mode": enriched.get("mode"),
+                                   "generated_by": enriched.get("generated_by")}
         except Exception:
             pass
+    if decomp.get("stage_timeline"):
+        try:
+            index["source"]["stage_timeline"] = decomp.get("stage_timeline")
+        except Exception:
+            pass
+    index = _canonicalize_index(index, stage_hints=decomp.get("stage_timeline"))
     index["index_summary"] = summarize_index(index)
     index = _clean_for_customer(index)
     target = _index_path(video)
@@ -1196,6 +1676,16 @@ def summarize_index(index: Optional[Dict[str, Any]]) -> Dict[str, Any]:
         "asr_confidence": metrics.get("asr_confidence"),
         "indexed_at": index.get("created_at"),
         "status": index.get("status") or "indexed",
+        "canonical": "v3.3",
+        "coverage": index.get("coverage") or {},
+        "coverage_pct": float((index.get("coverage") or {}).get("coverage_pct") or 0.0),
+        "stages": {stage.get("id"): stage.get("present")
+                   for stage in (index.get("stages") or []) if isinstance(stage, dict)},
+        "stages_n": len(index.get("stages") or []),
+        "missing_stages": list(index.get("missing_stages") or []),
+        "hook": {"start": 0.0,
+                 "end": float((index.get("coverage") or {}).get("hook_end") or 0.0)},
+        "estimated_segments": int((index.get("coverage") or {}).get("estimated_segments") or 0),
     }
 
 
@@ -2266,12 +2756,484 @@ def _map_structured_steps(steps: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     return mapped
 
 
+def _audience_problem(text: str) -> Tuple[str, str]:
+    audience = next((word for word in AUDIENCE_WORDS if word in text), "")
+    problem = next((word for word in PROBLEM_WORDS if word in text), "")
+    if not audience:
+        audience = "油皮" if any(word in text for word in ("油", "出油")) else "目标人群"
+    if not problem:
+        problem = "卡粉脱妆"
+    return audience, problem
+
+
+def _product_name(text: str) -> str:
+    if "粉底液" in text:
+        return "粉底液"
+    for word in ("气垫", "粉饼", "遮瑕", "隔离", "面霜", "精华", "口红"):
+        if word in text:
+            return word
+    return "产品"
+
+
+def _benefit_claim(text: str) -> str:
+    for clause in re.split(r"[。！？!?；;，,]", text or ""):
+        if any(word in clause for word in ("遮瑕", "持妆", "提亮", "清透", "不脱", "不暗沉",
+                                           "柔雾", "水润", "服帖", "轻薄")):
+            return clause.strip()[:28]
+    return "遮瑕提亮、清透不厚重"
+
+
+def _price_hint(text: str) -> str:
+    matched = re.search(r"(\d+(?:\.\d+)?)\s*(?:元|块)", text or "")
+    if matched:
+        return matched.group(1) + " 元"
+    matched = re.search(r"拍一發?[六6]|买一送一|拍一发[一二三四五六七八九十\d]+", text or "")
+    return matched.group(0) if matched else "直播间专属价"
+
+
+def _timeline_groups(timeline: List[Dict[str, Any]], max_steps: int = 10) -> List[List[Dict[str, Any]]]:
+    items = [item for item in timeline if isinstance(item, dict)]
+    if not items:
+        return []
+    # R10：每步严格对应一个 timeline 段（保证 start/end 与段范围一致，容差 0.05）
+    return [[item] for item in items]
+    if len(items) <= max_steps:
+        return [[item] for item in items]
+    groups: List[List[Dict[str, Any]]] = []
+    for item in items:
+        if groups and str(groups[-1][-1].get("stage")) == str(item.get("stage")):
+            groups[-1].append(item)
+        else:
+            groups.append([item])
+    while len(groups) > max_steps:
+        merged: List[List[Dict[str, Any]]] = []
+        index = 0
+        while index < len(groups):
+            if index + 1 < len(groups) and (
+                    (merged and str(merged[-1][-1].get("stage")) == str(groups[index][0].get("stage")))
+                    or str(groups[index][0].get("stage")) == str(groups[index + 1][0].get("stage"))):
+                first = merged.pop() if merged and str(merged[-1][-1].get("stage")) == str(groups[index][0].get("stage")) else groups[index]
+                second = groups[index + 1] if first is groups[index] else groups[index]
+                merged.append(first + second)
+                index += 2
+            else:
+                merged.append(groups[index])
+                index += 1
+        groups = merged[:max_steps]
+    return groups
+
+
+def _group_facts(group: List[Dict[str, Any]]) -> Dict[str, Any]:
+    timeline = [item for item in group if isinstance(item, dict)]
+    start = float(timeline[0].get("start") or 0.0) if timeline else 0.0
+    end = float(timeline[-1].get("end") or start) if timeline else start
+    text = " ".join(_seg_text(item) for item in timeline).strip()
+    visuals = "；".join(_seg_visual_desc(item) for item in timeline)
+    keyframe = next((_seg_keyframe(item) for item in timeline if _seg_keyframe(item)), None)
+    return {"segments": timeline, "start": start, "end": end,
+            "index_text": " ".join(_seg_text(item) for item in timeline),
+            "label": f"{start:g}–{end:g}s", "text": text, "visual": visuals,
+            "visual_summary": _seg_visual_desc(timeline[0]) if timeline else "画面",
+            "keyframe": keyframe or {},
+            "stage": str(timeline[0].get("stage") or "product") if timeline else "product",
+            "segment_ids": [item.get("id") for item in timeline if item.get("id")]}
+
+
+def _rule_step_content(facts: Dict[str, Any]) -> Dict[str, str]:
+    stage = facts["stage"]
+    label = facts["label"]
+    quote = (facts.get("quote_text") or facts["text"]
+             or "（该段无口播，为自动补齐段）")
+    visual_desc = facts["visual_summary"]
+    combined_text = (facts.get("text") or "") + " " + (facts.get("index_text") or "")
+    audience, problem = _audience_problem(combined_text)
+    subject = _product_name(combined_text)
+    claim = _benefit_claim(facts["text"])
+    price = _price_hint(facts["text"])
+    if stage == "hook":
+        issue = (f"开头 {label} 用「{_quote_text(quote, 46)}」直接讲产品/促销，没有先点名人群或问题，"
+                 f"观众刷到不知道这条跟自己有什么关系。")
+        rewrite = f"先别划走，被{problem}困扰的姐妹，我用这瓶{subject}上脸给你看。"
+        visual = (f"现在画面是{visual_desc}；改成：开头 {label} 先拍手拿{subject}按一泵在手背，"
+                  f"镜头推近看质地，再切半脸暗沉对比，字幕只打「{problem}看这里，实测给你看」，前 2 秒不报价格。")
+        why = "前 5 秒不点名人群，观众没有停下来的理由，很容易直接划走。"
+        priority = "P0"
+    elif stage == "product":
+        issue = (f"{label} 讲卖点「{_quote_text(quote, 46)}」，但画面是{visual_desc}，"
+                 f"看不到实际效果，观众容易觉得只是口播。")
+        rewrite = f"这瓶{subject}我直接上半张脸：{claim}，你们看前后对比。"
+        visual = (f"目前{visual_desc}；在 {label} 内补两个特写：手背推开看延展、半脸涂抹看遮瑕，"
+                  f"字幕标出「{claim}」，不要只用口播说卖点。")
+        why = "只念卖点不给画面，观众只能听不能信，会觉得像广告。"
+        priority = "P1"
+    elif stage == "mechanism":
+        issue = (f"{label} 的福利「{_quote_text(quote, 46)}」停在赠品名称/活动名，"
+                 f"没有把「现在买为什么划算」算给观众看。")
+        gift = "同款小样"
+        if "送" in quote:
+            clause = next((part for part in re.split(r"[。！？!?；;]", quote) if "送" in part), "")
+            gift_text = clause.split("送", 1)[1].strip(" ，,、.")[:16] if clause else ""
+            if gift_text:
+                gift = gift_text
+        price_text = "更划算" if price == "直播间专属价" else price
+        rewrite = (f"今天在直播间下单，除了正装还送{gift}，"
+                   f"算下来{price_text}，只限这一场。")
+        visual = (f"目前{visual_desc}；把正装和赠品摆到桌面，手指逐一点数，屏幕打出「到手清单」，"
+                  f"最后定格价格牌 2 秒，口播把 {price} 和赠品一次说清。")
+        why = "只报赠品不算账，观众感受不到现在买更划算，进房动力不足。"
+        priority = "P1"
+    else:
+        issue = (f"结尾 {label} 的「{_quote_text(quote, 46)}」没有明确告诉观众下一步去哪，"
+                 f"进房动作偏弱。")
+        rewrite = f"想试的姐妹点左下角进直播间，报「视频」领今天的专属价，晚了就恢复原价。"
+        visual = (f"目前{visual_desc}；换成直播间入口录屏或主播招手画面，左下角加箭头贴片，"
+                  f"字幕打「点左下角进直播间」，口播同步说「报视频领专属价」。")
+        why = "结尾没有明确动作，观众看完就滑走，不会进直播间。"
+        priority = "P0"
+    return {"issue": issue, "rewrite": rewrite, "visual": visual, "why": why,
+            "priority": priority, "quote": quote}
+
+
+def _canonical_advice_steps(index: Dict[str, Any],
+                            diagnosis_record: Optional[Dict[str, Any]] = None,
+                            ai_steps: Optional[List[Dict[str, Any]]] = None) -> Dict[str, Any]:
+    timeline = [item for item in (index.get("timeline") or []) if isinstance(item, dict)]
+    groups = _timeline_groups(timeline)
+    steps: List[Dict[str, Any]] = []
+    segment_advice: List[Dict[str, Any]] = []
+    index_text = " ".join(_seg_text(item) for item in timeline)
+    for position, group in enumerate(groups, 1):
+        facts = _group_facts(group)
+        facts["index_text"] = index_text
+        if not facts["text"]:
+            group_ids = set(facts["segment_ids"])
+            earlier = [seg for seg in timeline
+                       if str(seg.get("id")) not in group_ids
+                       and _seg_text(seg)
+                       and float(seg.get("end") or 0.0) <= facts["start"] + 0.051]
+            later = [seg for seg in timeline
+                     if str(seg.get("id")) not in group_ids
+                     and _seg_text(seg)
+                     and float(seg.get("start") or 0.0) >= facts["end"] - 0.051]
+            neighbor = earlier[-1] if earlier else (later[0] if later else None)
+            if neighbor is not None:
+                facts["quote_text"] = _seg_text(neighbor)
+                facts["quote_estimated"] = True
+        content = _rule_step_content(facts)
+        # AI 内容按时间段匹配后并入（不改变时间边界；校验失败用规则内容）
+        if isinstance(ai_steps, list):
+            for ai_step in ai_steps:
+                if not isinstance(ai_step, dict):
+                    continue
+                try:
+                    ai_start = float(ai_step.get("start"))
+                    ai_end = float(ai_step.get("end"))
+                except (TypeError, ValueError):
+                    continue
+                if abs(ai_start - facts["start"]) > 0.06 or abs(ai_end - facts["end"]) > 0.06:
+                    continue
+                ai_visual = str(ai_step.get("visual") or "")
+                ai_rewrite = str(ai_step.get("rewrite") or "")
+                ai_issue = str(ai_step.get("issue") or "")
+                if ai_issue and len(ai_issue) >= 10:
+                    content["issue"] = ai_issue[:220]
+                # P1-C：只接收完整可照读句（无省略号、句末标点、长度合理），绝不截断
+                complete_rewrite = (ai_rewrite and 10 <= len(ai_rewrite) <= 240
+                                    and "…" not in ai_rewrite and "..." not in ai_rewrite
+                                    and ai_rewrite.rstrip().endswith(("。", "！", "？", "!", "?"))
+                                    and not ai_rewrite.startswith(("补", "加一句")))
+                if complete_rewrite:
+                    content["rewrite"] = ai_rewrite
+                if ai_visual and any(token in ai_visual for token in
+                                     ("镜头", "特写", "字幕", "对比", "画面", "秒", "构图", "切")):
+                    content["visual"] = ai_visual[:260]
+                if str(ai_step.get("why") or "").strip():
+                    content["why"] = str(ai_step.get("why"))[:200]
+                break
+        label = facts["label"]
+        if "…" in str(content.get("rewrite") or "") or "..." in str(content.get("rewrite") or ""):
+            content["rewrite"] = {
+                "hook": "先别划走，被卡粉脱妆困扰的姐妹，我用这瓶粉底液上脸给你看。",
+                "product": "这瓶粉底液我直接上半张脸，遮瑕提亮、清透不厚重，你们看前后对比。",
+                "mechanism": "今天在直播间下单，除了正装还送同款小样，算下来更划算，只限这一场。",
+                "cta": "想试的姐妹点左下角进直播间，报「视频」领今天的专属价，晚了就恢复原价。",
+            }.get(facts.get("stage"), "按上面的时间范围把这句台词完整重写一遍。")
+        step = {
+            "order": position, "id": "step_%02d" % position,
+            "start": round(facts["start"], 2), "end": round(facts["end"], 2),
+            "time_range": label, "time_range_obj": {"start": round(facts["start"], 2),
+                                                    "end": round(facts["end"], 2),
+                                                    "label": label},
+            "segment_id": (facts["segment_ids"] or [None])[0],
+            "segment_ids": facts["segment_ids"],
+            "index_ref": (facts["segment_ids"] or [None])[0],
+            "stage": facts["stage"], "stage_label": STAGE_LABELS.get(facts["stage"], "内容"),
+            "role": STAGE_ROLES.get(facts["stage"], "product"),
+            "quote": content["quote"],
+            "quote_estimated": bool(facts.get("quote_estimated")),
+            "quote_source": ("nearest_transcript" if facts.get("quote_estimated")
+                             else ("segment" if facts.get("text") else "none")),
+            "issue": _clean_text(content["issue"]),
+            "rewrite": _clean_text(content["rewrite"]),
+            "visual": _clean_text(content["visual"]), "why": _clean_text(content["why"]),
+            "priority": content["priority"],
+            "keyframe_t": (facts["keyframe"] or {}).get("t"),
+            "keyframe_url": (facts["keyframe"] or {}).get("url"),
+            "visual_fact": _clean_text(facts["visual"]),
+            "estimated": any(bool(item.get("estimated")) for item in facts["segments"]),
+        }
+        steps.append(step)
+        segment_advice.append({
+            "id": "sa_step_%02d" % position,
+            "time_range": dict(step["time_range_obj"]),
+            "segment_id": step["segment_id"], "segment_ids": step["segment_ids"],
+            "index_ref": step["index_ref"],
+            "stage": step["stage"], "stage_label": step["stage_label"],
+            "role": step["role"],
+            "role_label": step["stage_label"],
+            "transcript": step["quote"], "before": step["quote"],
+            "quote_estimated": step.get("quote_estimated"),
+            "quote_source": step.get("quote_source"),
+            "visual_fact": step["visual_fact"],
+            "keyframe_url": step["keyframe_url"], "keyframe_t": step["keyframe_t"],
+            "issue": step["issue"], "after": step["rewrite"],
+            "visual_fix": {"time_range": label, "keyframe_url": step["keyframe_url"],
+                           "action": step["visual"]},
+            "expected": step["why"], "priority": step["priority"],
+            "why": step["why"], "estimated": step["estimated"],
+        })
+    missing_stage_advice: List[Dict[str, Any]] = []
+    for stage in (index.get("stages") or []):
+        if not isinstance(stage, dict) or stage.get("present"):
+            continue
+        stage_id = str(stage.get("id") or "")
+        label = str(stage.get("label") or STAGE_LABELS.get(stage_id, stage_id))
+        target = next((item for item in steps if item.get("stage") == "cta"), steps[-1] if steps else None)
+        if target is None:
+            continue
+        advice_text = (f"全片缺少「{label}」阶段：建议在 {target['start']:g}–{target['end']:g}s 附近"
+                       f"补拍/补说{label}，用一句具体台词把信息说清。")
+        missing_stage_advice.append({"stage": stage_id, "label": label,
+                                     "time_range": {"start": target["start"], "end": target["end"]},
+                                     "segment_id": target.get("segment_id"),
+                                     "advice": advice_text})
+        target["issue"] = _clean_text(str(target.get("issue") or "") + "；" + advice_text)
+        target["missing_stage"] = stage_id
+        # 同步到 segment_advice（前端按它渲染建议卡）
+        for advice_item in segment_advice:
+            if (advice_item.get("segment_id") == target.get("segment_id")
+                    and abs(float((advice_item.get("time_range") or {}).get("start") or 0)
+                            - float(target.get("start") or 0)) <= 0.051):
+                advice_item["issue"] = _clean_text(str(advice_item.get("issue") or "") + "；" + advice_text)
+                advice_item["missing_stage"] = stage_id
+                advice_item["missing_stage_advice"] = advice_text
+    # steps 至少 5 条：时间轴段数不足时按最长段拆分（仍在 timeline 边界内）
+    while len(steps) < 5 and timeline:
+        longest = max(range(len(steps)), key=lambda pos: (steps[pos]["end"] - steps[pos]["start"]))
+        step = steps[longest]
+        span = step["end"] - step["start"]
+        if span < 1.2:
+            break
+        midpoint = round(step["start"] + span / 2, 2)
+        left = dict(step)
+        right = dict(step)
+        left.update({"end": midpoint, "time_range": f"{step['start']:g}–{midpoint:g}s"})
+        right.update({"start": midpoint, "id": "step_%02d" % (len(steps) + 1),
+                      "time_range": f"{midpoint:g}–{step['end']:g}s"})
+        steps[longest] = left
+        steps.insert(longest + 1, right)
+    for position, step in enumerate(steps, 1):
+        step["order"] = position
+        step["id"] = "step_%02d" % position
+    advice = _key_reason_seed(index, steps)
+    summary = _advice_summary(index, steps, advice)
+    return {"segment_advice": segment_advice, "structured_advice": {
+                "summary": summary, "steps": steps, "generated_by": "rule",
+                "coverage": index.get("coverage")},
+            "generated_by": "rule", "mode": "offline",
+            "missing_stage_advice": missing_stage_advice,
+            "glossary_ids": ["timeline", "hook", "product", "mechanism", "cta"]}
+
+
+def _key_reason_seed(index: Dict[str, Any], steps: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    return _build_key_reasons(index, steps)
+
+
+def _advice_summary(index: Dict[str, Any], steps: List[Dict[str, Any]],
+                    reasons: List[Dict[str, Any]]) -> str:
+    duration = float(index.get("duration_s") or 0.0)
+    coverage = index.get("coverage") or {}
+    reason_titles = [str(reason.get("title") or "") for reason in reasons[:3] if reason.get("title")]
+    body = "；".join(reason_titles)
+    missing_text = ""
+    if index.get("missing_stages"):
+        labels = [STAGE_LABELS.get(stage, stage) for stage in index.get("missing_stages") or []]
+        missing_text = "；缺少" + "、".join(labels) + "阶段，需补拍/补说"
+    return (f"全片 {duration:g} 秒共 {len(index.get('timeline') or [])} 段，已覆盖 "
+            f"{coverage.get('coverage_pct', 0):g}%。{body}{missing_text}。"
+            f"先按时间轴从开头钩子和结尾进房引导改起。")[:280]
+
+
+def _build_key_reasons(index: Dict[str, Any], steps: Optional[List[Dict[str, Any]]] = None) -> List[Dict[str, Any]]:
+    timeline = [item for item in (index.get("timeline") or []) if isinstance(item, dict)]
+    stages = {str(stage.get("id")): stage for stage in (index.get("stages") or [])
+              if isinstance(stage, dict)}
+    duration = float(index.get("duration_s") or 0.0)
+    hook = stages.get("hook") or {}
+    product = stages.get("product") or {}
+    mechanism = stages.get("mechanism") or {}
+    cta = stages.get("cta") or {}
+    hook_text = str(hook.get("transcript") or "")
+    product_text = str(product.get("transcript") or "")
+    mechanism_text = str(mechanism.get("transcript") or "")
+    cta_text = str(cta.get("transcript") or "")
+    hook_label = f"{float(hook.get('start') or 0):g}–{min(5.0, float(hook.get('end') or 5.0)):g}s"
+    audience, problem = _audience_problem(hook_text or product_text)
+    subject = _product_name(hook_text + product_text)
+    claim = _benefit_claim(product_text or hook_text)
+    reasons: List[Dict[str, Any]] = []
+    # 1) 钩子
+    hook_quote = _quote_text(hook_text or "开头没有有效口播", 52)
+    if not any(word in hook_text for word in AUDIENCE_WORDS):
+        title = f"钩子没留住人：开头 {hook_label} 没有先点名人群或问题"
+        detail = (f"{hook_label} 原话是「{hook_quote}」，观众刷到只听到产品名和促销，"
+                  f"不知道这条跟自己有什么关系，很容易划走。"
+                  f"先把第一句改成「先别划走，被{problem}困扰的姐妹，我用这瓶{subject}上脸给你看」，"
+                  f"前 5 秒只做一件事：让目标人群停下来。")
+    else:
+        title = f"钩子信息太挤：开头 {hook_label} 同时塞了人群、产品和价格"
+        detail = (f"{hook_label} 原话是「{hook_quote}」，一句话里信息太多，观众还没听清就跟自己无关。"
+                  f"把开头改成先点名人群和问题「被{problem}困扰的姐妹看这里」，"
+                  f"产品和价格留到第 6 秒之后再出现。")
+    reasons.append({"id": "reason_01", "title": title, "detail": detail, "severity": "high",
+                    "evidence": {"time_window": {"start": float(hook.get("start") or 0.0),
+                                                 "end": min(5.0, float(hook.get("end") or 5.0)),
+                                                 "label": hook_label},
+                                 "segment_id": (hook.get("segment_ids") or [None])[0],
+                                 "quote": hook_quote, "stage": "hook"}})
+    # 2) 产品 / 福利机制
+    missing_stages = set(index.get("missing_stages") or [])
+    if "mechanism" in missing_stages or not mechanism_text:
+        focus = _stage_focus(index, "product")
+        title = "缺少福利机制：观众看完不知道为什么要现在买"
+        base_quote = _quote_text(focus["text"] or "全片没有价格/赠品信息", 44)
+        detail = (f"全片 {duration:g} 秒里基本只讲产品，{focus['label']} 原话是「{base_quote}」，"
+                  f"没有出现价格、赠品或活动，观众会觉得东西不错但跟自己现在没关系。"
+                  f"在 {max(0.0, duration - 6.0):g} 秒左右补一句「今天直播间下单，除了正装还送同款小样，算下来更划算」，"
+                  f"把购买理由说清楚。")
+        evidence_text = base_quote
+        evidence_start = focus["start"]
+        evidence_end = focus["end"]
+    elif not re.search(r"\d+(?:\.\d+)?\s*(?:元|块)|拍一發?[六6]|买一送一|到手\s*\d+\s*件", mechanism_text):
+        focus = _stage_focus(index, "mechanism")
+        title = "福利没有算账：只报活动名，观众感受不到划算"
+        base_quote = _quote_text(focus["text"], 44)
+        detail = (f"{focus['label']} 原话是「{base_quote}」，只报了活动和赠品名称，"
+                  f"没有把「到手几件、合多少钱」算给观众看。"
+                  f"补一句「拍一瓶到手一瓶再送小样，算下来一件不到 30」，让观众一眼知道现在买更划算。")
+        evidence_text = base_quote
+        evidence_start = focus["start"]
+        evidence_end = focus["end"]
+    else:
+        focus = _stage_focus(index, "product")
+        title = "产品介绍只有口播：看不到上脸效果"
+        base_quote = _quote_text(focus["text"], 44)
+        detail = (f"{focus['label']} 在讲「{base_quote}」，但画面是{focus['visual']}，"
+                  f"观众只能听不能信。"
+                  f"补两个镜头：手背推开看延展、半脸涂抹看遮瑕，"
+                  f"字幕把「{claim}」标出来，再继续讲卖点。")
+        evidence_text = base_quote
+        evidence_start = focus["start"]
+        evidence_end = focus["end"]
+    reasons.append({"id": "reason_02", "title": title, "detail": detail, "severity": "high",
+                    "evidence": {"time_window": {"start": evidence_start, "end": evidence_end,
+                                                 "label": f"{evidence_start:g}–{evidence_end:g}s"},
+                                 "segment_id": ((mechanism.get("segment_ids") or [None])[0]
+                                                if "机制" in title else (product.get("segment_ids") or [None])[0]),
+                                 "quote": evidence_text, "stage": "mechanism" if "机制" in title else "product"}})
+    # 3) 进房引导
+    if "cta" in missing_stages or not cta_text:
+        title = "结尾没有进房引导：观众看完不知道该去哪"
+        detail = (f"最后 {max(0.0, duration - 3.0):g}–{duration:g} 秒没有告诉观众下一步做什么，"
+                  f"观众看完就滑走，导流链路断在最后一环。"
+                  f"在结尾补一句「想试的姐妹点左下角进直播间，报「视频」领今天的专属价」，"
+                  f"同时把直播间入口箭头贴片放到画面左下角。")
+        evidence_start = max(0.0, duration - 3.0)
+        evidence_end = duration
+        evidence_text = "结尾没有进房引导台词"
+    else:
+        focus = _stage_focus(index, "cta")
+        short_quote = _quote_text(focus["text"], 18)
+        title = f"进房引导偏弱：结尾只说了「{short_quote}」，没说去哪、怎么进"
+        base_quote = _quote_text(focus["text"], 46)
+        detail = (f"{float(cta.get('start') or 0):g}–{float(cta.get('end') or 0):g} 秒原话是「{base_quote}」，"
+                  f"观众听完只知道可以试，却不知道要进直播间、点哪里、报什么。"
+                  f"把结尾改成「点左下角进直播间，报「视频」领专属价」，并给左下角加箭头贴片，"
+                  f"让动作一眼可见。")
+        evidence_start = focus["start"]
+        evidence_end = focus["end"]
+        evidence_text = base_quote
+    reasons.append({"id": "reason_03", "title": title, "detail": detail, "severity": "mid",
+                    "evidence": {"time_window": {"start": evidence_start, "end": evidence_end,
+                                                 "label": f"{evidence_start:g}–{evidence_end:g}s"},
+                                 "segment_id": (cta.get("segment_ids") or [None])[0],
+                                 "quote": evidence_text, "stage": "cta"}})
+    return reasons
+
+
+def _legacy_advice_from_steps(steps: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    legacy: List[Dict[str, Any]] = []
+    for position, step in enumerate(steps[:3], 1):
+        legacy.append({"id": "advice_%02d" % position,
+                       "priority": step.get("priority") or "P1",
+                       "priority_label": "立改" if str(step.get("priority")) == "P0" else "尽快",
+                       "title": step.get("issue") or "逐段优化",
+                       "before": step.get("quote") or "",
+                       "after": step.get("rewrite") or "",
+                       "suggestion": step.get("rewrite") or "",
+                       "detail": step.get("visual") or "",
+                       "expected": step.get("why") or "",
+                       "why": step.get("why") or "",
+                       "time_range": step.get("time_range"),
+                       "segment_id": step.get("segment_id"),
+                       "index_ref": step.get("index_ref"),
+                       "stage": step.get("stage"),
+                       "evidence": {"time_window": step.get("time_range"),
+                                    "segment_id": step.get("segment_id"),
+                                    "quote": step.get("quote")}})
+    return legacy
+
+
+def _needs_r10_record(record: Optional[Dict[str, Any]]) -> bool:
+    if not isinstance(record, dict):
+        return True
+    if not isinstance(record.get("stages"), list) or not isinstance(record.get("coverage"), dict):
+        return True
+    if len(record.get("issues") or []) != 3:
+        return True
+    steps = ((record.get("structured_advice") or {}).get("steps")
+             if isinstance(record.get("structured_advice"), dict) else None)
+    if not isinstance(steps, list) or not steps:
+        return True
+    timeline = record.get("timeline")
+    return False
+
+
 def build_segment_advice(index: Optional[Dict[str, Any]],
                          diagnosis_record: Optional[Dict[str, Any]] = None,
                          api_key: Optional[str] = None, model: Optional[str] = None,
                          base_url: Optional[str] = None) -> Dict[str, Any]:
+    """R10：建议只从 index.timeline 派生，时间/段 id/阶段与索引严格一致。
+
+    有 Key 时尝试 r8_ai 结构化建议，只按时间窗并入内容；时间边界始终用 timeline 段，
+    保证首段 start=0、末段 end=duration、相邻衔接、每步 index_ref 指回段 id。
+    """
     index = index if isinstance(index, dict) else {}
-    # R8：优先结构化建议（LLM 有序步骤；失败自动规则回退）
+    try:
+        index = _ensure_r10_index(index)
+    except Exception:
+        pass
+    ai_steps: Optional[List[Dict[str, Any]]] = None
     try:
         from . import r8_ai  # type: ignore
         basic = _basic_assessment(index)
@@ -2279,60 +3241,28 @@ def build_segment_advice(index: Optional[Dict[str, Any]],
                                                    basic=basic, api_key=api_key,
                                                    model=model, base_url=base_url)
         data = structured.get("data") if isinstance(structured, dict) else None
-        steps = (data or {}).get("steps") if isinstance(data, dict) else None
-        if steps:
-            mapped = _map_structured_steps(steps)
-            mapped = _pad_segment_advice(mapped, index, minimum=5)
-            # 把补齐的建议回写为结构化 steps，保证 steps>=5 且引用本片
-            if len(steps) < 5:
-                steps = list(steps) + [
-                    {"order": len(steps) + offset + 1,
-                     "time_range": f"{item.get('time_range', {}).get('start')}-{item.get('time_range', {}).get('end')}s",
-                     "start": item.get("time_range", {}).get("start"),
-                     "end": item.get("time_range", {}).get("end"),
-                     "role": item.get("role"), "quote": item.get("transcript"),
-                     "issue": item.get("issue"), "rewrite": item.get("after"),
-                     "visual": (item.get("visual_fix") or {}).get("action"),
-                     "why": item.get("why"), "priority": item.get("priority")}
-                    for offset, item in enumerate(mapped[len(steps):])
-                ]
-                steps = steps[: max(5, len(mapped))]
-                for position, step in enumerate(steps, 1):
-                    step["order"] = position
-            return {
-                "segment_advice": mapped,
-                "structured_advice": {"summary": str((data or {}).get("summary") or ""),
-                                      "steps": steps, "generated_by": structured.get("generated_by")},
-                "glossary_ids": (data or {}).get("glossary_ids") or ["timeline", "hook", "proof"],
-                "generated_by": structured.get("generated_by") or "rule",
-                "mode": structured.get("mode"),
-            }
+        mode = str(structured.get("mode") or "").lower() if isinstance(structured, dict) else ""
+        generated = str(structured.get("generated_by") or "").lower() if isinstance(structured, dict) else ""
+        if isinstance(data, dict) and isinstance(data.get("steps"), list) and (
+                mode == "deepseek" or "llm" in generated):
+            ai_steps = data["steps"]
+    except Exception:
+        ai_steps = None
+    try:
+        result = _canonical_advice_steps(index, diagnosis_record, ai_steps=ai_steps)
+        result["generated_by"] = "rule+llm" if ai_steps else "rule"
+        result["mode"] = "deepseek" if ai_steps else "offline"
+        return result
     except Exception:
         pass
-    material_ai = _lazy_material_ai()
-    if material_ai is not None and callable(getattr(material_ai, "build_segment_advice", None)):
-        try:
-            result = material_ai.build_segment_advice(index, diagnosis=diagnosis_record,
-                                                      api_key=api_key, model=model,
-                                                      base_url=base_url, mode="customer")
-            data = result.get("data") if isinstance(result, dict) else None
-            if isinstance(data, dict) and data.get("segment_advice"):
-                advice = _repair_advice_with_transcript(data["segment_advice"][:8], index)
-                advice = _pad_segment_advice(advice, index, minimum=5)
-                return {
-                    "segment_advice": advice,
-                    "structured_advice": (data.get("structured_advice")
-                                          or {"summary": "", "steps": []}),
-                    "glossary_ids": data.get("glossary_ids") or ["timeline", "hook", "proof"],
-                    "generated_by": result.get("generated_by") or "llm",
-                    "mode": result.get("mode"),
-                }
-        except Exception:
-            pass
-    result = _rule_segment_advice(index, diagnosis_record)
-    result["segment_advice"] = _pad_segment_advice(result.get("segment_advice") or [], index, minimum=5)
-    result["mode"] = "offline"
-    return result
+    try:
+        result = _canonical_advice_steps(index, diagnosis_record)
+        result["mode"] = "offline"
+        return result
+    except Exception:
+        result = _rule_segment_advice(index, diagnosis_record)
+        result["mode"] = "offline"
+        return result
 
 
 def enrich_diagnosis(record: Dict[str, Any], analysis: Optional[Dict[str, Any]] = None,
@@ -2352,6 +3282,10 @@ def enrich_diagnosis(record: Dict[str, Any], analysis: Optional[Dict[str, Any]] 
             index = built.get("index")
     except Exception:
         index = None
+    try:
+        index = _ensure_r10_index(index)
+    except Exception:
+        index = index
     record["index_summary"] = summarize_index(index)
     record["assessment"] = _basic_assessment(index, analysis, api_key=api_key,
                                              model=model, base_url=base_url)
@@ -2365,14 +3299,47 @@ def enrich_diagnosis(record: Dict[str, Any], analysis: Optional[Dict[str, Any]] 
     segment_advice = advice.get("segment_advice") or []
     if len(segment_advice) < 5:
         try:
-            fallback = _rule_segment_advice(index or {}, record)
-            segment_advice = _pad_segment_advice(segment_advice + (fallback.get("segment_advice") or []),
-                                                 index or {}, minimum=5)
+            # R10 P1-A：不得追加非 timeline 的全局建议；直接用 canonical（timeline 逐段）建议补
+            fallback = _canonical_advice_steps(index or {}, record)
+            fallback_advice = fallback.get("segment_advice") or []
+            if len(fallback_advice) > len(segment_advice):
+                segment_advice = fallback_advice
+                advice = dict(advice)
+                advice["structured_advice"] = fallback.get("structured_advice")
+                advice["missing_stage_advice"] = fallback.get("missing_stage_advice")
         except Exception:
             pass
     record["segment_advice"] = segment_advice
     if advice.get("structured_advice"):
         record["structured_advice"] = advice["structured_advice"]
+    # R10：四阶段/覆盖/缺位 + 关键原因口语化 + 建议全时长对齐
+    if isinstance(index, dict) and index.get("stages"):
+        record["stages"] = index.get("stages")
+        record["coverage"] = index.get("coverage")
+        record["missing_stages"] = index.get("missing_stages") or []
+        record["stage_analysis"] = index.get("stage_analysis") or {}
+        record["missing_stage_advice"] = advice.get("missing_stage_advice") or []
+        try:
+            reasons = _build_key_reasons(index, segment_advice)
+            record["issues"] = reasons
+            record["key_reasons"] = reasons
+        except Exception:
+            traceback.print_exc()
+        try:
+            steps = (advice.get("structured_advice") or {}).get("steps") or []
+            legacy = _legacy_advice_from_steps(steps)
+            if legacy:
+                record["advice_top3"] = legacy
+                record["advice"] = legacy
+        except Exception:
+            pass
+        try:
+            summary = str((advice.get("structured_advice") or {}).get("summary") or "").strip()
+            if summary:
+                record["summary"] = summary
+                record["conclusion"] = summary
+        except Exception:
+            pass
     # 术语：优先 content 术语卡（material_ai），glossary_ids 与 terms[].id 保持一致，避免前端 hover 找不到
     try:
         glossary = get_glossary(index, record)

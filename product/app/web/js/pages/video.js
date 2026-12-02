@@ -163,19 +163,47 @@
       (video.index_status === 'indexing' || !index ? '<p class="vd-index-note">' + (video.index_status === 'indexing' ? '正在自动拆解画面与口播（首次约 30–120 秒），完成后本页刷新。' : '素材索引尚未生成；上传后会自动整理，也可到诊断页重新索引。') + '</p>' : '') +
       '</div>';
   }
-  function timelineHTML(index) {
-    var tl = (index && (index.timeline || index.segments)) || [];
-    if (!tl.length) return '<div class="vd-empty">还没有时间轴分段：素材索引完成后会出现在这里。</div>';
-    return '<div class="vd-seg-list">' + tl.map(function (s, i) {
-      var tr = (s.transcript && (s.transcript.text || s.transcript)) || '';
-      var v = s.visual || {};
-      return '<button type="button" class="vd-seg-row" data-seek="' + Number(s.start || 0) + '">' +
-        '<span class="vd-seg-time">' + esc(((s.start || 0) + '–' + (s.end || 0) + 's')) + '</span>' +
-        '<span class="vd-seg-role">' + esc(cleanText(s.role_label || s.role || '')) + '</span>' +
-        '<span class="vd-seg-quote">' + esc(cleanText(tr).slice(0, 60) || '（无口播）') + '</span>' +
-        '<span class="vd-seg-visual">' + esc(cleanText(v.summary || '').slice(0, 42)) + '</span>' +
-        '<span class="vd-seg-frames">' + (((v.keyframes) || []).length) + ' 帧</span></button>';
-    }).join('') + '</div>';
+  function missingTip(stage) {
+    var tips = {
+      hook: '补拍开头 0–5 秒：第一句先点名目标人群或问题（如「油皮姐妹夏天脱妆？」），再报产品；让人一听就知道跟自己有关。',
+      product: '补拍产品介绍：在开头之后先说产品名 + 核心卖点 + 适合谁，再给一个能验证效果的画面。',
+      mechanism: '补说福利机制：明确价格/赠品/活动时间和算式，例如「拍一发二，算下来一件不到 30」。',
+      cta: '补拍结尾 3–5 秒进房引导：时间 + 动作 + 利益，例如「今晚 8 点，点左下角进直播间，报『视频』再加赠」。'
+    };
+    return tips[stage.id] || ('补拍「' + stage.label + '」阶段，让观众更容易理解和行动。');
+  }
+  function stagesHTML(stages) {
+    if (!stages || !stages.timeline.length) {
+      return '<div class="vd-empty">还没有时间轴分段：素材索引完成后会按「钩子 / 产品介绍 / 福利机制 / 进房引导」四阶段展示。</div>';
+    }
+    var cov = stages.coverage;
+    return '<div class="vs-wrap">' +
+      '<div class="vs-coverage"><b>覆盖 ' + esc(cov.coverage_pct) + '%</b><span>已覆盖 ' + esc(cov.covered_s) + 's / 全长 ' + esc(cov.duration_s) + 's · ' + esc(cov.segments_n) + ' 段时间轴</span>' +
+      (cov.gaps && cov.gaps.length ? '<span class="vs-gap">缺口 ' + esc(cov.gaps.map(function (g) { var a = Array.isArray(g) ? g[0] : g.start; var b = Array.isArray(g) ? g[1] : g.end; return Math.round(Number(a) * 10) / 10 + '–' + Math.round(Number(b) * 10) / 10 + 's'; }).join('、')) + '（已自动补齐）</span>' : '<span class="vs-ok">首尾闭合</span>') + '</div>' +
+      stages.stages.map(function (st) {
+        if (!st.present) {
+          return '<article class="vs-stage is-missing" data-stage="' + esc(st.id) + '">' +
+            '<header class="vs-stage-head"><span class="vs-order">' + st.order + '</span><b>' + esc(st.label) + '</b>' +
+            '<span class="vs-missing-chip">本片缺少 ' + esc(st.label) + ' 阶段</span></header>' +
+            '<p class="vs-missing-tip">' + esc(missingTip(st)) + '</p></article>';
+        }
+        var segs = (st.segments || []);
+        return '<article class="vs-stage" data-stage="' + esc(st.id) + '">' +
+          '<header class="vs-stage-head"><span class="vs-order">' + st.order + '</span><b>' + esc(st.label) + '</b>' +
+          '<span class="vs-stage-time">' + esc(Math.round(st.start * 10) / 10 + '–' + Math.round(st.end * 10) / 10 + 's') + '</span>' +
+          (st.estimated ? '<span class="vs-est">含自动补齐</span>' : '') + '</header>' +
+          '<p class="vs-stage-summary">' + esc(st.summary) + '</p>' +
+          '<div class="vs-seg-list">' + segs.map(function (sg) {
+            var t = LF.timeline.textOf(sg);
+            var v = LF.timeline.visualOf(sg);
+            var kfN = ((sg.visual && sg.visual.keyframes) || []).length;
+            return '<button type="button" class="vs-seg-row" data-seek="' + LF.timeline.clamp(sg.start, stages.duration) + '">' +
+              '<span class="vs-seg-time">' + esc((Math.round((sg.display_start != null ? sg.display_start : sg.start) * 10) / 10) + '–' + (Math.round((sg.display_end != null ? sg.display_end : sg.end) * 10) / 10) + 's') + (sg.crossed5 ? ' · 跨 5s' : '') + '</span>' +
+              '<span class="vs-seg-quote">' + esc(t || '（本段无口播）') + '</span>' +
+              '<span class="vs-seg-visual">' + esc(v || '（画面未识别）') + '</span>' +
+              '<span class="vs-seg-kf">' + (kfN ? kfN + ' 帧' : '') + '</span></button>';
+          }).join('') + '</div></article>';
+      }).join('') + '</div>';
   }
   function keyframesHTML(index, video) {
     var frames = [];
@@ -184,19 +212,21 @@
     if (!frames.length && video.poster_url) frames.push({ t: 0, url: video.poster_url });
     if (!frames.length) return '<div class="vd-empty">还没有关键帧：索引完成后会展示每个时间段的代表画面。</div>';
     return '<div class="vd-kf-grid">' + frames.slice(0, 60).map(function (f) {
-      return '<button type="button" class="vd-kf" data-seek="' + f.t + '"><img src="' + attr(f.url) + '" alt="" loading="lazy"><span>' + f.t.toFixed(1) + 's</span></button>';
+      var ft = LF.timeline ? LF.timeline.clamp(f.t, (ST.stages && ST.stages.duration) || ST.video.duration_s) : f.t;
+      return '<button type="button" class="vd-kf" data-seek="' + ft + '"><img src="' + attr(f.url) + '" alt="" loading="lazy"><span>' + ft.toFixed(1) + 's</span></button>';
     }).join('') + '</div>';
   }
   function textHTML(index, video) {
     var tl = (index && (index.timeline || index.segments)) || [];
     var matTr = ST.material && ST.material.transcript;
-    var all = matTr && matTr.text ? [String(matTr.text)] : tl.map(function (s) { return ((s.transcript && (s.transcript.text || s.transcript)) || '').trim(); }).filter(Boolean);
+    var all = matTr && matTr.text ? [String(matTr.text)] : tl.map(function (s) { return (LF.timeline ? LF.timeline.textOf(s) : '').trim(); }).filter(Boolean);
     if (!all.length) return '<div class="vd-empty">暂无口播文本。上传时可同目录附 .txt/.srt；或完成后自动转写。</div>';
     return '<div class="vd-text-toolbar"><button class="btn btn-sm" type="button" data-copy-text>复制全文</button><span>' + esc(all.join(' ').length) + ' 字 · ' + all.length + ' 段</span></div>' +
       '<div class="vd-text-list">' + tl.map(function (s) {
-        var t = ((s.transcript && (s.transcript.text || s.transcript)) || '').trim();
+        var t = (LF.timeline ? LF.timeline.textOf(s) : '').trim();
         if (!t) return '';
-        return '<div class="vd-text-row" data-seek="' + Number(s.start || 0) + '"><span>' + esc(((s.start || 0) + '–' + (s.end || 0) + 's')) + '</span><p>' + esc(cleanText(t)) + '</p></div>';
+        var st = LF.timeline ? LF.timeline.clamp(s.start, (ST.stages && ST.stages.duration) || ST.video.duration_s) : Number(s.start || 0);
+        return '<div class="vd-text-row" data-seek="' + st + '"><span>' + esc(((s.start || 0) + '–' + (s.end || 0) + 's')) + '</span><p>' + esc(cleanText(t)) + '</p></div>';
       }).join('') + '</div>';
   }
   function filesHTML(files, video, index) {
@@ -216,7 +246,9 @@
     var v = ST.video;
     return '<div class="page v32-video" data-page="video">' +
       '<header class="vd-head"><a class="vd-back" href="#/workspace">' + LF.icon('arrowLeft', 16) + ' 我的视频</a>' +
-      '<div class="vd-head-main"><h1>' + esc(v.name) + '</h1><p>' + esc(fmtDur(v.duration_s)) + ' · ' + esc(statusLabel(v)) + (v.path ? ' · ' + esc(v.path) : '') + '</p></div>' +
+      '<div class="vd-head-main"><h1>' + esc(v.name) + '</h1><p>' + esc(fmtDur(v.duration_s)) + ' · ' + esc(statusLabel(v)) +
+      (ST.stages ? ' · 覆盖 ' + esc(ST.stages.coverage.coverage_pct) + '%（' + esc(ST.stages.coverage.covered_s) + '/' + esc(ST.stages.coverage.duration_s) + 's）· ' + esc(ST.stages.present_count) + '/4 阶段' : '') +
+      (v.path ? ' · ' + esc(v.path) : '') + '</p></div>' +
       '<div class="vd-actions"><button class="btn btn-sm" type="button" data-play>' + LF.icon('play', 15) + ' 播放</button>' +
       '<a class="btn btn-sm" href="#/diagnose?video=' + encodeURIComponent(v.video_id) + '">' + LF.icon('analyze', 15) + ' 诊断</a>' +
       '<button class="btn btn-sm btn-danger" type="button" data-delete>' + LF.icon('trash', 15) + ' 删除</button></div></header>' +
@@ -225,7 +257,7 @@
       '<div class="vd-player-error" id="vdPlayerError" hidden><b>视频加载失败</b><span>可重试或检查文件是否被移动</span><button class="btn btn-sm" type="button" id="vdRetry">重试播放</button></div></div>' +
       indexSummaryHTML(v, ST.index) + '</section>' +
       '<section class="vd-right"><div class="vd-tabs" role="tablist">' +
-      [['timeline', '时间轴'], ['keyframes', '关键帧'], ['text', '文本'], ['files', '文件']].map(function (t) {
+      [['timeline', '四阶段'], ['keyframes', '关键帧'], ['text', '文本'], ['files', '文件']].map(function (t) {
         return '<button type="button" role="tab" class="vd-tab' + (ST.tab === t[0] ? ' is-on' : '') + '" data-tab="' + t[0] + '" aria-selected="' + (ST.tab === t[0]) + '">' + t[1] + '</button>';
       }).join('') + '</div><div class="vd-tab-body" id="vdTabBody"></div></section>' +
       '</div></div>';
@@ -233,7 +265,7 @@
   function paintTab(el) {
     var body = el.querySelector('#vdTabBody');
     if (!body) return;
-    if (ST.tab === 'timeline') body.innerHTML = timelineHTML(ST.index);
+    if (ST.tab === 'timeline') body.innerHTML = stagesHTML(ST.stages);
     else if (ST.tab === 'keyframes') body.innerHTML = keyframesHTML(ST.index, ST.video);
     else if (ST.tab === 'text') body.innerHTML = textHTML(ST.index, ST.video);
     else body.innerHTML = filesHTML(ST.files, ST.video, ST.index);
@@ -261,17 +293,23 @@
       });
     });
     bindTab(el);
+    var pnl = ctx && ctx.params && ctx.params.panel;
+    if (pnl === 'missing') setTimeout(function () { var x = el.querySelector('.vs-stage.is-missing'); if (x) x.scrollIntoView({ block: 'center' }); }, 300);
+    if (pnl === 'stage' && ST.stages) setTimeout(function () { var x = el.querySelectorAll('.vs-stage')[Number(ctx.params.stage || 0) || 0]; if (x) x.scrollIntoView({ block: 'center' }); }, 300);
     var del = el.querySelector('[data-delete]');
     if (del) del.addEventListener('click', function () { confirmDelete(el, ctx); });
   }
   function bindTab(el) {
     var v = el.querySelector('#vdVideo');
-    el.querySelectorAll('[data-seek]').forEach(function (b) {
-      if (b.__seekBound) return; b.__seekBound = true;
-      b.addEventListener('click', function () {
-        var t = Number(b.getAttribute('data-seek') || 0);
-        if (v) { try { v.currentTime = t; v.play().catch(function () {}); } catch (e) { /* noop */ } }
-      });
+    var dur = (ST.stages && ST.stages.duration) || Number(ST.video.duration_s) || 0;
+    LF.timeline.bindSeek(el, v, dur, function (target, btn, info) {
+      var label = el.querySelector('#vdSeekNote');
+      if (!label) {
+        label = document.createElement('div');
+        label.id = 'vdSeekNote'; label.className = 'vd-seek-note';
+        var body = el.querySelector('#vdTabBody'); if (body) body.parentNode.insertBefore(label, body);
+      }
+      label.textContent = '已跳到 ' + Math.round(target * 10) / 10 + ' 秒' + (info && info.clamped ? '（原值已按视频时长校正）' : '');
     });
     var copy = el.querySelector('[data-copy-text]');
     if (copy) copy.addEventListener('click', function () {
@@ -341,12 +379,19 @@
       loadMaterial(video).then(function (mat) {
         if (!mat) return Promise.all([loadIndex(video), loadFiles(video)]).then(function (res) {
           ST.index = res[0]; ST.files = res[1] || [];
+          ST.stages = LF.timeline.buildStages(((ST.index && (ST.index.timeline || ST.index.segments)) || []), Number(ST.video.duration_s) || 0, (ST.index && ST.index.stages) || null);
           return null;
         });
         ST.material = mat;
         ST.video = norm(Object.assign({}, video, mat.video || {}, { video_url: (mat.video && mat.video.video_url) || video.url, poster_url: (mat.video && mat.video.poster_url) || video.poster_url, index_status: (mat.video && mat.video.index_status) || video.index_status }));
         ST.index = { timeline: mat.timeline || [], index_summary: mat.index_summary || null, transcript: mat.transcript || null };
         ST.files = mat.files || [];
+        var _canon = mat.index || mat;
+        var _tl = mat.timeline || _canon.timeline || [];
+        ST.stages = LF.timeline.buildStages(_tl, Number((mat.video && mat.video.duration_s) || _canon.duration_s || ST.video.duration_s) || 0, _canon.stages || mat.stages || null);
+        if (_canon.coverage) ST.stages.coverage = _canon.coverage;
+        if ((_canon.missing_stages || []).length) ST.stages.missing_stages = _canon.missing_stages;
+        ST.video.duration_s = ST.video.duration_s || (mat.video && mat.video.duration_s) || ST.stages.duration;
         return null;
       }).then(function () {
         ST.index = res[0]; ST.files = res[1] || [];

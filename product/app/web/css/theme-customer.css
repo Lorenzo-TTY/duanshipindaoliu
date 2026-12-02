@@ -1239,3 +1239,47 @@ html[data-lf-theme="light"] .modal-card .note code { font-size: 15px !important;
 html[data-lf-theme="light"] .modal-card .modal-sub { font-size: 14px !important; }
 html[data-lf-theme="light"] .modal-card .panel-title { font-size: 14px !important; }
 html[data-lf-theme="light"] .modal-card .hint { font-size: 14px !important; }
+
+/* =============================================================================
+   Round10 v3.3 · 四阶段拆解 / 全片覆盖 / 完整原因与建议 / seek 提示
+   ========================================================================== */
+html[data-lf-theme="light"] .vs-wrap { display: flex; flex-direction: column; gap: 12px; }
+html[data-lf-theme="light"] .vs-coverage { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 10px 14px; border-radius: 12px; background: #FFFFFF; border: 1px solid var(--lf-border-1, #E8E4E1); font-size: 14px; color: var(--lf-text-3, #7C6470); }
+html[data-lf-theme="light"] .vs-coverage b { font-size: 18px; color: #3F5F4C; }
+html[data-lf-theme="light"] .vs-ok { margin-left: auto; font-size: 13px; color: #3F5F4C; background: rgba(127,160,140,.14); border-radius: 999px; padding: 2px 9px; }
+html[data-lf-theme="light"] .vs-gap { font-size: 13px; color: #7A5C1A; background: rgba(200,162,74,.14); border-radius: 999px; padding: 2px 9px; }
+html[data-lf-theme="light"] .vs-stage { background: #FFFFFF; border: 1px solid var(--lf-border-1, #E8E4E1); border-radius: 16px; padding: 14px 16px; }
+html[data-lf-theme="light"] .vs-stage-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+html[data-lf-theme="light"] .vs-order { width: 25px; height: 25px; border-radius: 50%; background: var(--lf-btn-primary-bg, #8E4152); color: #fff; font-size: 14px; font-weight: 700; display: grid; place-items: center; flex: none; }
+html[data-lf-theme="light"] .vs-stage-head b { font-size: 18px; color: var(--lf-text-1, #2E2624); }
+html[data-lf-theme="light"] .vs-stage-time { font-size: 14px; color: var(--lf-rose-ink, #96505F); background: var(--lf-rose-soft, rgba(227,155,166,.16)); border-radius: 6px; padding: 2px 8px; }
+html[data-lf-theme="light"] .vs-est { font-size: 13px; color: #7A5C1A; background: rgba(200,162,74,.14); border-radius: 999px; padding: 2px 8px; }
+html[data-lf-theme="light"] .vs-stage-summary { font-size: 16px; line-height: 1.7; color: var(--lf-text-2, #6C525D); background: #FBF8F5; border-radius: 10px; padding: 9px 12px; margin-bottom: 10px; }
+html[data-lf-theme="light"] .vs-seg-list { display: flex; flex-direction: column; gap: 6px; }
+html[data-lf-theme="light"] .vs-seg-row { display: grid; grid-template-columns: 92px minmax(0, 1.45fr) minmax(0, 1fr) 42px; gap: 10px; align-items: start; text-align: left; padding: 10px 12px; border: 1px solid var(--lf-border-1, #E8E4E1); border-radius: 10px; background: #FDFBF9; cursor: pointer; font-size: 14px; transition: border-color .18s ease, background .18s ease; }
+html[data-lf-theme="light"] .vs-seg-row:hover { border-color: var(--lf-rose-ink, #96505F); background: #FFF7F4; }
+html[data-lf-theme="light"] .vs-seg-row.is-on { border-color: var(--lf-rose-ink, #96505F); box-shadow: 0 0 0 2px rgba(150,80,95,.12); }
+html[data-lf-theme="light"] .vs-seg-time { font-size: 14px; font-weight: 700; color: var(--lf-rose-ink, #96505F); }
+html[data-lf-theme="light"] .vs-seg-quote { color: var(--lf-text-1, #2E2624); line-height: 1.65; }
+html[data-lf-theme="light"] .vs-seg-visual { color: var(--lf-text-3, #7C6470); line-height: 1.6; }
+html[data-lf-theme="light"] .vs-seg-kf { font-size: 13px; color: var(--lf-text-3, #7C6470); text-align: right; }
+html[data-lf-theme="light"] .vs-stage.is-missing { border-style: dashed; border-color: #D9BFA6; background: #FFFBF4; }
+html[data-lf-theme="light"] .vs-missing-chip { font-size: 14px; color: #8E2F3A; background: rgba(180,70,80,.12); border-radius: 999px; padding: 2px 10px; }
+html[data-lf-theme="light"] .vs-missing-tip { font-size: 16px; line-height: 1.7; color: #6B4C3A; }
+html[data-lf-theme="light"] .vd-seek-note { font-size: 14px; color: #3F5F4C; background: rgba(127,160,140,.12); border-radius: 8px; padding: 6px 10px; margin: 0 0 10px; }
+html[data-lf-theme="light"] .dg-seek-note { font-size: 14px; color: #3F5F4C; background: rgba(127,160,140,.12); border-radius: 8px; padding: 6px 10px; margin: 8px 0; }
+html[data-lf-theme="light"] .dg-stage-chip { font-size: 13px; color: #625487; background: rgba(164,151,198,.14); border-radius: 6px; padding: 2px 7px; }
+html[data-lf-theme="light"] .dg-reason-title { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+html[data-lf-theme="light"] .dg-reason-title b { font-size: 17px; line-height: 1.55; color: var(--lf-text-1, #2E2624); font-weight: 600; }
+html[data-lf-theme="light"] .dg-time-tag { border: none; background: var(--lf-rose-soft, rgba(227,155,166,.16)); color: var(--lf-rose-ink, #96505F); font-size: 14px; border-radius: 6px; padding: 2px 8px; cursor: pointer; }
+html[data-lf-theme="light"] .dg-time-tag:hover { background: var(--lf-rose, #E39BA6); color: #fff; }
+html[data-lf-theme="light"] .dg-reason-detail { font-size: 16px; line-height: 1.75; color: var(--lf-text-2, #6C525D); margin-top: 6px; }
+html[data-lf-theme="light"] .dg-reason-evidence { font-size: 15px; line-height: 1.7; color: var(--lf-text-3, #7C6470); margin-top: 6px; }
+html[data-lf-theme="light"] .dg-reason-evidence i { font-style: normal; color: var(--lf-rose-ink, #96505F); margin-right: 6px; }
+html[data-lf-theme="light"] .dg-heat-missing { font-size: 14px; color: #8E2F3A; background: rgba(180,70,80,.10); border-radius: 8px; padding: 6px 10px; margin-top: 8px; }
+html[data-lf-theme="light"] .dg-heat-empty { padding: 22px; text-align: center; border: 1px dashed var(--lf-border-2, #D9D2CC); border-radius: 12px; color: var(--lf-text-3, #7C6470); font-size: 15px; }
+html[data-lf-theme="light"] .dg-seg-time { cursor: pointer; }
+@media (max-width: 700px) {
+  html[data-lf-theme="light"] .vs-seg-row { grid-template-columns: 78px 1fr; }
+  html[data-lf-theme="light"] .vs-seg-visual, html[data-lf-theme="light"] .vs-seg-kf { display: none; }
+}

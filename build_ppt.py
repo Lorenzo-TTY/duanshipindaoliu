@@ -172,12 +172,12 @@ for i, (x, y, w, h, c) in enumerate([
         (9.8, 4.9, 2.7, 0.06, TEAL), (10.6, 5.15, 1.9, 0.06, ORANGE)]):
     bar = s.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(x), Inches(y), Inches(w), Inches(h))
     bar.fill.solid(); bar.fill.fore_color.rgb = c; bar.line.fill.background()
-add_text(s, 1.65, 1.6, 10.5, 0.4, '抖音导流短视频量化项目 · Round2 模型 + Round3–8 产品演进 + Round8 v3.2', 14, True, TEAL)
+add_text(s, 1.65, 1.6, 10.5, 0.4, '抖音导流短视频量化项目 · Round2 模型 + Round3–10 产品演进 + Round10 v3.3', 14, True, TEAL)
 add_text(s, 1.62, 2.05, 10.8, 1.0, '从"流量"到"导流"', 48, True, WHITE)
 add_text(s, 1.65, 3.12, 10.6, 0.9,
          '数据审计 × 多因子量化模型 × Agent Skill v2.0.0-frozen × 客户版导流短视频工作台', 20, False, LIGHT2)
 add_text(s, 1.65, 4.35, 10.2, 0.4, '一次讲清：口径怎么统一 · 多因子怎么测 · 产品怎么落地 · 模型怎么可信', 14, False, RGBColor(0xB8, 0xC7, 0xD8))
-add_text(s, 1.65, 5.55, 10.8, 0.4, 'Agent Team  ｜  2026-11-06  ｜  Skill v2.0.0-frozen（18/18 eval、48/48 单测）｜ 产品 LIVEFLOW Quant Studio v3.2.0（本地原型）', 12, False, RGBColor(0x9F, 0xB0, 0xC4))
+add_text(s, 1.65, 5.55, 10.8, 0.4, 'Agent Team  ｜  2026-11-06  ｜  Skill v2.0.0-frozen（18/18 eval、48/48 单测）｜ 产品 LIVEFLOW Quant Studio v3.3.0（本地原型）', 12, False, RGBColor(0x9F, 0xB0, 0xC4))
 add_footer(s, 1)
 add_notes(s, '开场：本轮汇报四件事——① 数据审计（口径校准）② 多因子导流效果模型（指标→4维→三层权重→DEI）③ 内容分类差异化权重与 Agent Skill v2.0.0-frozen ④ Round3 可视化交互产品（工作台/视频分析/案例库/模型口径/AI 助手/技能评测，内置模型与 skill、DeepSeek 适配与离线降级）。\n本次 28 页，v1 审计结论保留；v2 新增拆解/分类/多因子 DEI 与演示视频；Round3 新增 3 页产品内容。\n诚实前提：DEI 权重已冻结（2.0.0-frozen），但样例含内容代理（calibration_status=provisional），不承诺成交/ROI；产品为本地原型非 SaaS。\n')
 # =========================================================== S2 摘要
@@ -494,8 +494,8 @@ add_table(s, [
     ['回归（单测/eval）', '≥0.9', '48/48 + 18/18'],], 7.55, 1.75, 5.25, col_ratios=[2.0, 1.4, 2.3], font_size=12, row_height=0.5)
 add_footer(s, 20, '来源：VALIDATION_v2.md；model_results_v2.md；03 报告 §5–6')
 add_notes(s, '评测页给数字：48/48 单测、18/18 eval、v1 对拍 1.00、DEI 对拍 max|Δ|=0.0063、分类 golden 10/10。\n必须讲清："样例含内容代理 provisional、分类 golden 非人工金标、跨批需校准"。\n品类扩展六步法与边界不变。\n')
-# =========================================================== P21 v3.2 总览（Round8）
-SHOT_DIR = os.path.join(ROOT, 'deliverables', 'product', 'docs', 'screenshots', 'v3_2')
+# =========================================================== P21 v3.3 四阶段总览（Round10）
+SHOT_DIR = os.path.join(ROOT, 'github_repo', 'product', 'docs', 'screenshots', 'v3_3')
 
 
 def shot_path(name):
@@ -504,104 +504,103 @@ def shot_path(name):
 
 
 s = new_slide()
-add_header(s, 'PRODUCT · v3.2 USABILITY · QUALITY · DEEPSEEK', 'v3.2：导入即拆解，逐视频看得清、改得动', tag='Round8 升级')
+add_header(s, 'PRODUCT · v3.3 FOUR STAGES · COVERAGE', 'v3.3：四阶段拆解 + 全时长覆盖，逐段改得动', tag='Round10 升级')
 add_bullets(s, 0.55, 1.62, 7.0, 3.9, [
-    '我的视频 3 入口常驻：导入视频 / 导入素材包(.zip) / 导入文件夹；zip 安全解包并识别视频+文案+keyframes/features。',
-    '独立拆解页 #/video?video=：播放器 + 索引摘要 + Tabs（时间轴/关键帧/文本/文件）+ [播放][诊断][删除]；删除确认、幂等、列表/总览同步。',
-    '量化补全：4 维得分不为 0（缺失实测用内容特征估算并标 estimated）；离线基础评估无 Key 也出分数+4 维+说明，永不空白。',
-    '结构化建议：按时间顺序 ≥5 步（示例 10 步），每条含时间/原台词/问题/改写/画面怎么改/为什么/跳到这段；空泛句 7 类扫描=0。',
-    'DeepSeek：模型列表+测试连接（deepseek-flash 默认 / deepseek-v4-pro）；视觉 v3.2：居中 1360–1440、正文 17/次要 15/标注 14、热力 4 档。',
+    '四阶段拆解：钩子（只取 0–≤5s）/ 产品介绍 / 福利机制 / 进房引导；每阶段含逐段口播 + 画面摘要 + 阶段小结。',
+    '钩子窗只读开头 5 秒（首句跨 5s 时文本完整但时间轴不放宽），不再用 6–19s 内容评价钩子。',
+    '全时长覆盖：timeline 首 0 / 末 duration / 无空洞；缺段自动 estimated 补齐并注明，UI 显示「覆盖 100% · 首尾闭合 · 4/4 阶段」。',
+    '缺位阶段 present=false / missing=true：UI「本片缺少 X 阶段」+ 补拍/补说建议（时间位置 + 动作 + 利益替换句），不静默。',
+    '链路统一：timeline ↔ segment_advice ↔ structured steps 按 id/stage/start/end 一一对应，每条建议带 index_ref 回段。',
 ], size=12.5, gap=5)
-_mv = shot_path('02_my_videos.png')
-if _mv:
-    add_picture_fit(s, _mv, 7.85, 1.62, 4.9, 2.76)
-add_text(s, 7.85, 4.42, 4.9, 0.3, '图：我的视频——3 入口常驻（视频 / 素材包 / 文件夹）', 12, False, GRAY)
-add_callout(s, 7.85, 4.82, 4.9, 1.0, '入口常驻：导入视频 · 导入素材包(.zip) · 导入文件夹；\n行状态：拆解中 / 索引完成 / 失败重试 · 每行 [诊断]', size=12)
-add_text(s, 0.55, 6.42, 12.2, 0.38,
-         'v3.2 硬指标：/api/health v3.2.0 routes=62 · 3 入口 · #/video 拆解页 · 4 维估算 · 离线基础 · 结构化建议 ≥5 步 · 视觉 17/15/14',
-         13, True, NAVY)
-add_footer(s, 21, '来源：work/product_design/product_v3_2_round8.md；09 产品说明 v3.2 §4.28/§4.29/§4.30')
-add_notes(s, ('v3.2 升级总览：\n'
-              '① 我的视频 3 入口常驻（视频/zip 素材包/文件夹），zip 安全解包；\n'
-              '② 独立拆解页 #/video：播放器+索引摘要+Tabs（时间轴/关键帧/文本/文件）+删除确认；\n'
-              '③ 4 维估算不为 0 + 离线基础评估，永不空白；\n'
-              '④ 结构化建议 ≥5 步有序，引用本片原台词，禁空泛句；\n'
-              '⑤ DeepSeek 模型列表/测试（deepseek-flash 默认）；视觉 v3.2 居中/大字号/热力 4 档。\n'))
-
-# =========================================================== P22 拆解页（Round8）
-s = new_slide()
-add_header(s, 'VIDEO BREAKDOWN · TABS · DELETE', '独立拆解页：时间轴 / 关键帧 / 文本 / 文件 + 删除', tag='v3.2 P0')
-add_bullets(s, 0.55, 1.62, 7.1, 3.95, [
-    '行点击进入 #/video?video=<video_id>（导航不新增项）；顶部返回我的视频 + 视频名/时长/索引状态 + [播放][诊断][删除]。',
-    '播放器（poster/controls）+ 索引摘要卡（来源 sidecar/asr/unavailable；段数/关键帧数）；关键帧点击跳转对应时间。',
-    'Tabs 四类：时间轴（时间/角色/台词/画面/关键帧）、关键帧（网格）、文本（全文+分段）、文件（原始视频/文案/关键帧/索引）。',
-    '删除：确认弹窗 → 删除视频文件/分析/索引/诊断记录 → 列表与总览同步、toast；重复删除幂等，重新上传可重建。',
-    '素材包（仅 zip 拆解素材、无视频）：允许导入并提示挂载到最近/指定视频；至少显示文本/图片/索引子项。',
-], size=12.5, gap=5)
-_bd = shot_path('03_video_breakdown.png')
-if _bd:
-    add_picture_fit(s, _bd, 7.9, 1.62, 4.35, 2.42)
-add_text(s, 7.9, 4.0, 4.35, 0.28, '图：拆解页-时间轴（31 段 / 31 关键帧）', 12, False, GRAY)
-_kf = shot_path('04_video_keyframes.png')
-if _kf:
-    add_picture_fit(s, _kf, 7.9, 4.42, 4.35, 2.2)
-add_text(s, 7.9, 6.66, 4.35, 0.3, '图：关键帧 Tab（点击跳对应时间）', 12, False, GRAY)
-add_footer(s, 22, '截图：v3_2/03 拆解页时间轴 / 04 关键帧；来源 09 §4.28')
-add_notes(s, ('独立拆解页：\n'
-              '① 行点击 #/video，播放器+索引摘要+顶部操作；\n'
-              '② Tabs：时间轴/关键帧/文本/文件，关键帧点击 seek；\n'
-              '③ 删除确认+幂等，列表/总览同步；\n'
-              '④ 仅素材包（无视频）提示挂载；文件清单含原始与索引文件。\n'))
-
-# =========================================================== P23 量化 + 按步骤修改（Round8）
-s = new_slide()
-add_header(s, 'QUANTIFIED · ESTIMATED · STEP-BY-STEP ADVICE', '量化补全 + 按步骤修改：4 维不为 0，建议引用本片台词', tag='v3.2 核心')
-add_bullets(s, 0.55, 1.62, 7.1, 3.95, [
-    '4 维得分（导流份额/引流效率/规模与承接/内容流量能力）均非 0；缺失实测用内容特征+类别先验估算（0–100），图表/指标标 estimated，术语卡说明「估算非实测」。',
-    '离线基础评估：无 Key 时从素材索引规则抽取钩子/证明/机制/CTA/时长/关键帧 → 基础分+4 维基础分+一句说明，永不空白；接 Key 后升级深度分析。',
-    '结构化建议：≥5 步按时间顺序（示例 10 步），每条含时间/优先级 P0/P1、原台词、问题、改写台词、画面怎么改、为什么这样改、「跳到这段」。',
-    '质量约束：禁止 7 类空泛句（为什么能带来直播间流量/给证明/绑定直播间/利益机制型/教程演示型/结论前置/补证明）与逻辑错误；有 Key 用 deepseek-flash 生成并 AI 清洗。',
-    '热力 4 档：#F6E8E4→#E9C3BD→#D79A9A→#A85C6B，段名/时间标签 + 图例「弱→强」，点击 seek 联动关键帧/建议。',
-], size=12.5, gap=4.5)
-_st = shot_path('06_diagnose_steps.png')
+_st = shot_path('03_video_stage_product.png')
 if _st:
-    add_picture_fit(s, _st, 7.9, 1.62, 4.35, 2.42)
-add_text(s, 7.9, 4.0, 4.35, 0.28, '图：按步骤修改（时间/原台词/改写/画面/为什么）', 12, False, GRAY)
-_ht = shot_path('09_diagnose_heat.png')
+    add_picture_fit(s, _st, 7.85, 1.62, 4.9, 2.76)
+add_text(s, 7.85, 4.42, 4.9, 0.3, '图：四阶段拆解页（阶段卡 · 逐段口播/画面/关键帧）', 12, False, GRAY)
+add_callout(s, 7.85, 4.82, 4.9, 1.0, '43 / 47：钩子 0–5s、coverage 100%、四阶段 4/4；\n缺位样例：mechanism / cta missing=true + 补拍建议', size=12)
+add_text(s, 0.55, 6.42, 12.2, 0.38,
+         'v3.3 硬指标：/api/health v3.3.0 · 四阶段 · 钩子 0–≤5s · coverage 100% · 缺位 missing · 具体建议 8/10 步 · seek 73/73',
+         13, True, NAVY)
+add_footer(s, 21, '来源：work/product_design/product_v3_3_round10.md；09 产品说明 v3.3 §4.34')
+add_notes(s, ('v3.3 升级总览：\n'
+              '① 四阶段：钩子/产品介绍/福利机制/进房引导；钩子只取 0–≤5s；\n'
+              '② 全时长覆盖：首 0 末 duration、无空洞、缺段 estimated 补齐、显示 100%；\n'
+              '③ 缺位阶段 present=false/missing=true → 「本片缺少 X 阶段」+ 补拍/补说建议；\n'
+              '④ 建议与时间轴链路统一 index_ref；⑤ seek 全部对齐目标秒数。\n'))
+
+# =========================================================== P22 缺位阶段（Round10）
+s = new_slide()
+add_header(s, 'MISSING STAGES · COVERAGE · FIX', '缺位阶段：明确缺什么、在哪补、补什么', tag='v3.3 P0')
+add_bullets(s, 0.55, 1.62, 7.1, 3.95, [
+    '固定四阶段：钩子 / 产品介绍 / 福利机制 / 进房引导；缺位判定：开头 5s 无有效内容、无产品名/卖点/人群、无价格/赠品/活动、结尾无进房动作。',
+    '缺位输出 present=false / missing=true，并在诊断关键原因/建议 + 拆解页给「缺少 X 阶段」的补拍/补说建议（时间位置 + 具体替换句 + 画面改法）。',
+    '示例：缺进房引导 →「补拍结尾 3–5 秒：今晚 8 点，点左下角进直播间，报『视频』再加赠」（时间 + 动作 + 利益）。',
+    '覆盖仍算 100%：缺段用 estimated 段补齐并注明「自动补齐」；coverage.gaps 保留审计痕迹，文档说明 gap=已自动补齐。',
+    '43 / 47 四阶段 4/4；构造缺位样例 mechanism/cta missing=true，诊断/建议/拆解页三处一致展示。',
+], size=12, gap=4.5)
+_ms = shot_path('02_video_missing_stage.png')
+if _ms:
+    add_picture_fit(s, _ms, 7.9, 1.62, 4.35, 2.42)
+add_text(s, 7.9, 4.0, 4.35, 0.28, '图：拆解页缺位阶段卡（本片缺少进房引导）', 12, False, GRAY)
+_mv = shot_path('08_diagnose_missing_advice.png')
+if _mv:
+    add_picture_fit(s, _mv, 7.9, 4.42, 4.35, 2.2)
+add_text(s, 7.9, 6.66, 4.35, 0.3, '图：缺位阶段的补拍/补说建议', 12, False, GRAY)
+add_footer(s, 22, '截图：product/docs/screenshots/v3_3/02、08；来源 09 §4.34')
+add_notes(s, ('缺位阶段：\n'
+              '① 四阶段固定，缺位 present=false/missing=true；\n'
+              '② UI「本片缺少 X 阶段」+ 补拍/补说（时间+动作+利益替换句）；\n'
+              '③ coverage 100% 但 gaps 记录已补齐段；\n'
+              '④ 43/47 四阶段齐全，构造缺位样例 mechanism/cta 缺失并给建议。\n'))
+
+# =========================================================== P23 关键原因 + 具体建议（Round10）
+s = new_slide()
+add_header(s, 'REASONS · CONCRETE ADVICE · LINKAGE', '关键原因说人话；全片建议每条都能照读/照拍', tag='v3.3 核心')
+add_bullets(s, 0.55, 1.62, 7.1, 3.95, [
+    '3 条关键原因，每条 2–4 句口语：现象（时间 + 原台词/画面事实）→ 对观众的影响 → 具体先改什么；无内部术语、完整展示不折叠。',
+    '全片建议：quote 本片完整原台词（不截 20 字）、rewrite 完整可照读、visual 引用本片主体/景别/动作/关键帧时间、why；steps 首 0/末 duration/连续。',
+    '禁模板句：「在 xxx 秒关键帧上放大/加字幕，突出画面重点」「补证明」「绑定直播间」「为什么能带来直播间流量」等 7 类；后端/AI 双重校验。',
+    '链路对齐：43 8 段↔8 建议、47 10 段↔10 建议；每条建议 index_ref 回指 timeline 段，钩子建议只覆盖 0–≤5s。',
+    '离线也有具体规则建议；有 Key 时 LLM 结果经校验，不编造价格/赠品（用「以直播间实际为准」）。',
+], size=12, gap=4.5)
+_rs = shot_path('06_diagnose_reasons.png')
+if _rs:
+    add_picture_fit(s, _rs, 7.9, 1.62, 4.35, 2.42)
+add_text(s, 7.9, 4.0, 4.35, 0.28, '图：3 条口语化关键原因（完整展示）', 12, False, GRAY)
+_ad = shot_path('04_diagnose_advice.png')
+if _ad:
+    add_picture_fit(s, _ad, 7.9, 4.42, 4.35, 2.2)
+add_text(s, 7.9, 6.66, 4.35, 0.3, '图：全片逐段建议（quote/rewrite/visual/why）', 12, False, GRAY)
+add_footer(s, 23, '截图：v3_3/06 关键原因 / 04 全片建议；来源 09 §4.35/§4.36/§4.38')
+add_notes(s, ('关键原因与具体建议：\n'
+              '① 3 条关键原因×2–4 句口语，现象→影响→先改什么，无内部词；\n'
+              '② 建议 quote 完整原台词、rewrite 完整可照读、visual 具体画面事实；\n'
+              '③ 禁 7 类模板句，steps 首 0 末 duration 连续；\n'
+              '④ 43 8↔8、47 10↔10，index_ref 回段。\n'))
+
+# =========================================================== P24 统一跳转 + 链路 + 回归（Round10）
+s = new_slide()
+add_header(s, 'UNIFIED SEEK · LINKAGE · REGRESSION', '统一跳转：所有「跳到这段」都对准目标秒数', tag='v3.3 P0')
+add_bullets(s, 0.55, 1.62, 7.1, 3.95, [
+    '所有 data-seek 目标 0≤t≤duration；NaN/undefined→0；t>duration→duration-0.1 并提示钳制；按钮显示目标秒数。',
+    '点击后校验 video.currentTime 与标注 start 对齐 ≤0.5s；时间轴/关键帧/热力/建议卡/关键原因证据共用同一时间字段。',
+    '自动化遍历 73 个目标：43 诊断 32/32、47 诊断 36/36、缺位拆解页 5/5；非法/NaN=0、console error=0。',
+    '链路统一：timeline/stages/coverage 为唯一真相源；segment_advice 与 structured steps 按 id/stage/start/end 对齐（容差 0.05）、无漏段。',
+    '回归 v3.2：3 入口/zip/删除/总览/图表/术语/DeepSeek models/test/媒体 Range 206/双模式/客户黑箱全部保留。',
+], size=12, gap=4.5)
+_sj = shot_path('07_seek_jump.png')
+if _sj:
+    add_picture_fit(s, _sj, 7.9, 1.62, 4.35, 2.42)
+add_text(s, 7.9, 4.0, 4.35, 0.28, '图：跳转校验（目标秒数 + currentTime 对齐）', 12, False, GRAY)
+_ht = shot_path('05_diagnose_heat.png')
 if _ht:
     add_picture_fit(s, _ht, 7.9, 4.42, 4.35, 2.2)
-add_text(s, 7.9, 6.66, 4.35, 0.3, '图：时间轴热力 4 档 + 图例 + 关键帧联动', 12, False, GRAY)
-add_footer(s, 23, '截图：v3_2/06 按步骤修改 / 09 热力；来源 09 §4.30/§4.32/§4.33')
-add_notes(s, ('量化补全与按步骤修改：\n'
-              '① 4 维非 0，估算标 estimated，离线基础评估永不空白；\n'
-              '② 建议 ≥5 步有序，引用本片原台词/画面，禁空泛句/逻辑错误；\n'
-              '③ 热力 4 档+图例+点击联动；\n'
-              '④ 有 Key deepseek-flash 升级，无 Key 规则兜底。\n'))
-
-# =========================================================== P24 设置/DeepSeek + 视觉（Round8）
-s = new_slide()
-add_header(s, 'SETTINGS · DEEPSEEK · VISUAL v3.2', '设置与模型：deepseek-flash 默认；视觉 v3.2 居中大字号', tag='Round8')
-add_bullets(s, 0.55, 1.62, 7.1, 3.95, [
-    'DeepSeek 模型：deepseek-flash（V4.1-Flash，默认）/ deepseek-v4-pro；兼容 deepseek-chat / deepseek-reasoner；允许自定义模型名。',
-    'models/test：GET /api/deepseek/models（有 Key 官方列表，无 Key 推荐 2 个）；POST /api/deepseek/test → ok/model/latency/reply/error/next_steps；错误映射 401/402/429/超时/模型不存在。',
-    'Key 仅浏览器 localStorage + 请求头，不落盘/不写日志；无 Key 自动离线基础评估；失败明确提示不空白。',
-    '视觉 v3.2：主内容居中 max 1360–1440；正文 17/次要 15/标注 14（<14px=0）；页面标题 34–40、数字 56–64；柔和分层背景/插画细节/弱边框+柔和阴影。',
-    '移动端 390 单列无横向溢出；动效 180–220ms、尊重 reduced-motion；5 导航/可选量表/客户黑箱回归。',
-], size=12.5, gap=5)
-_se = shot_path('07_settings.png')
-if _se:
-    add_picture_fit(s, _se, 7.9, 1.62, 4.35, 2.42)
-add_text(s, 7.9, 4.0, 4.35, 0.28, '图：设置-DeepSeek 模型列表/测试连接', 12, False, GRAY)
-_mo = shot_path('08_mobile_video.png')
-if _mo:
-    add_picture_fit(s, _mo, 9.0, 4.45, 2.2, 2.2)
-add_text(s, 7.9, 6.66, 4.35, 0.3, '图：移动端拆解页（390×844 单列无溢出）', 12, False, GRAY)
-add_footer(s, 24, '截图：v3_2/07 设置模型 / 08 移动端；来源 09 §4.31/§4.33')
-add_notes(s, ('设置与视觉：\n'
-              '① DeepSeek deepseek-flash 默认/deepseek-v4-pro，models+test，错误友好；\n'
-              '② Key 仅本地 localStorage+请求头，不落盘；无 Key 离线基础；\n'
-              '③ 设置里可清空本地数据/维护品牌品类；\n'
-              '④ 视觉 v3.2 居中 1360–1440、17/15/14 字号、热力 4 档、移动端无溢出。\n'))
+add_text(s, 7.9, 6.66, 4.35, 0.3, '图：热力 4 档 + 关键帧 + 点击联动', 12, False, GRAY)
+add_footer(s, 24, '截图：v3_3/07 跳转 / 05 热力；来源 09 §4.37/§4.38')
+add_notes(s, ('统一跳转与链路：\n'
+              '① seek 目标合法/钳制/显示秒数，点击对齐 ≤0.5s；\n'
+              '② 73 目标全部通过（43/47/缺位拆解页）；\n'
+              '③ timeline ↔ advice ↔ steps 一一对应；\n'
+              '④ v3.2 能力回归；文档/PPT v3.3。\n'))
 
 # =========================================================== S21 路线图
 s = new_slide()
@@ -673,7 +672,7 @@ bar.fill.solid(); bar.fill.fore_color.rgb = TEAL; bar.line.fill.background()
 add_text(s, 1.4, 2.1, 10.8, 0.8, '让每条视频的导流效果可量化、可解释、可优化。', 34, True, WHITE)
 add_text(s, 1.4, 3.05, 10.8, 0.55, '感谢聆听  ·  欢迎评审与挑战', 22, False, LIGHT2)
 add_text(s, 1.4, 4.05, 10.8, 1.3,
-         '下一步：v2.1 类内校准与扩样；v2.2 第二品类 pack；v2.3 数据平台/投放拆分\n交付：01–06 文档 + skill v2.0.0-frozen + 06 演示视频 + 09 产品说明\n产品：LIVEFLOW Quant Studio v3.2.0（3 入口→拆解页→量化/按步骤修改→DeepSeek · 浅色 · 服务商模式）· 内置模型/Skill · DeepSeek+离线）',
+         '下一步：v2.1 类内校准与扩样；v2.2 第二品类 pack；v2.3 数据平台/投放拆分\n交付：01–06 文档 + skill v2.0.0-frozen + 06 演示视频 + 09 产品说明\n产品：LIVEFLOW Quant Studio v3.3.0（四阶段拆解→全时长覆盖→具体建议/跳转校验 · 浅色 · 服务商模式）· 内置模型/Skill · DeepSeek+离线）',
          13.5, False, RGBColor(0xB8, 0xC7, 0xD8))
 add_text(s, 1.4, 6.2, 10.8, 0.4, 'Agent Team  ｜  2026-11-06  ｜  daoliu-quant v2.0.0-frozen（DEI 已冻结/样例含代理）｜ 产品本地原型非 SaaS', 12, False, RGBColor(0x9F, 0xB0, 0xC4))
 add_footer(s, 28)

@@ -2,7 +2,7 @@
 
 > 把一条抖音直播导流短视频，自动拆成**时间轴 + 口播 + 关键帧**，用一套冻结的量化框架给出**内容导流力诊断**，再生成**精确到时间段的改写建议**。
 >
-> **本仓库内容对应最终交付包 `deliverables_20261107_r8`（产品 v3.2.0）**：产品源码、示例素材、文档、PPT、截图均取自该版本；根 README 与 `scripts/`、`AGENTS.md` 是面向 GitHub/Agent 的部署增强。
+> **本仓库内容对应最终交付包（产品 v3.3.0 / Round10）**：产品源码、示例素材、文档、PPT、截图均取自该版本；根 README 与 `scripts/`、`AGENTS.md` 是面向 GitHub/Agent 的部署增强。
 >
 > 本地优先、零 CDN、零数据库、零 npm；只用 Python 标准库即可启动。无 DeepSeek Key 也能跑**离线基础评估**，有 Key 自动升级为 LLM 深度建议。
 
@@ -13,7 +13,7 @@
   <a href="#license"><img alt="License" src="https://img.shields.io/badge/code-MIT-blue"></a>
 </p>
 
-![我的视频 · 三入口](product/docs/screenshots/v3_2/02_my_videos.png)
+![四阶段拆解与全时长覆盖](product/docs/screenshots/v3_3/03_video_stage_product.png)
 
 ---
 
@@ -28,7 +28,7 @@ LIVEFLOW Quant Studio 是一个**本地运行**的短视频诊断工作台，面
 
 > 说明：这是本地原型，不是 SaaS，不宣称成交额/ROI/GMV 预测；模型与案例库为内置冻结版本。`?provider=1` 是服务商模式，客户版默认隐藏内部模型细节。
 
-## 核心能力（v3.2）
+## 核心能力（v3.3）
 
 | 模块 | 你能得到什么 |
 |---|---|
@@ -36,23 +36,26 @@ LIVEFLOW Quant Studio 是一个**本地运行**的短视频诊断工作台，面
 | **独立拆解页** | 点击视频行进入 `#/video?video=<id>`：播放器 + 索引摘要 + Tabs **时间轴 / 关键帧 / 文本 / 文件** + 播放/诊断/删除 |
 | **视频诊断** | 跨项目总览（分数/档位/置信度/状态/时间）、筛选排序、点击进入 1:1 详情 |
 | **量化诊断** | 内容导流力分数、4 维得分（缺失实测时用内容特征估算并标注）、雷达/维度条/指标表/时间轴热力 |
-| **逐段建议** | ≥5 条按时间排序的结构化步骤：时间范围、优先级、本片原台词、问题、具体改写、画面调整、原因；支持跳到对应片段 |
+| **四阶段拆解** | 钩子（只取 0–≤5s）/ 产品介绍 / 福利机制 / 进房引导；每阶段含逐段口播+画面+阶段小结；缺位阶段 `missing=true` 并给**补拍/补说建议**，UI 显示「本片缺少 X 阶段」 |
+| **全时长覆盖** | 时间轴从 0 覆盖到 duration、首尾闭合；缺段自动 `estimated` 补齐并注明；显示「覆盖 100%」 |
+| **逐段建议** | steps 覆盖全片（首 0/末 duration/连续）≥5 条：完整原台词 quote、完整改写 rewrite（可照读）、具体画面 visual（主体/景别/动作/关键帧时间）、why；`index_ref` 回指 timeline 段；禁模板句 |
+| **统一跳转** | 所有 seek 0≤t≤duration、显示目标秒数、NaN/越界钳制；点击 currentTime 对齐 ≤0.5s；时间轴/关键帧/热力/建议共用同一时间轴 |
 | **术语解释** | 内容导流力、钩子力、证明力、机制力、CTA 等 hover 卡：定义 + 怎么看 + 本片值 |
 | **离线可用** | 无 Key 时：规则拆解 + 离线基础评估（分数 + 4 维 + 说明）；不空白、不伪造 |
 | **DeepSeek（可选）** | 设置里填 Key，自动获取 `deepseek-flash` / `deepseek-v4-pro` 模型列表，支持「测试连接」；有 Key 时升级为 LLM 结构化建议 |
-| **视觉 v3.2** | 主内容居中 max 1400、正文 17/次要 15/标注 14、热力 4 档、柔和渐变/SVG 细节、180–220ms 动效、移动端单列 |
+| **视觉 v3.3** | 主内容居中 max 1400、正文 17/次要 15/标注 14、热力 4 档、柔和渐变/SVG 细节、180–220ms 动效、移动端单列 |
 
 ### 截图
 
-| 我的视频（三入口） | 独立拆解页 |
+| 四阶段拆解 / 缺位阶段 | 阶段卡（产品介绍） |
 |---|---|
-| ![](product/docs/screenshots/v3_2/02_my_videos.png) | ![](product/docs/screenshots/v3_2/03_video_breakdown.png) |
+| ![](product/docs/screenshots/v3_3/02_video_missing_stage.png) | ![](product/docs/screenshots/v3_3/03_video_stage_product.png) |
 
-| 结构化逐段建议 | 时间轴热力 |
+| 全片修改建议（quote/rewrite/visual） | 3 条口语化关键原因 |
 |---|---|
-| ![](product/docs/screenshots/v3_2/06_diagnose_steps.png) | ![](product/docs/screenshots/v3_2/09_diagnose_heat.png) |
+| ![](product/docs/screenshots/v3_3/04_diagnose_advice.png) | ![](product/docs/screenshots/v3_3/06_diagnose_reasons.png) |
 
-更多：`product/docs/screenshots/v3_2/`（9 张，1920×1080 + 390 移动端）｜完整产品说明：[09_可视化交互产品说明.md](09_可视化交互产品说明.md)｜汇报 PPT：[05_汇报PPT.pptx](05_汇报PPT.pptx)
+更多：`product/docs/screenshots/v3_3/`（8 张，1920×1080；01 为整页长图）｜完整产品说明：[09_可视化交互产品说明.md](09_可视化交互产品说明.md)｜汇报 PPT：[05_汇报PPT.pptx](05_汇报PPT.pptx)
 
 ---
 
@@ -156,7 +159,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\stop_server.ps1
 4. 启动：Linux/macOS 运行 ./scripts/agent_deploy.sh --port 8787；Windows 运行
    powershell -ExecutionPolicy Bypass -File .\scripts\agent_deploy.ps1 -Port 8787
 5. 等待健康检查通过，确认：
-   - GET http://127.0.0.1:8787/api/health 返回 version=3.2.0、samples_total=54；
+   - GET http://127.0.0.1:8787/api/health 返回 version=3.3.0、samples_total=54；
    - GET /api/diagnosis?sample=43 返回 4 维得分、assessment、结构化建议；
    - GET /api/deepseek/models 返回 deepseek-flash/deepseek-v4-pro（无 Key 也可返回内置列表）。
 6. 输出：访问 URL、进程 PID、日志路径、健康检查与冒烟测试结果；如有失败，输出具体命令与错误，不要猜测。
@@ -259,7 +262,7 @@ $env:DEEPSEEK_API_KEY = "sk-..."
 │   ├── app/                     # Python stdlib 服务 + 前端 SPA
 │   ├── config/                  # 产品配置
 │   ├── data/                    # 示例索引/关键帧/示例视频
-│   ├── docs/screenshots/v3_2/   # 官方截图
+│   ├── docs/screenshots/v3_3/   # 官方截图
 │   ├── start.bat / start.sh     # 产品自身启动脚本
 │   └── README.md                # 产品说明
 ├── 01_数据审计与洞察报告.md ... 08_工具链与插件扩充说明.md  # 数据/模型/产品/汇报文档
@@ -344,14 +347,14 @@ A：默认全部本地处理；只有主动调用 DeepSeek 时，文本/索引�
 
 ## 文档索引
 
-- [产品说明 v3.2](09_可视化交互产品说明.md)
+- [产品说明 v3.3](09_可视化交互产品说明.md)
 - [数据审计与洞察](01_数据审计与洞察报告.md)
 - [量化模型 v2](02_导流短视频量化模型_v2.md)
 - [Agent Skill 框架设计](03_Agent_Skill框架设计.md)
 - [演示与验收](04_演示与验收.md)
 - [汇报 PPT](05_汇报PPT.pptx)
 - [产品 README](product/README.md)（更细的页面/API 说明）
-- [演示视频](10_演示Demo/LIVEFLOW_产品演示.mp4)（v2 界面，v3.2 待重录）
+- [演示视频](10_演示Demo/LIVEFLOW_产品演示.mp4)（v2 界面，v3.3 待重录）
 
 ---
 

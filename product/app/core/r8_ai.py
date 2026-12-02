@@ -31,6 +31,7 @@ __all__ = [
     "build_structured_advice",
     "sanitize_advice_summary",
     "sanitize_diagnosis_fields",
+    "enrich_key_reasons",
     "DEFAULT_MODEL",
     "EFFECT_DIMENSIONS",
     "BANNED_PHRASES_EXTRA",
@@ -511,11 +512,15 @@ def complete_dimensions(dimensions_or_analysis: Any, index: Any = None,
 # 3) 结构化建议
 # ---------------------------------------------------------------------------
 _STRUCTURED_SYSTEM = (
-    "你是短视频导流效果优化顾问，服务商家。根据素材索引与诊断，输出**结构化的逐时间轴建议清单**。\n"
+    "你是短视频导流效果优化顾问，服务商家。根据素材索引、四阶段 stages 与 coverage，输出**结构化的全片逐时间轴建议清单**。\n"
     "硬性规则（违反即无效）：\n"
-    "1) 至少 5 个步骤，必须按时间从早到晚排序；time_range 用「开始-结束s」格式（如 0-3s）；\n"
-    "2) 每个步骤必须引用本片真实台词（quote 字段，直接摘录）或真实画面事实（无口播时 quote 以「画面：」开头）；\n"
-    "3) issue 必须针对本片具体内容；rewrite 给具体改写台词；visual 给具体画面/镜头改法（含关键帧时间更佳）；\n"
+    "1) 至少 5 个步骤，必须覆盖全片：第一步 start=0、最后一步 end=duration、相邻步骤首尾衔接无空洞；"
+    "time_range 用「开始-结束s」格式；每步给 stage（hook/product/mechanism/cta）与 index_ref（timeline segment id）；\n"
+    "1b) 钩子步骤只允许 0-5s 或第一句完整句；stages 中 present=false 的缺位阶段必须有专门的补拍/补说步骤；\n"
+    "2) 每个步骤必须引用本片真实台词（quote 字段尽量完整句）或真实画面事实（无口播时 quote 以「画面：」开头）；\n"
+    "3) issue 必须针对本片具体内容；rewrite 给**完整可照读的改写句**（不是「补一句…」）；"
+    "visual 必须引用本片画面事实（主体/景别/动作/场景/字幕/关键帧时间）并给具体改法（换镜头/加演示/展示对比/改构图/字幕原文），"
+    "禁止「在 xxx 秒关键帧上放大/加字幕，突出画面重点」这类模板；\n"
     "4) 禁止空泛套话：不得出现「给证明」「绑定直播间」「前3秒点名人群与利益」「提升内容质量」等；\n"
     "5) 禁止逻辑错误表述（如「为什么这条视频能带来直播间流量」）；不得编造未确认的价格/赠品/时间数字；\n"
     "6) 不得出现内部模型/技能/权重/文档/字段等词；不得承诺成交/ROI/效果。\n"
@@ -523,6 +528,37 @@ _STRUCTURED_SYSTEM = (
     '"hook|product|proof|mechanism|cta","quote":str,"issue":str,"rewrite":str,"visual":str,'
     '"why":str,"priority":"P0|P1|P2"}]}'
 )
+
+
+_ELLIPSIS_RE = re.compile(r"(…+|\.{3,})")
+
+
+def _strip_ellipsis(text: Any) -> str:
+    value = _ELLIPSIS_RE.sub("", str(text or "")).strip()
+    return value
+
+
+def _ensure_complete_sentence(text: Any, fallback: str = "") -> str:
+    """去掉省略号/截断，返回以句末标点结尾的完整句（不可用时用 fallback）。"""
+    value = _strip_ellipsis(text)
+    if not value or len(value) < 8:
+        value = _strip_ellipsis(fallback)
+    if not value:
+        return ""
+    if value[-1] not in "。！？!?":
+        value = value.rstrip("，,；;：:、 ") + "。"
+    return value
+
+
+def _complete_within(text: Any, limit: int = 320) -> str:
+    value = str(text or "").strip()
+    if len(value) <= limit:
+        return _ensure_complete_sentence(value)
+    cut = value[:limit]
+    pos = max(cut.rfind("。"), cut.rfind("！"), cut.rfind("？"), cut.rfind("；"))
+    if pos >= 20:
+        return cut[:pos + 1]
+    return _ensure_complete_sentence(cut)
 
 
 def _norm_role(value: Any, default: str = "product") -> str:
@@ -934,6 +970,9 @@ def _validate_llm_steps(parsed: Any, segments: List[Dict[str, Any]], index: Dict
         priority = str(raw.get("priority") or "P1").upper()
         if not issue or not rewrite or not visual:
             continue
+        rewrite = _complete_within(rewrite)
+        if not rewrite or not _r10_rewrite_complete(rewrite):
+            continue
         if priority not in ("P0", "P1", "P2"):
             priority = "P1"
         joined = " ".join([issue, rewrite, visual, why])
@@ -946,14 +985,14 @@ def _validate_llm_steps(parsed: Any, segments: List[Dict[str, Any]], index: Dict
             "order": len(out) + 1,
             "time_range": f"{seg_start:g}-{seg_end:g}s" if seg_start is not None and seg_end is not None else str(tr_raw),
             "start": seg_start, "end": seg_end, "role": role,
-            "quote": quote[:220], "issue": issue[:220], "rewrite": rewrite[:240],
-            "visual": visual[:220], "why": (why or _role_default_why(role))[:200],
+            "quote": quote[:600], "issue": issue[:240], "rewrite": rewrite,
+            "visual": visual[:320], "why": (why or _role_default_why(role))[:240],
             "priority": priority,
         })
     return out
 
 
-def build_structured_advice(index: Any, diagnosis: Optional[Dict[str, Any]] = None,
+def _build_structured_advice_legacy(index: Any, diagnosis: Optional[Dict[str, Any]] = None,
                             basic: Optional[Dict[str, Any]] = None,
                             api_key: Optional[str] = None, model: Optional[str] = None,
                             base_url: Optional[str] = None, mode: str = "customer") -> Dict[str, Any]:
@@ -1008,8 +1047,7 @@ def build_structured_advice(index: Any, diagnosis: Optional[Dict[str, Any]] = No
     result["llm_attempted"] = True
     result["mode"] = "deepseek"
     result["generated_by"] = "rule_fallback"
-    payload = {
-        "segments": [
+    payload_segments = [
             {"id": str(seg.get("id") or f"seg_{i + 1:02d}"),
              "start": MA._seg_time(seg)[0], "end": MA._seg_time(seg)[1],
              "role": _norm_role(seg.get("role") or MA._classify_role(seg, i, len(segments))),
@@ -1018,10 +1056,15 @@ def build_structured_advice(index: Any, diagnosis: Optional[Dict[str, Any]] = No
              "keyframes": [{"t": MA._num(k.get("t")), "url": k.get("url")}
                            for k in MA._keyframes(seg)[:3]]}
             for i, seg in enumerate(segments)
-        ],
+    ]
+    payload = {
+        "segments": payload_segments,
         "diagnosis": _diag_summary(diagnosis),
         "basic": basic or {},
         "name": base.get("name") or "",
+        "stages": base.get("stages") or [],
+        "coverage": base.get("coverage") or {},
+        "timeline": payload_segments,
     }
     user = ("structured_advice_v1\n请根据素材分段与诊断输出至少 5 个按时间排序的步骤：\n"
             + json.dumps(payload, ensure_ascii=False))
@@ -1253,3 +1296,787 @@ def _diag_summary(diagnosis: Optional[Dict[str, Any]]) -> Dict[str, Any]:
         "level": level.get("label") or level.get("code"),
         "issues": [str(x.get("title") or "")[:60] for x in issues[:3] if isinstance(x, dict)],
     }
+
+
+# ---------------------------------------------------------------------------
+# Round10：四阶段 / 全片覆盖 / 具体画面台词 / 关键原因口语（task-58）
+# ---------------------------------------------------------------------------
+R10_STAGES = (("hook", "钩子", 1), ("product", "产品介绍", 2),
+              ("mechanism", "福利机制", 3), ("cta", "进房引导", 4))
+R10_STAGE_LABELS = {sid: label for sid, label, _order in R10_STAGES}
+R10_HOOK_MAX = 5.0
+_R10_CONT_SUM = 0.06
+_R10_TEMPLATE_VISUAL_RE = re.compile(
+    r"(在.{0,12}秒.{0,12}关键帧.{0,16}(放大|加字幕).{0,16}突出.{0,8}画面.{0,4}重点|"
+    r"突出画面重点|补证明|绑定直播间)")
+_R10_SHOT_WORDS = ("近景", "特写", "中景", "全景", "远景", "中近景", "口播", "镜头", "画面", "首帧")
+_R10_ACTION_WORDS = ("展示", "演示", "对比", "按压", "上脸", "试色", "切", "拍", "露出", "推近", "放大", "字幕", "贴片", "镜头", "动作")
+_R10_AUDIENCE_WORDS = ("油皮", "干皮", "混油", "混干", "黄黑皮", "敏感肌", "学生", "通勤", "宝妈", "熬夜", "姐妹")
+_R10_BENEFIT_WORDS = ("轻薄", "服帖", "持妆", "遮瑕", "控油", "保湿", "提亮", "不脱", "自然", "清透", "奶油肌")
+_R10_PRODUCT_UNITS = ("粉底液", "气垫", "粉霜", "散粉", "遮瑕", "口红", "精华", "面霜", "防晒", "隔离")
+_R10_MECH_WORDS = tuple(MA._MECHANISM_WORDS)
+_R10_CTA_WORDS = tuple(MA._CTA_WORDS)
+
+
+def _r10_num(v: Any) -> Optional[float]:
+    return MA._num(v)
+
+
+def _r10_duration(base: Dict[str, Any]) -> float:
+    cov = base.get("coverage") if isinstance(base.get("coverage"), dict) else {}
+    d = _r10_num(cov.get("duration_s"))
+    if d is None:
+        d = _r10_num(base.get("duration_s"))
+    if d is None:
+        d = MA._duration(base)
+    if d is None:
+        ends = [MA._seg_time(s)[1] for s in _segments(base)]
+        ends = [x for x in ends if x is not None]
+        d = max(ends) if ends else 30.0
+    return max(1.0, float(d))
+
+
+def _r10_stage_map(base: Dict[str, Any]) -> Dict[str, str]:
+    mapping: Dict[str, str] = {}
+    stages = base.get("stages") if isinstance(base.get("stages"), list) else []
+    for stage in stages:
+        if not isinstance(stage, dict):
+            continue
+        sid = str(stage.get("id") or stage.get("stage") or "")
+        if sid not in R10_STAGE_LABELS:
+            continue
+        for segment_id in (stage.get("segment_ids") or []):
+            mapping[str(segment_id)] = sid
+    return mapping
+
+
+def _r10_stage_for(seg: Dict[str, Any], idx: int, duration: float,
+                   stage_map: Optional[Dict[str, str]] = None) -> str:
+    seg_id = str(seg.get("id") or "")
+    if stage_map and seg_id in stage_map:
+        return stage_map[seg_id]
+    explicit = str(seg.get("stage") or seg.get("stage_id") or "").strip().lower()
+    if explicit in R10_STAGE_LABELS:
+        return explicit
+    label = str(seg.get("stage_label") or "")
+    for sid, lab, _order in R10_STAGES:
+        if label and (label == lab or lab in label):
+            return sid
+    start, end = MA._seg_time(seg)
+    text = MA._seg_text(seg)
+    if idx == 0 and start is not None and start < R10_HOOK_MAX:
+        return "hook"
+    if any(w in text for w in _R10_MECH_WORDS):
+        return "mechanism"
+    if any(w in text for w in _R10_CTA_WORDS) and (end is None or end >= duration - 6.0 or idx >= 1):
+        return "cta"
+    return "product"
+
+
+def _r10_visual_dict(seg: Dict[str, Any]) -> Dict[str, Any]:
+    visual = seg.get("visual")
+    return visual if isinstance(visual, dict) else {}
+
+
+def _r10_keyframe_t(seg: Dict[str, Any]) -> Optional[float]:
+    kfs = MA._keyframes(seg)
+    for kf in kfs:
+        t = _r10_num(kf.get("t"))
+        if t is not None:
+            return t
+    return None
+
+
+def _r10_window_text(seg: Dict[str, Any], fallback: str = "") -> str:
+    text = MA._seg_text(seg).strip()
+    return text or fallback
+
+
+def _r10_label(start: float, end: float) -> str:
+    return f"{start:g}-{end:g}s"
+
+
+def _r10_make_window(index_ref: str, start: float, end: float, seg: Optional[Dict[str, Any]],
+                     stage: str, text: str, estimated: bool = False,
+                     keyframe_t: Optional[float] = None) -> Dict[str, Any]:
+    seg = seg if isinstance(seg, dict) else {}
+    visual = _r10_visual_dict(seg)
+    return {
+        "index_ref": index_ref, "segment_id": index_ref,
+        "start": round(float(start), 2), "end": round(float(end), 2),
+        "label": _r10_label(float(start), float(end)),
+        "stage": stage, "stage_label": R10_STAGE_LABELS.get(stage, stage),
+        "text": text, "visual": visual, "estimated": bool(estimated),
+        "keyframe_t": keyframe_t if keyframe_t is not None else _r10_keyframe_t(seg),
+        "source": seg,
+    }
+
+
+def _r10_coverage_windows(base: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """把 timeline 规范成从 0 到 duration 连续、无空洞的四阶段窗口（含估算补齐/切分）。"""
+    duration = _r10_duration(base)
+    stage_map = _r10_stage_map(base)
+    segments = [s for s in _segments(base) if isinstance(s, dict)]
+    if not segments:
+        segments = _synthetic_segments(base, MIN_STEPS)
+    parsed = []
+    for idx, seg in enumerate(segments):
+        start, end = MA._seg_time(seg)
+        if start is None or end is None or end <= start:
+            continue
+        parsed.append((max(0.0, float(start)), min(duration, float(end)), idx, seg))
+    parsed.sort(key=lambda x: x[0])
+    windows: List[Dict[str, Any]] = []
+    cursor = 0.0
+    prev_text = ""
+    for start, end, idx, seg in parsed:
+        real_start = max(start, cursor)
+        if start > cursor + _R10_CONT_SUM:
+            # 首段前的小空洞（<1s）并入首段，避免 0-0.09s 碎片
+            if cursor == 0.0 and start < 1.0:
+                real_start = 0.0
+            else:
+                gap_text = prev_text or MA._seg_text(seg)
+                gap_stage = "hook" if cursor < R10_HOOK_MAX else "product"
+                ref = str(seg.get("id") or f"seg_{idx + 1:02d}")
+                windows.append(_r10_make_window(ref, cursor, start, seg, gap_stage,
+                                                gap_text, estimated=True))
+        if end <= real_start + 0.01:
+            continue
+        text = MA._seg_text(seg)
+        stage = _r10_stage_for(seg, idx, duration, stage_map)
+        ref = str(seg.get("id") or f"seg_{idx + 1:02d}")
+        windows.append(_r10_make_window(ref, real_start, end, seg, stage, text,
+                                        estimated=bool(seg.get("estimated"))))
+        cursor = max(cursor, end)
+        prev_text = text or prev_text
+    if not windows:
+        synthetic = _synthetic_segments(base, MIN_STEPS)
+        for idx, seg in enumerate(synthetic):
+            s, e = MA._seg_time(seg)
+            windows.append(_r10_make_window(str(seg.get("id") or f"seg_{idx + 1:02d}"),
+                                            s or 0.0, e or duration, seg,
+                                            _r10_stage_for(seg, idx, duration, stage_map),
+                                            MA._seg_text(seg), estimated=True))
+        cursor = max([w["end"] for w in windows] or [0.0])
+    if cursor < duration - _R10_CONT_SUM:
+        last_seg = windows[-1]["source"] if windows else {}
+        windows.append(_r10_make_window(windows[-1]["index_ref"] if windows else "estimated_tail",
+                                        cursor, duration, last_seg, "cta",
+                                        windows[-1]["text"] if windows else "", estimated=True))
+    # 钩子只保留 0-≤5s；首段跨过 5s 时切分
+    trimmed: List[Dict[str, Any]] = []
+    for win in windows:
+        if win["stage"] == "hook" and win["start"] < R10_HOOK_MAX and win["end"] > R10_HOOK_MAX + 0.01:
+            trimmed.append(_r10_make_window(win["index_ref"], win["start"], R10_HOOK_MAX,
+                                            win["source"], "hook", win["text"],
+                                            estimated=win["estimated"], keyframe_t=win["keyframe_t"]))
+            rest_stage = _r10_stage_for(win["source"], 1, duration, stage_map)
+            if rest_stage == "hook":
+                rest_stage = "product"
+            trimmed.append(_r10_make_window(win["index_ref"], R10_HOOK_MAX, win["end"],
+                                            win["source"], rest_stage, win["text"],
+                                            estimated=win["estimated"], keyframe_t=win["keyframe_t"]))
+        else:
+            trimmed.append(win)
+    # 修正首尾/连续性
+    # 合并相邻 hook 窗口（钩子只保留一个 0-≤5s 步骤）
+    if len(trimmed) >= 2 and trimmed[0]["stage"] == "hook" and trimmed[1]["stage"] == "hook":
+        merged_end = min(R10_HOOK_MAX, max(trimmed[0]["end"], trimmed[1]["end"]))
+        merged = dict(trimmed[0])
+        merged["end"] = merged_end
+        merged["label"] = _r10_label(merged["start"], merged_end)
+        trimmed = [merged] + trimmed[2:]
+    if trimmed:
+        trimmed[0]["start"] = 0.0
+        trimmed[0]["label"] = _r10_label(0.0, trimmed[0]["end"])
+        for i in range(1, len(trimmed)):
+            prev_end = trimmed[i - 1]["end"]
+            if abs(trimmed[i]["start"] - prev_end) > _R10_CONT_SUM:
+                trimmed[i]["start"] = prev_end
+                trimmed[i]["label"] = _r10_label(prev_end, trimmed[i]["end"])
+        trimmed[-1]["end"] = duration
+        trimmed[-1]["label"] = _r10_label(trimmed[-1]["start"], duration)
+        # 少于 5 段：切分最长窗口（保留 index_ref，时间连续）
+        guard = 0
+        while len(trimmed) < MIN_STEPS and guard < 30:
+            guard += 1
+            candidates = [w for w in trimmed if (w["end"] - w["start"]) > 1.0]
+            if not candidates:
+                break
+            target = max(candidates, key=lambda w: w["end"] - w["start"])
+            mid = round((target["start"] + target["end"]) / 2.0, 2)
+            if mid <= target["start"] + 0.05 or mid >= target["end"] - 0.05:
+                break
+            left = dict(target, end=mid, label=_r10_label(target["start"], mid))
+            right_stage = target["stage"]
+            if target["stage"] == "hook":
+                right_stage = "product"
+            right = dict(target, start=mid, stage=right_stage,
+                         stage_label=R10_STAGE_LABELS.get(right_stage, right_stage),
+                         label=_r10_label(mid, target["end"]))
+            pos = trimmed.index(target)
+            trimmed[pos:pos + 1] = [left, right]
+    # 合并极小窗口（<0.35s），避免出现 0-0.09s 这类碎片步骤
+    changed = True
+    guard_merge = 0
+    while changed and guard_merge < 20:
+        changed = False
+        guard_merge += 1
+        for i, win in enumerate(list(trimmed)):
+            if (win["end"] - win["start"]) >= 0.35 or len(trimmed) <= 1:
+                continue
+            if i > 0:
+                prev = trimmed[i - 1]
+                prev["end"] = win["end"]
+                prev["label"] = _r10_label(prev["start"], prev["end"])
+                trimmed.pop(i)
+            elif i + 1 < len(trimmed):
+                nxt = trimmed[i + 1]
+                nxt["start"] = win["start"]
+                nxt["label"] = _r10_label(nxt["start"], nxt["end"])
+                trimmed.pop(i)
+            else:
+                continue
+            changed = True
+            break
+    # 合并相邻 hook 窗口（钩子只保留一个 0-≤5s 步骤）
+    if len(trimmed) >= 2 and trimmed[0]["stage"] == "hook" and trimmed[1]["stage"] == "hook":
+        merged_end = min(R10_HOOK_MAX, max(trimmed[0]["end"], trimmed[1]["end"]))
+        merged = dict(trimmed[0])
+        merged["end"] = merged_end
+        merged["label"] = _r10_label(merged["start"], merged_end)
+        trimmed = [merged] + trimmed[2:]
+    if trimmed:
+        trimmed[0]["start"] = 0.0
+        trimmed[0]["label"] = _r10_label(0.0, trimmed[0]["end"])
+        for i in range(1, len(trimmed)):
+            trimmed[i]["start"] = trimmed[i - 1]["end"]
+            trimmed[i]["label"] = _r10_label(trimmed[i]["start"], trimmed[i]["end"])
+        trimmed[-1]["end"] = duration
+        trimmed[-1]["label"] = _r10_label(trimmed[-1]["start"], duration)
+    # 估计段/无文本段：quote 用最近原始 transcript 或显式无口播标记（不得用 visual 摘要）
+    for win in trimmed:
+        text = str(win.get("text") or "").strip()
+        if text:
+            win["quote_text"] = text
+            win["quote_source"] = "segment"
+            win["quote_estimated"] = bool(win.get("estimated"))
+            continue
+        nearest = None
+        best_dist = 1e9
+        for other in trimmed:
+            other_text = str(other.get("text") or "").strip()
+            if not other_text or other is win:
+                continue
+            dist = min(abs(other["start"] - win["start"]), abs(other["end"] - win["end"]))
+            if dist < best_dist:
+                best_dist = dist
+                nearest = other_text
+        if nearest:
+            win["quote_text"] = nearest
+            win["quote_source"] = "nearest_transcript"
+            win["quote_estimated"] = True
+        else:
+            win["quote_text"] = "（该段无口播，为自动补齐段）"
+            win["quote_source"] = "none"
+            win["quote_estimated"] = True
+    return trimmed
+
+
+def _r10_full_quote(win: Dict[str, Any]) -> str:
+    """quote 只取本片台词/最近原始 transcript/显式无口播标记，不用 visual 摘要。"""
+    quote = str(win.get("quote_text") or "").strip()
+    if quote:
+        return quote[:600]
+    text = str(win.get("text") or "").strip()
+    if text:
+        return text[:600]
+    return "（该段无口播，为自动补齐段）"
+
+
+def _r10_first_sentence(text: str) -> str:
+    text = str(text or "").strip()
+    if not text:
+        return ""
+    parts = re.split(r"(?<=[。！？!?；;])", text)
+    return parts[0].strip() if parts else text
+
+
+def _r10_subject(index: Dict[str, Any], win: Dict[str, Any]) -> str:
+    all_text = str(win.get("text") or "") + " " + " ".join(
+        MA._seg_text(s) for s in _segments(index))
+    name = str(index.get("name") or "")
+    unit = ""
+    for candidate in _R10_PRODUCT_UNITS:
+        if candidate in all_text or candidate in name:
+            unit = candidate
+            break
+    if not unit:
+        return "产品"
+    brand_match = re.search(r"([\u4e00-\u9fa5A-Za-z]{2,6})(?:\d{0,4}周年|品牌|官方)", all_text)
+    if brand_match:
+        brand = brand_match.group(1).strip()
+        if len(brand) <= 4:
+            return brand + unit
+    # 文本中「品牌名+品类」优先
+    m = re.search(r"([\u4e00-\u9fa5A-Za-z]{2,4})" + unit, all_text)
+    if m:
+        prefix = m.group(1)
+        if not any(b in prefix for b in ("到手", "下单", "送", "拍", "买", "赠", "今天", "单一", "一瓶")):
+            return prefix + unit
+    return unit
+
+
+def _r10_benefit(text: str) -> str:
+    found = [w for w in _R10_BENEFIT_WORDS if w in (text or "")]
+    return "、".join(found[:2]) if found else "自然服帖"
+
+
+def _r10_audience(text: str) -> str:
+    found = [w for w in _R10_AUDIENCE_WORDS if w in (text or "")]
+    return "、".join(found[:2]) if found else "想要自然底妆的人"
+
+
+def _r10_offer(text: str) -> str:
+    text = str(text or "")
+    for keyword in ("拍一发", "到手", "送", "赠", "券", "活动", "福利", "优惠"):
+        idx = text.find(keyword)
+        if idx < 0:
+            continue
+        snippet = text[idx: idx + 30]
+        snippet = re.split(r"[，,。；;！!？?]", snippet)[0].strip()
+        snippet = _strip_ellipsis(snippet).strip()
+        if len(snippet) >= 3:
+            return snippet[:26]
+    return "专属活动"
+
+
+def _r10_visual_change(stage: str, subject: str, benefit: str, audience: str,
+                       offer: str, keyframe_t: Optional[float]) -> str:
+    t = f"{keyframe_t:g}" if keyframe_t is not None else "这一段"
+    if stage == "hook":
+        return f"把{subject}放到画面正中做首屏，先给{benefit}的结果/对比再出品牌，字幕直接打「{audience}看这条」"
+    if stage == "product":
+        return f"切到{subject}特写并占画面一半，一边按压/上手演示{benefit}，字幕打产品名+色号/用法"
+    if stage == "mechanism":
+        return f"把{offer}做成贴片字幕放在画面下方，配{subject}实拍；价格/赠品/时间以直播间实际为准"
+    if stage == "proof":
+        return f"用 {t} 秒这一帧切前后对比/上脸近景，保持同一光线，字幕标出对比部位和{benefit}"
+    return f"最后 2 秒全屏大字「点关注+预约」，画面留{subject}实物，口播同步念"
+
+
+def _r10_specific_visual(index: Dict[str, Any], win: Dict[str, Any]) -> str:
+    visual = win.get("visual") if isinstance(win.get("visual"), dict) else {}
+    label = win["label"]
+    stage = str(win.get("stage") or "product")
+    text = str(win.get("text") or "")
+    subject = _r10_subject(index, win)
+    benefit = _r10_benefit(text)
+    audience = _r10_audience(text)
+    offer = _r10_offer(text)
+    shot = str(visual.get("shot_size") or visual.get("shot") or "").strip()
+    summary = str(visual.get("summary") or visual.get("description") or "").strip()
+    action = str(visual.get("action") or "").strip()
+    scene = str(visual.get("scene") or visual.get("location") or "").strip()
+    on_screen = visual.get("on_screen_text") or visual.get("subtitles") or ""
+    if isinstance(on_screen, list):
+        on_screen = "、".join(str(x) for x in on_screen[:3] if x)
+    facts = []
+    facts.append(f"主体是{subject}")
+    if summary:
+        facts.append(f"画面是{summary[:30]}")
+    if shot:
+        facts.append(f"景别是{shot}")
+    if action:
+        facts.append(f"动作是{action[:24]}")
+    if scene:
+        facts.append(f"场景是{scene[:20]}")
+    if on_screen:
+        facts.append(f"字幕是「{str(on_screen)[:24]}」")
+    if not facts:
+        facts.append(f"原台词是「{str(_r10_first_sentence(text))[:24]}」")
+    kf = win.get("keyframe_t")
+    if kf is not None:
+        facts.append(f"关键帧在 {kf:g} 秒")
+    change = _r10_visual_change(stage, subject, benefit, audience, offer, kf)
+    return f"{label} 这一段" + "，".join(facts) + f"；改成：{change}"
+
+
+def _r10_readable_rewrite(index: Dict[str, Any], win: Dict[str, Any]) -> str:
+    stage = str(win.get("stage") or "product")
+    text = str(win.get("text") or "")
+    subject = _r10_subject(index, win)
+    for prefix in ("这款", "这个", "那款"):
+        if subject.startswith(prefix):
+            subject = subject[len(prefix):]
+            break
+    benefit = _r10_benefit(text)
+    audience = _r10_audience(text)
+    visual = win.get("visual") if isinstance(win.get("visual"), dict) else {}
+    visual_summary = str(visual.get("summary") or visual.get("description") or "").strip()
+    offer = _r10_offer(text)
+    if stage == "hook":
+        rewrite = f"先别划走——如果你是{audience}、也在找{benefit}的{subject}，这条看完再决定。"
+    elif stage == "product":
+        rewrite = f"这款{subject}{benefit}，适合{audience}，日常通勤也能用。"
+    elif stage == "proof":
+        rewrite = f"你看这里——{visual_summary or '上脸后的状态'}，{benefit}是看得见的，不是我一个人说。"
+    elif stage == "mechanism":
+        rewrite = f"今天在直播间下单：{offer}，具体活动以直播间实际为准。"
+    else:
+        rewrite = "点关注、点预约，开播时进直播间看实物。"
+    fallback = {
+        "hook": "先别划走，如果你也在找好用的底妆，这条看完再决定。",
+        "product": "这款产品轻薄服帖，适合想要自然底妆的人，日常通勤也能用。",
+        "proof": "你看这里的上脸效果，服帖和遮瑕都是看得见的。",
+        "mechanism": "今天在直播间下单有专属活动，具体以直播间实际为准。",
+        "cta": "点关注、点预约，开播时进直播间看实物。",
+    }.get(stage, "按这一段内容改成完整可照读的一句话。")
+    return _ensure_complete_sentence(rewrite, fallback)
+
+
+def _r10_issue(index: Dict[str, Any], win: Dict[str, Any]) -> str:
+    stage = str(win.get("stage") or "product")
+    label = win["label"]
+    quote = _r10_first_sentence(str(win.get("text") or ""))[:40]
+    visual = win.get("visual") if isinstance(win.get("visual"), dict) else {}
+    shot = str(visual.get("shot_size") or "").strip()
+    if stage == "hook":
+        return f"{label} 这一段原话是「{quote}」，没有先点名人群或问题，观众刷到不知道这条跟自己有什么关系"
+    if stage == "product":
+        return f"{label} 这一段只说了「{quote}」，没有说清{_r10_subject(index, win)}适合谁、解决什么问题"
+    if stage == "proof":
+        return f"{label} 这一段「{quote}」缺少可验证的画面证据，观众只能听你说"
+    if stage == "mechanism":
+        return f"{label} 这一段「{quote}」没有把权益和适用条件说清楚"
+    return f"{label} 这一段「{quote}」没有明确让观众进直播间"
+
+
+def _r10_why(stage: str) -> str:
+    return {
+        "hook": "开头 3-5 秒决定观众停不停；先点名人群/问题，观众才有看下去的理由",
+        "product": "观众要先知道这是什么、对谁有用，才会继续听",
+        "mechanism": "观众知道能拿到什么，才更愿意进直播间",
+        "proof": "看得见的证据比形容词更能让人相信",
+        "cta": "明确告诉观众下一步做什么，能减少流失",
+    }.get(stage, "这一段影响观众理解与下一步动作")
+
+
+def _r10_rule_step(index: Dict[str, Any], win: Dict[str, Any], order: int) -> Dict[str, Any]:
+    stage = str(win.get("stage") or "product")
+    quote = _r10_full_quote(win)
+    if stage == "hook":
+        quote = _r10_first_sentence(str(win.get("text") or "")) or quote
+    rewrite = _r10_readable_rewrite(index, win)
+    if rewrite and rewrite[-1] not in "。！？!?":
+        rewrite += "。"
+    step = {
+        "order": order,
+        "time_range": win["label"],
+        "start": win["start"], "end": win["end"],
+        "role": "hook" if stage == "hook" else ("cta" if stage == "cta" else
+                                                ("mechanism" if stage == "mechanism" else
+                                                 ("proof" if stage == "proof" else "product"))),
+        "stage": stage, "stage_label": R10_STAGE_LABELS.get(stage, stage),
+        "index_ref": win["index_ref"], "segment_id": win["segment_id"],
+        "quote": quote[:600],
+        "quote_estimated": bool(win.get("quote_estimated")),
+        "quote_source": str(win.get("quote_source") or "segment"),
+        "issue": _customer_clean(_r10_issue(index, win), "customer")[:240],
+        "rewrite": _ensure_complete_sentence(_customer_clean(rewrite, "customer")),
+        "visual": _customer_clean(_r10_specific_visual(index, win), "customer")[:320],
+        "why": _customer_clean(_r10_why(stage), "customer")[:200],
+        "priority": "P0" if stage in ("hook", "cta") else "P1",
+        "keyframe_t": win.get("keyframe_t"),
+        "estimated": bool(win.get("estimated")),
+    }
+    return step
+
+
+def _r10_visual_concrete(visual: Any, win: Dict[str, Any]) -> bool:
+    text = str(visual or "").strip()
+    if not text or _R10_TEMPLATE_VISUAL_RE.search(text):
+        return False
+    fact_hits = sum(1 for w in _R10_SHOT_WORDS if w in text)
+    action_hits = sum(1 for w in _R10_ACTION_WORDS if w in text)
+    has_time = bool(re.search(r"\d+(?:\.\d+)?\s*(?:s|秒|-)", text)) or win["label"] in text
+    return fact_hits >= 1 and action_hits >= 1 and has_time and ("改成" in text or "换" in text or "切" in text)
+
+
+def _r10_rewrite_complete(text: Any) -> bool:
+    value = str(text or "").strip()
+    if not value or len(value) < 8:
+        return False
+    if any(k in value for k in ("补一句", "建议补", "补一段", "可以补", "补上", "提升内容质量")):
+        return False
+    if _ELLIPSIS_RE.search(value) or "…" in value:
+        return False
+    if len(value) > 400:
+        return False
+    if value[-1] not in "。！？!?.":
+        return False
+    return True
+
+
+def _r10_match_step(legacy: List[Dict[str, Any]], win: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    for step in legacy:
+        if not isinstance(step, dict):
+            continue
+        ref = str(step.get("index_ref") or step.get("segment_id") or "")
+        if ref and ref == win["index_ref"]:
+            return step
+        start = _r10_num(step.get("start"))
+        end = _r10_num(step.get("end"))
+        if start is None or end is None:
+            continue
+        overlap = min(end, win["end"]) - max(start, win["start"])
+        if overlap > 0.2 or (abs(start - win["start"]) <= 0.8 and abs(end - win["end"]) <= 0.8):
+            return step
+    return None
+
+
+def _r10_missing_advice(index: Dict[str, Any], win: Dict[str, Any], stage: str) -> Dict[str, Any]:
+    label = win["label"]
+    quote = _r10_full_quote(win)
+    subject = _r10_subject(index, win)
+    audience = _r10_audience(str(win.get("text") or ""))
+    benefit = _r10_benefit(str(win.get("text") or ""))
+    if stage == "hook":
+        issue = f"缺少钩子阶段：{label} 直接从「{quote[:30]}」开始，没有先点名人群/问题"
+        rewrite = f"先别划走——如果你是{audience}、也在找{benefit}的{subject}，这条看完再决定。"
+        visual = f"0-5 秒 这一段改成：补拍/剪一个能点名人群+问题的首帧（{subject}特写或上脸结果），字幕直接打「{audience}看这条」"
+    elif stage == "product":
+        issue = f"缺少产品介绍阶段：{label} 没有说清{subject}是什么、适合谁"
+        rewrite = f"这款{subject}{benefit}，适合{audience}，日常通勤也能用。"
+        visual = f"{label} 这一段改成：补拍{subject}特写+上手演示，字幕打产品名、色号和适合人群"
+    elif stage == "mechanism":
+        issue = f"缺少福利机制阶段：{label} 没有把价格/赠品/活动说清楚"
+        rewrite = "今天在直播间下单有专属活动，具体价格、赠品和时间以直播间实际为准。"
+        visual = f"{label} 这一段改成：补拍{subject}实拍并叠权益贴片字幕，重要信息加粗；未确认的数字不要写"
+    else:
+        issue = f"缺少进房引导阶段：{label} 没有明确让观众进直播间"
+        rewrite = "点关注、点预约，开播时进直播间看实物。"
+        visual = f"{label} 这一段改成：结尾 2 秒补拍/叠全屏大字「点关注+预约，开播进直播间」，画面留{subject}实物"
+    clone = dict(win)
+    clone["stage_missing"] = True
+    return {
+        "order": 0, "time_range": label, "start": win["start"], "end": win["end"],
+        "role": "hook" if stage == "hook" else ("cta" if stage == "cta" else
+                                                ("mechanism" if stage == "mechanism" else "product")),
+        "stage": stage, "stage_label": R10_STAGE_LABELS.get(stage, stage),
+        "index_ref": win["index_ref"], "segment_id": win["segment_id"],
+        "quote": quote[:600],
+        "quote_estimated": bool(win.get("quote_estimated")),
+        "quote_source": str(win.get("quote_source") or "segment"),
+        "issue": issue[:240], "rewrite": rewrite[:320],
+        "visual": visual[:320], "why": _r10_why(stage)[:200],
+        "priority": "P0" if stage in ("hook", "cta") else "P1",
+        "keyframe_t": win.get("keyframe_t"), "estimated": True, "stage_missing": True,
+    }
+
+
+def _r10_repair(base: Dict[str, Any], legacy_steps: List[Dict[str, Any]],
+                scope: str) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
+    windows = _r10_coverage_windows(base)
+    steps: List[Dict[str, Any]] = []
+    used_legacy: List[Dict[str, Any]] = list(legacy_steps or [])
+    for idx, win in enumerate(windows, 1):
+        canonical = _r10_rule_step(base, win, idx)
+        legacy = _r10_match_step(used_legacy, win)
+        if legacy:
+            quote = str(legacy.get("quote") or "")
+            text_ok = (not str(win.get("text") or "").strip()) or (quote and quote[:10] in str(win.get("text") or ""))
+            if (text_ok and _r10_rewrite_complete(legacy.get("rewrite"))
+                    and _r10_visual_concrete(legacy.get("visual"), win)
+                    and legacy.get("issue") and not _has_banned(str(legacy.get("issue")) + quote)
+                    and not _has_internal(str(legacy.get("issue")) + quote)):
+                # rewrite 一律用规则生成的可照读完整句（LLM/旧文案仅贡献 issue/visual/why）
+                for key in ("issue", "visual", "why", "priority"):
+                    if legacy.get(key):
+                        canonical[key] = legacy[key]
+                canonical["rewrite"] = _r10_readable_rewrite(base, win)
+                canonical["quote"] = _r10_full_quote(win)[:600]
+                canonical["order"] = idx
+        steps.append(canonical)
+    # 缺位阶段：替换最合适的窗口，保持覆盖不变
+    stages = base.get("stages") if isinstance(base.get("stages"), list) else []
+    missing = []
+    if not stages:
+        present_stages = {w.get("stage") for w in windows if not w.get("estimated")}
+        for sid in ("product", "mechanism", "cta"):
+            if sid not in present_stages:
+                missing.append(sid)
+    for stage in stages:
+        if not isinstance(stage, dict):
+            continue
+        sid = str(stage.get("id") or stage.get("stage") or "")
+        if sid not in R10_STAGE_LABELS:
+            continue
+        if stage.get("present") is False or stage.get("missing") is True:
+            missing.append(sid)
+    for sid in base.get("missing_stages") or []:
+        if isinstance(sid, str) and sid in R10_STAGE_LABELS and sid not in missing:
+            missing.append(sid)
+    positions = {"hook": 0, "product": len(steps) // 2, "mechanism": max(0, len(steps) - 2), "cta": len(steps) - 1}
+    for sid in missing:
+        if not steps:
+            break
+        pos = positions.get(sid, 0)
+        if sid == "cta":
+            pos = len(steps) - 1
+        elif sid == "hook":
+            pos = 0
+        elif sid == "mechanism":
+            pos = max(0, len(steps) - 2)
+        win = windows[min(pos, len(windows) - 1)] if windows else None
+        if win is None:
+            continue
+        steps[pos] = _r10_missing_advice(base, win, sid)
+    # 最终排序/编号/覆盖元信息
+    steps.sort(key=lambda x: (x.get("start") if x.get("start") is not None else 1e9))
+    for idx, step in enumerate(steps, 1):
+        step["order"] = idx
+        step["time_range"] = step.get("time_range") or _r10_label(step["start"], step["end"])
+    duration = _r10_duration(base)
+    coverage = {
+        "duration_s": duration,
+        "steps_n": len(steps),
+        "first_start": steps[0]["start"] if steps else None,
+        "last_end": steps[-1]["end"] if steps else None,
+        "coverage_pct": 100 if steps and abs(steps[0]["start"]) <= 0.05 and abs(
+            (steps[-1]["end"] or 0) - duration) <= 0.05 else 0,
+        "contiguous": all(abs((steps[i]["end"] or 0) - (steps[i + 1]["start"] or 0)) <= 0.06
+                          for i in range(len(steps) - 1)) if len(steps) > 1 else False,
+        "gaps": [],
+    }
+    base_stages = base.get("stages") if isinstance(base.get("stages"), list) else []
+    if base_stages:
+        meta_stages = base_stages
+    else:
+        meta_stages = []
+        for sid, label, order in R10_STAGES:
+            meta_stages.append({
+                "id": sid, "order": order, "label": label,
+                "present": sid not in missing, "missing": sid in missing,
+                "segment_ids": [st["index_ref"] for st in steps if st.get("stage") == sid],
+            })
+    meta = {"coverage": coverage, "missing_stages": missing, "stages": meta_stages}
+    return steps, meta
+
+
+def build_structured_advice(index: Any, diagnosis: Optional[Dict[str, Any]] = None,
+                            basic: Optional[Dict[str, Any]] = None,
+                            api_key: Optional[str] = None, model: Optional[str] = None,
+                            base_url: Optional[str] = None, mode: str = "customer") -> Dict[str, Any]:
+    """Round10：结构化建议（全片覆盖/四阶段/具体画面/完整台词/缺位补拍）。"""
+    scope = "provider" if str(mode or "").lower() in ("provider", "服务商", "internal") else "customer"
+    result = _build_structured_advice_legacy(index, diagnosis=diagnosis, basic=basic,
+                                             api_key=api_key, model=model, base_url=base_url, mode=mode)
+    if not (isinstance(result, dict) and result.get("ok")):
+        return result
+    try:
+        base = _index_of(index)
+        legacy_steps = list(((result.get("data") or {}).get("steps")) or [])
+        steps, meta = _r10_repair(base, legacy_steps, scope)
+        data = dict(result.get("data") or {})
+        data["steps"] = steps
+        data["step_count"] = len(steps)
+        data["coverage"] = meta["coverage"]
+        data["missing_stages"] = meta["missing_stages"]
+        data["stages"] = meta["stages"]
+        result["data"] = data
+        result["r10_covered"] = True
+    except Exception as exc:  # pragma: no cover - 防御
+        result.setdefault("warnings", []).append(f"R10_COVERAGE_REPAIR_FAILED:{exc}")
+    return result
+
+
+def enrich_key_reasons(issues: Any, index: Any = None,
+                       mode: str = "customer") -> Dict[str, Any]:
+    """把后端 3 条关键原因改写成 2–4 句口语：时间+台词/画面事实+观众感受+先改什么。"""
+    scope = "provider" if str(mode or "").lower() in ("provider", "服务商", "internal") else "customer"
+    base = _index_of(index) if index else {}
+    try:
+        windows = _r10_coverage_windows(base) if base else []
+    except Exception:
+        windows = []
+    issue_list = [x for x in (issues or []) if isinstance(x, dict)]
+    if not issue_list:
+        # 无 issues 时从缺位阶段/窗口生成 3 条
+        for stage in (base.get("missing_stages") or []):
+            if isinstance(stage, str) and stage in R10_STAGE_LABELS:
+                issue_list.append({"id": f"missing_{stage}", "title": f"缺少{R10_STAGE_LABELS[stage]}阶段",
+                                   "stage": stage})
+        if not issue_list and windows:
+            for win in windows[:3]:
+                issue_list.append({"id": win["index_ref"], "title": _r10_issue(base, win),
+                                   "time_range": win["label"], "stage": win["stage"]})
+    out: List[Dict[str, Any]] = []
+    for idx, issue in enumerate(issue_list[:4]):
+        win = None
+        issue_stage = str(issue.get("stage") or "")
+        issue_title = str(issue.get("title") or "")
+        for sid, label, _order in R10_STAGES:
+            if sid in issue_title or label in issue_title:
+                issue_stage = sid
+                break
+        if issue_stage in R10_STAGE_LABELS and windows:
+            if issue_stage == "hook":
+                win = windows[0]
+            elif issue_stage == "cta":
+                win = windows[-1]
+            elif issue_stage == "mechanism":
+                win = windows[max(0, len(windows) - 2)]
+            else:
+                win = windows[min(len(windows) // 2, len(windows) - 1)]
+        ref = str(issue.get("segment_id") or issue.get("index_ref") or "")
+        for w in windows:
+            if ref and w["index_ref"] == ref:
+                win = w
+                break
+        if win is None:
+            time_text = str(issue.get("time_range") or (issue.get("evidence") or {}).get("time_window") or "")
+            start, end = _parse_time_range(time_text)
+            if start is not None and windows:
+                win = min(windows, key=lambda w: abs(w["start"] - (start or 0)))
+        if win is None and windows:
+            win = windows[min(idx, len(windows) - 1)]
+        if win is None:
+            continue
+        stage = str(win.get("stage") or issue.get("stage") or "product")
+        label = win["label"]
+        text = str(win.get("text") or "")
+        quote = _r10_first_sentence(text) or _r10_full_quote(win)
+        visual = _r10_specific_visual(base, win)
+        rewrite = _r10_readable_rewrite(base, win)
+        subject = _r10_subject(base, win)
+        sensation = {
+            "hook": "观众刷到只会看到产品/促销，不知道这条跟自己有什么关系，很容易划走",
+            "product": "观众听完还不知道这产品适合谁，很难继续看下去",
+            "proof": "观众只听到形容词、看不到证据，会怀疑是不是自夸",
+            "mechanism": "观众不清楚能拿到什么、有什么限制，进直播间的动力会变弱",
+            "cta": "观众看完不知道下一步做什么，流量就停在视频里了",
+        }.get(stage, "观众很难抓住这一段想表达的重点")
+        title = str(issue.get("title") or "").strip()
+        if (not title or (len(title) < 12 and "缺少" not in title)
+                or _has_banned(title) or _has_internal(title)):
+            title = f"{R10_STAGE_LABELS.get(stage, stage)}没留住人：{label} 这一段没点名人群/重点"
+        if len(title) > 60:
+            title = title[:60]
+        detail = (f"{label} 这一段" + (f"原话是「{quote[:50]}」" if text else f"的画面是「{_r10_full_quote(win)[:50]}」")
+                  + f"，{sensation}。先把这一句改成：{rewrite}画面同时{_r10_visual_change(stage, subject, _r10_benefit(text), _r10_audience(text), _r10_offer(text), win.get('keyframe_t'))}。")
+        item = {
+            "id": str(issue.get("id") or f"reason_{idx + 1}"),
+            "title": _customer_clean(title, scope)[:80],
+            "detail": _customer_clean(detail, scope)[:420],
+            "time_range": label, "start": win["start"], "end": win["end"],
+            "stage": stage, "stage_label": R10_STAGE_LABELS.get(stage, stage),
+            "index_ref": win["index_ref"], "segment_id": win["segment_id"],
+            "keyframe_t": win.get("keyframe_t"),
+            "evidence": {"time_window": label, "segment_id": win["index_ref"],
+                         "quote": quote[:200]},
+        }
+        out.append(item)
+    return {"ok": True, "key_reasons": out, "issues": out, "count": len(out),
+            "mode_scope": scope, "covered_fields": ["title", "detail", "time_range", "stage"]}

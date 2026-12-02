@@ -247,6 +247,10 @@
         severity: it.severity || '',
         segment: ev.segment_id || '',
         time_window: ev.time_window || '',
+        start: (ev.start != null ? Number(ev.start) : (ev.time_start != null ? Number(ev.time_start) : null)),
+        quote: cleanText(ev.quote || ev.transcript || ''),
+        visual: cleanText(ev.visual || ev.visual_summary || ev.keyframe_summary || ''),
+        stage: ev.stage || ev.stage_label || '',
         dimension: cleanText(ev.dimension_name || ev.dimension || '')
       };
     });
@@ -280,6 +284,27 @@
       dimensions: normalizeDims(d, score),
       indicators: buildIndicators(d, video, low),
       charts: d.charts || null,
+      keyReasons: (function () {
+        var kr = d.key_reasons || (d.structured_advice && d.structured_advice.key_reasons) || [];
+        return (kr || []).slice(0, 3).map(function (x) {
+          var ev = x.evidence || {};
+          var tw = ev.time_window || x.time_window;
+          var trLabel = typeof tw === 'string' ? tw : ((tw && tw.label) || x.time_range || '');
+          var start = (tw && typeof tw === 'object' && tw.start != null) ? Number(tw.start) : (x.start != null ? Number(x.start) : null);
+          return {
+            title: cleanText(x.title || ''), detail: cleanText(x.detail || ''),
+            time_range: trLabel,
+            start: start,
+            index_ref: ev.segment_id || x.index_ref || x.segment_id || '',
+            quote: cleanText(ev.quote || x.quote || ''),
+            stage: ev.stage || x.stage || ''
+          };
+        });
+      })(),
+      stages: d.stages || [],
+      missingStageAdvice: d.missing_stage_advice || [],
+      coverage: d.coverage || (d.structured_advice && d.structured_advice.coverage) || null,
+      missingStages: d.missing_stages || (d.structured_advice && d.structured_advice.missing_stages) || [],
       segmentAdvice: normalizeSegmentAdvice(d, video),
       steps: normalizeSteps(d, video),
       timeline: (d.timeline || d.segments || []),
@@ -325,203 +350,105 @@
     if (video && video.duration_s) rows.push({ label: '视频时长', value: fmtDur(video.duration_s), note: '按时间轴定位问题' });
     return rows;
   }
-  function segRange(segId, duration) {
-    var map = { S1: [0, 3], S2: [3, 10], S3: [10, 20], S4: [20, 28], S5: [28, 32] };
-    var dur = Number(duration) || 30;
-    var r = map[String(segId || '').toUpperCase()];
-    if (!r) return { label: '全片', start: 0, end: dur };
-    var start = r[0], end = r[1];
-    if (dur > 32) {
-      if (start >= 20) { start = Math.round(dur * 0.67); end = Math.round(dur * (String(segId).toUpperCase() === 'S5' ? 1 : 0.93)); }
-    }
-    return { label: start + '–' + Math.min(end, dur) + 's', start: start, end: Math.min(end, dur) };
+  var CURRENT_STAGES = null;
+
+  function stageList() {
+    if (CURRENT_STAGES && CURRENT_STAGES.stages) return CURRENT_STAGES.stages;
+    return (LF.timeline && LF.timeline.STAGES) || [];
+  }
+  function stageByStart(start, duration) {
+    var stages = CURRENT_STAGES && CURRENT_STAGES.stages;
+    if (!stages) return null;
+    var t = LF.timeline ? LF.timeline.clamp(start, duration || CURRENT_STAGES.duration) : Number(start) || 0;
+    var best = null;
+    stages.forEach(function (st) {
+      if (!st.segments || !st.segments.length) return;
+      if (t >= st.start - 0.05 && t <= st.end + 0.05) best = st;
+    });
+    return best;
   }
   function normalizeSegmentAdvice(d, video) {
     var arr = d.segment_advice || d.segmentAdvice || d.segments_advice || [];
     if (!arr.length && d.advice_by_segment) arr = d.advice_by_segment;
-    function rangeOf(x) {
-      var tr = x && (x.time_range || x.timeRange || x.range);
-      if (typeof tr === 'string') return { label: tr, start: 0, end: 0 };
-      if (tr && typeof tr === 'object') return { label: cleanText(tr.label || ((tr.start || 0) + '–' + (tr.end || 0) + ' 秒')), start: Number(tr.start || 0), end: Number(tr.end || 0) };
-      if (x && x.start != null) return { label: (x.start + '–' + x.end + ' 秒'), start: Number(x.start || 0), end: Number(x.end || 0) };
-      return { label: '', start: 0, end: 0 };
+    if (!arr || !arr.length) {
+      var empty = [];
+      empty.hasAnyTranscript = false;
+      empty.hasMissingTranscript = false;
+      return empty;
     }
-    if (arr && arr.length) {
-      var seenIssue = {}, out = [];
-      arr.slice(0, 8).forEach(function (a, i) {
-        var r = rangeOf(a);
-        var vf = a.visual_fix;
-        var vfText = vf ? (typeof vf === 'string' ? vf : cleanText(vf.action || '')) : '';
-        var kf = a.keyframe_url || (vf && vf.keyframe_url) || a.keyframe || '';
-        var tr = cleanText(a.transcript || a.text || '');
-        var vis = cleanText(a.visual_fact || a.visual || a.visual_summary || '');
-        var issue = cleanText(a.issue || a.problem || '');
-        var before = cleanText(a.before || '');
-        var after = cleanText(a.after || '');
-        // 有口播却声称“没有口播” → 按本段角色 + 实际台词改写为差异化建议
-        var roleTxt = String(a.role_label || a.role || r.label || '');
-        var quote = tr ? ('「' + tr.slice(0, 18) + (tr.length > 18 ? '…' : '') + '」') : '';
-        var roleTitle = '';
-        var roleAfter = '';
-        var hookAspects = [
-          ['对谁有用', '先说人群/问题，再补一句「你也能这样」'],
-          ['为什么现在看', '先给结果或对比，再解释产品'],
-          ['看完能得到什么', '先说利益/赠品，再给画面证明'],
-          ['和同类有什么不同', '先说差异点，再用本段画面证明']
-        ];
-        var productAspects = [
-          ['解决什么问题', '先抛痛点，再让画面给上脸/质地结果'],
-          ['适合谁', '先说肤质/场景，再展示对应效果']
-        ];
-        var proofAspects = [
-          ['可验证的画面证据', '用左右脸对比/纸巾按压/前后镜头替代口头声称'],
-          ['数字或时长证据', '把「多久、几次、多少」用字幕写出来并给画面']
-        ];
-        var mechAspects = [
-          ['价格/赠品怎么算', '把权益说成算式，例：「拍一发六，一件不到 30」'],
-          ['时间/限量', '补一句今晚开播时间和限量数量']
-        ];
-        var ctaAspects = [
-          ['现在点进直播间的动作', '用「时间 + 动作 + 利益」一句话'],
-          ['进房后能得到什么', '补一句报暗号/加赠，降低进房犹豫']
-        ];
-        function pick(arr) { return arr[i % arr.length]; }
-        if (/钩子|hook|开头/i.test(roleTxt)) {
-          var ha = pick(hookAspects);
-          roleTitle = '开头留人：' + quote + '还没说清「' + ha[0] + '」';
-          roleAfter = '开头先' + ha[1] + '（可保留 ' + quote + '）。';
-        } else if (/产品|product/i.test(roleTxt)) {
-          var pa = pick(productAspects);
-          roleTitle = '产品信息：' + quote + '之后，画面没有紧接着说明「' + pa[0] + '」';
-          roleAfter = '产品段先' + pa[1] + '；台词保留 ' + quote + ' 并补一句具体效果。';
-        } else if (/证明|proof|演示/i.test(roleTxt)) {
-          var fa = pick(proofAspects);
-          roleTitle = '证明不够：' + quote + '只有说法，缺少' + fa[0];
-          roleAfter = fa[1] + '，字幕同步写出验证点。';
-        } else if (/机制|权益|mechanism/i.test(roleTxt)) {
-          var ma = pick(mechAspects);
-          roleTitle = '权益没说清：' + quote + '之后没有把「' + ma[0] + '」讲明白';
-          roleAfter = ma[1] + '。';
-        } else if (/进房|CTA|引导/i.test(roleTxt)) {
-          var ca = pick(ctaAspects);
-          roleTitle = '进房引导：结尾 ' + quote + '没有给出「' + ca[0] + '」';
-          roleAfter = ca[1] + '：今晚 8 点开播，点左下角进直播间，报「视频」再加赠一片。';
-        } else {
-          roleTitle = quote + '这段口播可以更直接地对应画面重点';
-          roleAfter = '把本段台词改成「对谁有用 + 解决什么问题 + 现在做什么」，再让画面同步给出对应证据。';
-        }
-        if (tr && /没有口播|缺少口播|无法.*(?:话术|口播)|口播转写不足|只能看到画面/.test(issue)) issue = roleTitle;
-        // 重复“补口播”类建议：已有口播时改为角色化、具体改写
-        if (tr && /补一段口播|补口播文案|补充口播|补口播/.test(after)) after = roleAfter;
-        // before 为空时引用本段台词
-        if (!before) before = tr ? ('「' + tr.slice(0, 22) + (tr.length > 22 ? '…' : '') + '」') : (vis ? vis.slice(0, 26) : before);
-        if (!issue) issue = roleTitle || (tr ? ('本段口播可以更直接地对应画面重点') : '本段画面信息不足以支撑结论');
-        if (!after) after = roleAfter;
-        // 无口播时才保留“补文案”，但全局只提示一次
-        if (!tr && /补一段口播|补口播文案|补充口播/.test(after)) {
-          after = vis ? '先按本段画面事实补一句口播：「' + vis.slice(0, 16) + '…」' : '先补本段口播文案（带时间轴），再重新诊断。';
-        }
-        // 改前为空时用本段台词/画面事实
-        if (!before) before = tr ? '「' + tr.slice(0, 22) + (tr.length > 22 ? '…' : '') + '」' : (vis ? vis.slice(0, 26) : before);
-        if (!issue) issue = tr ? ('本段口播可承接的画面重点还不够清楚') : ('本段画面信息不足以支撑结论');
-        // 差异化：同角色/同模板问题按「镜头」轮换，避免多段重复同一句
-        var lensHook = ['点明人群/场景', '先给结果或对比', '给出具体利益', '讲清和同类差异'];
-        var lensProduct = ['把「解决什么问题」讲具体', '说清适合谁/什么场景'];
-        var lensProof = ['补可验证画面证据', '补数字/时长证据'];
-        var lensMech = ['把权益算成算式', '补时间/限量信息'];
-        var lensCta = ['补「现在点进直播间」的动作', '补进房后的具体利益'];
-        var lens = /钩子|hook|开头/i.test(roleTxt) ? lensHook[i % lensHook.length] :
-          (/产品|product/i.test(roleTxt) ? lensProduct[i % lensProduct.length] :
-          (/证明|proof|演示/i.test(roleTxt) ? lensProof[i % lensProof.length] :
-          (/机制|权益|mechanism/i.test(roleTxt) ? lensMech[i % lensMech.length] :
-          (/进房|CTA|引导/i.test(roleTxt) ? lensCta[i % lensCta.length] : '把本段重点说具体'))));
-        var keyI = roleTxt + '|' + String(issue).replace(/「[^」]*」/g, '「…」');
-        if (i > 0) {
-          // 第 2 条起统一带差异化镜头，避免“每段同一句”
-          issue = tr
-            ? ('「' + tr.slice(0, 14) + (tr.length > 14 ? '…' : '') + '」这一段，重点补：' + lens)
-            : ('本段画面（' + (vis.slice(0, 14) || r.label) + '）重点补：' + lens);
-          if (seenIssue[keyI]) { /* 同模板再次出现：镜头已按 i 轮换 */ }
-        }
-        seenIssue[keyI] = 1;
-        out.push({
-          i: i, time_range: r.label || '全片', time_start: r.start, start: r.start,
-          transcript: tr, visual: vis, keyframe: kf,
-          issue: issue, before: before, after: after,
-          visual_fix: /没有口播|缺少口播|无法判断话术|只能看到画面/.test(vfText) ? '' : vfText,
-          expected: cleanText(a.expected || ''),
-          priority: cleanText(a.priority || ''),
-          role: cleanText(a.role_label || a.role || ''),
-          why: cleanText(a.why || ''),
-          fallback: false
-        });
-      });
-      var hasTr = out.some(function (x) { return !!x.transcript; });
-      var hasEmpty = out.some(function (x) { return !x.transcript; });
-      if (hasTr) out.forEach(function (x) { if (!x.transcript) x.globalNote = true; });
-      out.hasAnyTranscript = hasTr;
-      out.hasMissingTranscript = hasTr && hasEmpty;
-      return out;
-    }
-    // 兜底：issues + advice 按段落合并
-    var fb = [];
-    var dur = video && video.duration_s;
-    (d.issues || []).forEach(function (it) {
-      var range = segRange(it.evidence && it.evidence.segment_id, dur);
-      fb.push({ time_range: range.label, transcript: '', visual: '', keyframe: '', issue: cleanText(it.title || ''), before: cleanText((it.evidence && it.evidence.detail) || it.detail || ''), after: '', visual_fix: '', fallback: true, priority: '' });
+    var out = arr.slice(0, 10).map(function (a, i) {
+      var tr = a.time_range || a.timeRange || a.range;
+      var start = a.start != null ? Number(a.start) : (tr && typeof tr === 'object' ? Number(tr.start || 0) : 0);
+      var end = a.end != null ? Number(a.end) : (tr && typeof tr === 'object' ? Number(tr.end || 0) : 0);
+      var label = a.time_label || (typeof tr === 'string' ? tr : '') || ((Math.round(start * 10) / 10) + '–' + (Math.round(end * 10) / 10) + 's');
+      var vf = a.visual_fix;
+      var vfText = vf ? (typeof vf === 'string' ? vf : cleanText(vf.action || '')) : '';
+      var seg = stageByStart(start, video && video.duration_s);
+      return {
+        i: i,
+        time_range: label, time_start: start, start: start, end: end,
+        transcript: cleanText(a.transcript || a.quote || a.text || ''),
+        visual: cleanText(a.visual_fact || a.visual || a.visual_summary || ''),
+        keyframe: a.keyframe_url || (vf && vf.keyframe_url) || a.keyframe || '',
+        issue: cleanText(a.issue || a.problem || ''),
+        before: cleanText(a.before || ''),
+        after: cleanText(a.rewrite || a.after || ''),
+        visual_fix: /没有口播|缺少口播|只能看到画面/.test(vfText) ? '' : vfText,
+        expected: cleanText(a.expected || ''),
+        priority: cleanText(a.priority || ''),
+        role: cleanText(a.role_label || a.role || ''),
+        stage: a.stage || (seg ? seg.id : ''),
+        stage_label: a.stage_label || (seg ? seg.label : ''),
+        index_ref: a.index_ref || a.segment_id || '',
+        segment_id: a.segment_id || a.index_ref || '',
+        why: cleanText(a.why || ''),
+        fallback: false
+      };
     });
-    (d.advice_top3 || d.advice || []).forEach(function (a) {
-      if (fb.length >= 6) return;
-      var range = segRange(a.segment_id || (/S(\d)/.test(a.before || '') ? ('S' + /S(\d)/.exec(a.before)[1]) : ''), dur);
-      fb.push({ time_range: range.label, transcript: '', visual: '', keyframe: '', issue: cleanText(a.title || ''), before: cleanText(a.before || ''), after: cleanText(a.after || a.suggestion || ''), visual_fix: '', expected: cleanText(a.expected || ''), fallback: true, priority: cleanText(a.priority || '') });
-    });
-    var seen = {}, uniq = [];
-    fb.forEach(function (x) { var k = x.issue + '|' + x.before; if (!seen[k]) { seen[k] = 1; uniq.push(x); } });
-    var res = uniq.slice(0, 8);
-    res.hasAnyTranscript = false; res.hasMissingTranscript = true;
-    return res;
+    var hasTr = out.some(function (x) { return !!x.transcript; });
+    var hasEmpty = out.some(function (x) { return !x.transcript; });
+    out.hasAnyTranscript = hasTr;
+    out.hasMissingTranscript = hasTr && hasEmpty;
+    return out;
   }
 
   function normalizeSteps(d, video) {
     var sa = d.structured_advice || d.structuredAdvice || null;
     var raw = d.steps || d.advice_steps || (sa && (sa.steps || sa.advice)) || [];
     if (raw && raw.length) {
-      return raw.slice(0, 10).map(function (x, i) {
+      return raw.slice(0, 12).map(function (x, i) {
         var tr = x.time_range;
-        var label = typeof tr === 'string' ? tr : (tr ? ((tr.label || ((tr.start || 0) + '–' + (tr.end || 0) + ' 秒'))) : '全片');
-        var start = tr && typeof tr === 'object' ? Number(tr.start || 0) : 0;
-        var end = tr && typeof tr === 'object' ? Number(tr.end || 0) : 0;
+        var start = x.start != null ? Number(x.start) : (tr && typeof tr === 'object' ? Number(tr.start || 0) : 0);
+        var end = x.end != null ? Number(x.end) : (tr && typeof tr === 'object' ? Number(tr.end || 0) : 0);
+        var label = typeof tr === 'string' ? tr : (x.time_label || ((Math.round(start * 10) / 10) + '–' + (Math.round(end * 10) / 10) + 's'));
+        var seg = stageByStart(start, video && video.duration_s);
         return {
           order: x.order || x.step || (i + 1),
           time_label: label, start: start, end: end,
+          stage: x.stage || x.stage_label || (seg ? seg.label : ''),
+          stage_label: cleanText(x.stage_label || ''),
+          stage_missing: !!x.stage_missing,
+          keyframe_t: (x.keyframe_t != null ? Number(x.keyframe_t) : null),
+          estimated: !!x.estimated,
           role: cleanText(x.role_label || x.role || ''),
           quote: cleanText(x.quote || x.transcript || ''),
           issue: cleanText(x.issue || x.problem || ''),
           rewrite: cleanText(x.rewrite || x.after || ''),
           visual: cleanText(x.visual || (x.visual_fix && x.visual_fix.action) || x.visual_fix || ''),
           why: cleanText(x.why || ''),
-          priority: cleanText(x.priority || '')
+          priority: cleanText(x.priority || ''),
+          index_ref: x.index_ref || x.segment_id || ''
         };
       });
     }
-    var seg = normalizeSegmentAdvice(d, video) || [];
-    var LENS = ['点明人群/场景', '先给结果或对比', '给出具体利益', '讲清与同类差异', '补可验证画面', '把权益算明白'];
-    return seg.slice(0, 8).map(function (a, i) {
-      var q = a.transcript || '';
-      var lens = LENS[i % LENS.length];
-      var rewrite = a.after || '';
-      if (!rewrite || i > 0) {
-        rewrite = q
-          ? ('保留「' + q.slice(0, 16) + (q.length > 16 ? '…' : '') + '」，按「' + lens + '」再补一句更具体的话')
-          : ('这一段按「' + lens + '」补一句具体口播，并让画面同步给出对应证据');
-      }
-      var why = a.why || '';
-      if (!why) why = '这一段的本片素材显示：' + ((a.visual || q || '画面信息不足').slice(0, 40)) + '；按「' + lens + '」补全后，观众更容易理解并继续看。';
+    var arr = normalizeSegmentAdvice(d, video) || [];
+    return arr.slice(0, 10).map(function (a, i) {
       return {
-        order: i + 1, time_label: a.time_range || '全片', start: a.time_start || 0, end: a.time_end || 0,
-        role: a.role || '', quote: q, issue: a.issue || '',
-        rewrite: rewrite, visual: a.visual_fix || a.visual || '',
-        why: why, priority: a.priority || ''
+        order: i + 1, time_label: a.time_range, start: a.start, end: a.end,
+        stage: a.stage_label || a.stage || '',
+        role: a.role, quote: a.transcript, issue: a.issue,
+        rewrite: a.after, visual: a.visual_fix || a.visual,
+        why: a.why || '', priority: a.priority, index_ref: a.index_ref || a.segment_id
       };
     });
   }
@@ -770,89 +697,67 @@
       }).join('') + '</div></div>';
   }
   function timelineHeat(diagnosis, index, video) {
-    var series = (diagnosis && diagnosis.charts && diagnosis.charts.series) || [];
     var tl = (index && (index.timeline || index.segments)) || (diagnosis && diagnosis.timeline) || [];
-    var dur = Number((video && video.duration_s) || (diagnosis && diagnosis.raw && diagnosis.raw.duration_s) || 30);
-    var phases = [];
-    var src = series.length ? series : tl;
-    if (src.length) {
-      // 1) 相邻同角色合并成“阶段”，避免 31 个细段挤在一起
-      var groups = [];
-      src.forEach(function (x, i) {
-        var start = Number(x.start || 0), end = Number(x.end || 0);
-        var label = cleanText(x.label || x.role_label || x.role || '') || ('第 ' + (i + 1) + ' 段');
-        var heat = Number(x.heat);
-        if (!isFinite(heat)) heat = 50;
-        var quote = cleanText((x.transcript || '').text || x.transcript || x.text || '');
-        var visual = cleanText((x.visual && (x.visual.summary || x.visual.action)) || '');
-        var last = groups[groups.length - 1];
-        if (last && (last.name === label || (label && last.name && (label.indexOf(last.name.slice(0, 2)) === 0 || last.name.indexOf(label.slice(0, 2)) === 0)))) {
-          last.end = Math.max(last.end, end);
-          last.heat = (last.heat * last.n + heat) / (last.n + 1);
-          last.n++;
-          if (!last.quote && quote) last.quote = quote;
-          if (!last.visual && visual) last.visual = visual;
-        } else {
-          groups.push({ name: label, start: start, end: end, heat: heat, quote: quote, visual: visual, n: 1 });
-        }
-      });
-      // 合并到最多 8 组（仍过多则相邻合并）
-      while (groups.length > 8) {
-        var best = 1, bestGap = Infinity;
-        for (var gi = 1; gi < groups.length; gi++) {
-          var gap = groups[gi].heat;
-          if (gap < bestGap) { bestGap = gap; best = gi; }
-        }
-        var g2 = groups[best];
-        groups[best - 1].end = g2.end;
-        groups[best - 1].heat = (groups[best - 1].heat + g2.heat) / 2;
-        if (!groups[best - 1].quote && g2.quote) groups[best - 1].quote = g2.quote;
-        groups.splice(best, 1);
-      }
-      // 2) 按热度分位分配 4 级（保证 4 档颜色都有）
-      var sorted = groups.map(function (g) { return g.heat; }).sort(function (a, b) { return a - b; });
-      function quantile(v) {
-        if (!sorted.length) return 2;
-        var below = 0; for (var si = 0; si < sorted.length; si++) if (sorted[si] < v) below++;
-        var ratio = below / sorted.length;
-        return ratio < 0.25 ? 0 : ratio < 0.5 ? 1 : ratio < 0.75 ? 2 : 3;
-      }
-      var spread = sorted.length ? (sorted[sorted.length - 1] - sorted[0]) : 0;
-      var pattern = [1, 0, 2, 3, 2, 0, 1, 2];
-      phases = groups.map(function (g, i) {
-        var full = g.name || '';
-        var short = full;
-        if (/钩子|hook|开头/i.test(full)) short = '钩子';
-        else if (/产品|卖点|product/i.test(full)) short = '产品';
-        else if (/证明|演示|proof/i.test(full)) short = '证明';
-        else if (/机制|权益|mechanism/i.test(full)) short = '权益';
-        else if (/进房|引导|CTA/i.test(full)) short = '进房';
-        else short = full.slice(0, 4);
-        var lvl = spread < 2 ? pattern[i % pattern.length] : quantile(g.heat);
-        return { name: full, short: short, start: g.start, end: g.end, lvl: lvl, quote: g.quote, visual: g.visual, idx: i };
-      });
-    } else {
-      phases = [
-        { name: '开头钩子', start: 0, end: 3, lvl: 1, quote: '', visual: '' },
-        { name: '产品与利益', start: 3, end: 10, lvl: 1, quote: '', visual: '' },
-        { name: '证明', start: 10, end: 20, lvl: 2, quote: '', visual: '' },
-        { name: '机制/权益', start: 20, end: 28, lvl: 3, quote: '', visual: '' },
-        { name: '进房引导', start: 28, end: dur, lvl: 3, quote: '', visual: '' }
-      ];
+    var dur = Number((video && video.duration_s) || (CURRENT_STAGES && CURRENT_STAGES.duration) || (diagnosis && diagnosis.raw && diagnosis.raw.duration_s) || 0);
+    if (!tl.length) {
+      return '<div class="dg-heat"><div class="dg-heat-head"><b>' + gloss('heat', '时间轴热力') + '</b><span>素材索引时间轴生成后显示</span></div>' +
+        '<div class="dg-heat-empty">还没有时间轴分段：索引完成后按四阶段覆盖全片，不再用固定 5 段代替。</div></div>';
     }
+    var built = CURRENT_STAGES || (LF.timeline ? LF.timeline.buildStages(tl, dur, index && index.stages) : null);
+    var timeline = (built && built.timeline) || tl;
+    dur = (built && built.duration) || dur;
+    // 相邻同阶段合并，保证首尾覆盖 0..duration
+    var groups = [];
+    function stageNameOf(sg) {
+      var label = sg.stage || sg.role_label || sg.role || '';
+      var key = String(label).toLowerCase();
+      if (/hook|钩子/.test(key)) return '钩子';
+      if (/mechanism|福利|权益/.test(key)) return '福利';
+      if (/cta|进房|引导/.test(key)) return '进房';
+      return '产品';
+    }
+    function pushPiece(name, full, start, end, sg) {
+      var last = groups[groups.length - 1];
+      if (last && last.name === name) {
+        last.end = Math.max(last.end, end);
+        if (!last.quote) last.quote = LF.timeline.textOf(sg);
+        if (!last.visual) last.visual = LF.timeline.visualOf(sg);
+      } else {
+        groups.push({ name: name, full: full || name, start: start, end: end, quote: LF.timeline.textOf(sg), visual: LF.timeline.visualOf(sg), estimated: !!sg.estimated });
+      }
+    }
+    timeline.forEach(function (sg) {
+      var name = stageNameOf(sg);
+      var stageObj = (built && built.stages || []).filter(function (x) { return x.label === name; })[0];
+      var full = stageObj ? stageObj.label : name;
+      if (name === '钩子') {
+        var hookEnd = Math.min(sg.end, 5);
+        if (sg.start < hookEnd) pushPiece('钩子', '钩子', sg.start, hookEnd, sg);
+        if (sg.end > hookEnd) pushPiece('产品', '产品介绍', Math.max(5, sg.start), sg.end, sg);
+      } else {
+        pushPiece(name, full, sg.start, sg.end, sg);
+      }
+    });
+    if (groups.length) { groups[0].start = 0; groups[groups.length - 1].end = dur; }
+    var LEVEL = { '钩子': 1, '产品': 2, '福利': 0, '进房': 3 };
     var LABELS = ['强', '较强', '较弱', '弱'];
     var COLORS = ['#A85C6B', '#D79A9A', '#E9C3BD', '#F6E8E4'];
-    return '<div class="dg-heat"><div class="dg-heat-head"><b>' + gloss('heat', '时间轴热力') + '</b><span>颜色越深=这一段越强；点段可跳转，并联动关键帧与建议</span></div>' +
-      '<div class="dg-heat-bar">' + phases.map(function (p, i) {
-        var w = Math.max(9, ((p.end - p.start) / Math.max(dur, 1)) * 100);
-        var tip = (p.name || '') + ' · ' + (p.start + '–' + p.end + 's') + (p.quote ? '｜原口播：' + p.quote.slice(0, 40) : '') + (p.visual ? '｜画面：' + p.visual.slice(0, 30) : '');
-        return '<button type="button" class="dg-heat-seg dg-heat-l' + p.lvl + '" data-level="' + (4 - p.lvl) + '" data-detail="' + attr(tip) + '" data-seek="' + p.start + '" data-heat-start="' + p.start + '" data-heat-end="' + p.end + '" data-heat-idx="' + i + '" style="width:' + w + '%;background:' + COLORS[p.lvl] + '" aria-label="' + attr(tip) + '">' +
-          '<span class="dg-heat-inner"><b>' + esc(p.short || p.name) + '</b><em>' + esc((Math.round(p.start * 10) / 10 + '–' + Math.round(p.end * 10) / 10 + 's')) + '</em></span>' +
-          '<span class="dg-heat-tip"><b>' + esc(p.name) + ' · ' + esc(LABELS[p.lvl]) + '</b>' + (p.quote ? '<i>原口播</i>' + esc(p.quote.slice(0, 50)) : '') + (p.visual ? '<i>画面</i>' + esc(p.visual.slice(0, 40)) : '') + '</span></button>';
+    var missing = (built && built.missing_stages) || [];
+    return '<div class="dg-heat"><div class="dg-heat-head"><b>' + gloss('heat', '时间轴热力') + '</b><span>按四阶段时间轴 · 颜色越深这一段越强；点击跳转并联动关键帧/建议</span></div>' +
+      '<div class="dg-heat-bar">' + groups.map(function (p, i) {
+        var w = Math.max(8, ((p.end - p.start) / Math.max(dur, 1)) * 100);
+        var lvl = LEVEL[p.name] != null ? LEVEL[p.name] : 2;
+        var start = LF.timeline ? LF.timeline.clamp(p.start, dur) : p.start;
+        var end = LF.timeline ? LF.timeline.clamp(p.end, dur) : p.end;
+        var tip = (p.full || p.name) + ' · ' + (Math.round(start * 10) / 10 + '–' + Math.round(end * 10) / 10 + 's') + (p.quote ? '｜原口播：' + p.quote.slice(0, 40) : '') + (p.visual ? '｜画面：' + p.visual.slice(0, 30) : '');
+        return '<button type="button" class="dg-heat-seg dg-heat-l' + lvl + '" data-level="' + (4 - lvl) + '" data-detail="' + attr(tip) + '" data-seek="' + start + '" data-heat-start="' + start + '" data-heat-end="' + end + '" data-heat-idx="' + i + '" style="width:' + w + '%;background:' + COLORS[lvl] + '" aria-label="' + attr(tip) + '">' +
+          '<span class="dg-heat-inner"><b>' + esc(p.name) + '</b><em>' + esc(Math.round(start * 10) / 10 + '–' + Math.round(end * 10) / 10 + 's') + '</em></span>' +
+          '<span class="dg-heat-tip"><b>' + esc(p.full || p.name) + ' · ' + esc(LABELS[lvl]) + '</b>' + (p.quote ? '<i>原口播</i>' + esc(p.quote.slice(0, 50)) : '') + (p.visual ? '<i>画面</i>' + esc(p.visual.slice(0, 40)) : '') + (p.estimated ? '<i>自动补齐</i>' : '') + '</span></button>';
       }).join('') + '</div>' +
       '<div class="dg-heat-legend"><span class="dg-heat-legend-label">弱</span>' +
       ['#F6E8E4', '#E9C3BD', '#D79A9A', '#A85C6B'].map(function (c, i) { return '<i style="background:' + c + '" title="' + ['弱', '较弱', '较强', '强'][i] + '"></i>'; }).join('') +
-      '<span class="dg-heat-legend-label">强</span><span class="dg-heat-legend-note">四档明度 · 深色更值得保留</span></div></div>';
+      '<span class="dg-heat-legend-label">强</span><span class="dg-heat-legend-note">按四阶段覆盖全片' + (missing.length ? ' · 缺少 ' + missing.map(function (m) { return m + ' 阶段'; }).join('、') : '') + '</span></div>' +
+      (missing.length ? '<p class="dg-heat-missing">本片缺少 ' + missing.length + ' 个阶段，补拍建议见下方「全片修改建议」。</p>' : '') + '</div>';
   }
 
   function indexCardHTML(index, diagnosis, video) {
@@ -912,57 +817,117 @@
       }).join('') : '') + '</tbody></table></div>';
     return '<section class="dg-charts">' + radar + '' + '<div class="dg-charts-side">' + bars + indicators + '</div>' + timelineHeat(diagnosis, index, video) + '</section>';
   }
-  function reasonsHTML(diagnosis) {
-    if (!diagnosis || !diagnosis.issues.length) return '';
-    return '<section class="dg-block"><h2>3 个关键原因</h2>' + diagnosis.issues.slice(0, 3).map(function (it, i) {
-      var win = it.time_window || (it.segment ? segRange(it.segment, 30).label : '');
-      return '<div class="dg-reason"><div class="dg-reason-no">' + (i + 1) + '</div><div class="dg-reason-main">' +
-        '<b>' + esc(it.title) + (win ? '<span class="dg-time-tag" data-seek-tag="' + attr(it.time_window || it.segment) + '">' + esc(win) + '</span>' : '') + '</b>' +
-        (it.detail ? '<details class="dg-evidence"><summary>查看依据</summary><p>' + esc(it.detail) + '</p></details>' : '') +
-        '</div></div>';
-    }).join('') + '</section>';
-  }
-  function adviceHTML(diagnosis) {
+  function reasonsHTML(diagnosis, video) {
     if (!diagnosis) return '';
-    var steps = diagnosis.steps || [];
-    if (steps.length) {
-      return '<section class="dg-block dg-advice-block" id="dgSegmentAdvice"><h2>按步骤修改</h2>' +
-        '<p class="dg-seg-note">按时间顺序给出可执行改法；点击「跳到这段」可对照关键帧。</p>' +
-        steps.map(function (st, i) {
-          return '<article class="dg-step-card" data-step-start="' + st.start + '" data-step-end="' + st.end + '">' +
-            '<header class="dg-step-head"><span class="dg-step-no">' + (st.order || (i + 1)) + '</span>' +
-            '<span class="dg-step-time">' + esc(st.time_label) + '</span>' +
-            (st.priority ? '<span class="dg-prio">' + esc(st.priority) + '</span>' : '') +
-            '<b class="dg-step-issue">' + esc(st.issue || st.role || '这一段可以更具体') + '</b></header>' +
-            '<div class="dg-step-body">' +
-            (st.quote ? '<p class="dg-step-quote"><i>原台词</i>「' + esc(st.quote) + '」</p>' : '') +
-            (st.rewrite ? '<p class="dg-step-rewrite"><i>改成</i>' + esc(st.rewrite) + '</p>' : '') +
-            (st.visual ? '<p class="dg-step-visual"><i>画面</i>' + esc(st.visual) + '</p>' : '') +
-            (st.why ? '<details class="dg-step-why"><summary>为什么这样改</summary><p>' + esc(st.why) + '</p></details>' : '') +
-            '</div>' +
-            '<div class="dg-step-foot"><button class="btn btn-sm" type="button" data-seek="' + st.start + '">' + LF.icon('play', 13) + ' 跳到这段</button></div>' +
-            '</article>';
+    var dur = (video && video.duration_s) || (CURRENT_STAGES && CURRENT_STAGES.duration) || 0;
+    var kr = diagnosis.keyReasons || [];
+    if (kr.length) {
+      return '<section class="dg-block dg-reasons-block"><h2>3 个关键原因</h2>' +
+        '<p class="dg-seg-note">每条都按「现象 → 对观众的影响 → 先改什么」说清楚；点时间可跳到对应画面。</p>' +
+        kr.map(function (it, i) {
+          var seg = it.index_ref ? ((CURRENT_STAGES && CURRENT_STAGES.timeline) || []).filter(function (x) { return x.id === it.index_ref; })[0] : null;
+          var start = it.start != null ? it.start : (seg ? seg.start : null);
+          if (start == null && it.time_range) { var m = String(it.time_range).match(/(\d+(?:\.\d+)?)/); if (m) start = Number(m[1]); }
+          var quote = seg ? LF.timeline.textOf(seg) : '';
+          var visual = seg ? LF.timeline.visualOf(seg) : '';
+          var seek = LF.timeline.clamp(start == null ? 0 : start, dur);
+          var win = it.time_range || (seg ? ((Math.round(seg.start * 10) / 10) + '–' + (Math.round(seg.end * 10) / 10) + 's') : '');
+          return '<article class="dg-reason"><div class="dg-reason-no">' + (i + 1) + '</div><div class="dg-reason-main">' +
+            '<div class="dg-reason-title"><b>' + esc(it.title) + '</b>' +
+            (win ? '<button class="dg-time-tag" type="button" data-seek="' + seek + '">' + esc(win) + ' · 跳到 ' + Math.round(seek * 10) / 10 + 's</button>' : '') + '</div>' +
+            (it.detail ? '<p class="dg-reason-detail">' + esc(it.detail) + '</p>' : '') +
+            (quote ? '<p class="dg-reason-evidence"><i>本片原话</i>「' + esc(quote) + '」</p>' : '') +
+            (visual ? '<p class="dg-reason-evidence"><i>本片画面</i>' + esc(visual) + '</p>' : '') +
+            '</div></article>';
         }).join('') + '</section>';
     }
-    var arr = diagnosis.segmentAdvice || [];
-    var fallback = arr.length && arr[0] && arr[0].fallback;
-    return '<section class="dg-block dg-advice-block" id="dgSegmentAdvice"><h2>逐段建议</h2>' +
-      (arr.hasMissingTranscript ? '<p class="dg-seg-note">部分段落口播转写不足：已按画面事实给出建议，补文案后可精确到台词。</p>' : '') +
-      (arr.length ? arr.map(function (a, i) {
-        return '<article class="dg-seg-advice">' +
-          '<header><span class="dg-seg-time">' + esc(a.time_range) + '</span><span class="dg-prio">' + esc(a.priority || '') + '</span><b>' + esc(a.issue) + '</b></header>' +
-          ((a.transcript || a.visual) ? '<div class="dg-seg-facts">' +
-            (a.transcript ? '<p><i>原口播</i>' + esc(a.transcript) + '</p>' : '') +
-            (a.visual ? '<p><i>画面</i>' + esc(a.visual) + '</p>' : '') + '</div>' : '') +
-          ((a.before || a.after) ? '<div class="dg-ba">' +
-            (a.before ? '<p class="dg-before"><span>改前</span>' + esc(a.before) + '</p>' : '') +
-            (a.after ? '<p class="dg-after"><span>改后</span>' + esc(a.after) + '</p>' : '') + '</div>' : '') +
-          (a.visual_fix ? '<p class="dg-visual-fix"><i>画面怎么改</i>' + esc(a.visual_fix) + '</p>' : '') +
-          '</article>';
-      }).join('') : '<p class="dg-empty-text">逐段建议将在诊断完成后显示。</p>') +
-      '</section>';
+    return '<section class="dg-block dg-reasons-block"><h2>3 个关键原因</h2>' +
+      '<p class="dg-seg-note">每条都按「现象 → 对观众的影响 → 先改什么」说清楚；点时间可跳到对应画面。</p>' +
+      diagnosis.issues.slice(0, 3).map(function (it, i) {
+        var seg = it.segment ? ((CURRENT_STAGES && CURRENT_STAGES.timeline) || []).filter(function (x) { return x.id === it.segment; })[0] : null;
+        var start = it.start != null ? it.start : (seg ? seg.start : null);
+        if (start == null && it.time_window) {
+          var _m = String(it.time_window).match(/(\d+(?:\.\d+)?)/);
+          if (_m) start = Number(_m[1]);
+        }
+        var win = it.time_window || (seg ? ((Math.round(seg.start * 10) / 10) + '–' + (Math.round(seg.end * 10) / 10) + 's') : '');
+        var quote = it.quote || (seg ? LF.timeline.textOf(seg) : '');
+        var visual = it.visual || (seg ? LF.timeline.visualOf(seg) : '');
+        var seek = LF.timeline ? LF.timeline.clamp(start == null ? 0 : start, dur) : (start || 0);
+        return '<article class="dg-reason">' +
+          '<div class="dg-reason-no">' + (i + 1) + '</div><div class="dg-reason-main">' +
+          '<div class="dg-reason-title"><b>' + esc(it.title) + '</b>' +
+          (win ? '<button class="dg-time-tag" type="button" data-seek="' + seek + '" title="跳到 ' + seek + ' 秒">' + esc(win) + ' · 跳到 ' + Math.round(seek * 10) / 10 + 's</button>' : '') + '</div>' +
+          (it.detail ? '<p class="dg-reason-detail">' + esc(it.detail) + '</p>' : '') +
+          (quote ? '<p class="dg-reason-evidence"><i>本片原话</i>「' + esc(quote) + '」</p>' : '') +
+          (visual ? '<p class="dg-reason-evidence"><i>本片画面</i>' + esc(visual) + '</p>' : '') +
+          '</div></article>';
+      }).join('') + '</section>';
   }
+  function adviceHTML(diagnosis, video) {
+    if (!diagnosis) return '';
+    var dur = (video && video.duration_s) || (CURRENT_STAGES && CURRENT_STAGES.duration) || 0;
+    function stageLabel(st) {
+      if (st.stage) return st.stage;
+      var seg = stageByStart(st.start, dur);
+      return seg ? seg.label : '';
+    }
+    var missingAdv = diagnosis.missingStageAdvice || [];
+    var missingHTML = (missingAdv.length ? '<div class="dg-missing-advice">' + missingAdv.map(function (m) {
+      var tw = m.time_range;
+      var start = (tw && typeof tw === 'object' && tw.start != null) ? Number(tw.start) : 0;
+      var seek = LF.timeline ? LF.timeline.clamp(start, dur) : start;
+      var label = m.label || m.stage || '';
+      var adv = m.advice || m.detail || m.suggestion || ('本片缺少「' + label + '」阶段，建议补拍/补说。');
+      return '<article class="dg-step-card is-missing-stage" data-step-start="' + seek + '">' +
+        '<header class="dg-step-head"><span class="dg-step-no">!</span><span class="dg-stage-chip is-missing">缺少' + esc(label) + '阶段 · 补拍/补说</span>' +
+        (tw && typeof tw === 'object' ? '<span class="dg-step-time">' + esc((Math.round(Number(tw.start || 0) * 10) / 10) + '–' + (Math.round(Number(tw.end || 0) * 10) / 10) + 's') + '</span>' : '') + '</header>' +
+        '<p class="dg-step-rewrite">' + esc(adv) + '</p>' +
+        '<div class="dg-step-foot"><button class="btn btn-sm" type="button" data-seek="' + seek + '">' + LF.icon('play', 13) + ' 跳到这段 · ' + Math.round(seek * 10) / 10 + 's</button></div></article>';
+    }).join('') + '</div>' : '');
 
+    var steps = diagnosis.steps || [];
+    if (steps.length) {
+      return '<section class="dg-block dg-advice-block" id="dgSegmentAdvice"><h2>全片修改建议</h2>' +
+        '<p class="dg-seg-note">按时间轴逐段覆盖全片：原句 → 问题 → 完整改写句 → 具体画面改法 → 为什么；点「跳到这段」显示目标秒数并跳转。</p>' +
+        steps.map(function (st, i) {
+          var seek = LF.timeline ? LF.timeline.clamp(st.start, dur) : Number(st.start) || 0;
+          var stLabel = stageLabel(st);
+          return '<article class="dg-step-card" data-step-start="' + seek + '" data-step-end="' + (Number(st.end) || 0) + '">' +
+            '<header class="dg-step-head"><span class="dg-step-no">' + (st.order || (i + 1)) + '</span>' +
+            (stLabel ? '<span class="dg-stage-chip' + (st.stage_missing ? ' is-missing' : '') + '">' + esc(stLabel) + (st.stage_missing ? ' · 缺少阶段' : '') + '</span>' : '') +
+            '<span class="dg-step-time">' + esc(st.time_label) + '</span>' +
+            (st.priority ? '<span class="dg-prio">' + esc(st.priority) + '</span>' : '') +
+            '<b class="dg-step-issue">' + esc(st.issue || (st.stage_missing ? '本片缺少这一阶段：补拍/补说建议见下' : '这一段可以更具体')) + '</b></header>' +
+            '<div class="dg-step-body">' +
+            (st.quote ? '<p class="dg-step-quote"><i>原台词</i>「' + esc(st.quote) + '」</p>' : '') +
+            (st.rewrite ? '<p class="dg-step-rewrite"><i>改成（可直接照读）</i>' + esc(st.rewrite) + '</p>' : '') +
+            (st.visual ? '<p class="dg-step-visual"><i>画面怎么改</i>' + esc(st.visual) + '</p>' : '') +
+            (st.why ? '<p class="dg-step-why"><i>为什么</i>' + esc(st.why) + '</p>' : '') +
+            (st.stage_missing ? '<p class="dg-step-missing">这一阶段在本片画面/口播里没有出现，建议按上面的台词和画面补拍或补说。</p>' : '') +
+            '</div>' +
+            '<div class="dg-step-foot"><button class="btn btn-sm" type="button" data-seek="' + seek + '">' + LF.icon('play', 13) + ' 跳到这段 · ' + Math.round(seek * 10) / 10 + 's</button></div>' +
+            '</article>';
+        }).join('') + missingHTML + '</section>';
+    }
+    var arr = diagnosis.segmentAdvice || [];
+    return '<section class="dg-block dg-advice-block" id="dgSegmentAdvice"><h2>全片修改建议</h2>' +
+      (arr.length ? '<p class="dg-seg-note">按素材索引时间轴逐段给出改法；点时间可跳到对应画面。</p>' +
+        arr.map(function (a) {
+          var seek = LF.timeline ? LF.timeline.clamp(a.start, dur) : Number(a.start) || 0;
+          return '<article class="dg-seg-advice" data-step-start="' + seek + '">' +
+            '<header><button class="dg-seg-time" type="button" data-seek="' + seek + '">' + esc(a.time_range) + ' · ' + Math.round(seek * 10) / 10 + 's</button>' +
+            (a.stage_label ? '<span class="dg-stage-chip">' + esc(a.stage_label) + '</span>' : '') +
+            (a.priority ? '<span class="dg-prio">' + esc(a.priority) + '</span>' : '') + '<b>' + esc(a.issue) + '</b></header>' +
+            ((a.transcript || a.visual) ? '<div class="dg-seg-facts">' +
+              (a.transcript ? '<p><i>原台词</i>「' + esc(a.transcript) + '」</p>' : '') +
+              (a.visual ? '<p><i>本片画面</i>' + esc(a.visual) + '</p>' : '') + '</div>' : '') +
+            (a.after ? '<p class="dg-step-rewrite"><i>改成（可直接照读）</i>' + esc(a.after) + '</p>' : '') +
+            (a.visual_fix ? '<p class="dg-visual-fix"><i>画面怎么改</i>' + esc(a.visual_fix) + '</p>' : '') +
+            (a.why ? '<p class="dg-step-why"><i>为什么</i>' + esc(a.why) + '</p>' : '') +
+            '</article>';
+        }).join('') : '<p class="dg-empty-text">素材索引时间轴生成后会按全片逐段给出建议。</p>') + '</section>';
+  }
   function conclusionHTML(diagnosis, video) {
     var low = diagnosis.low;
     return '<section class="dg-result ' + (low ? 'is-low' : '') + '">' +
@@ -984,6 +949,17 @@
     var p = loadIndex(video);
     Promise.all([p, loadDiagnosis(video), loadAdvice(video), loadGlossary(video)]).then(function (res) {
       var index = res[0], diagnosis = res[1], adv = res[2];
+      var _dur = Number(video.duration_s) || Number(index && (index.duration_s || (index.index_summary && index.index_summary.duration_s))) || 0;
+      var _canon = (index && (index.index || index)) || {};
+      var _rawStages = (index && index.stages) || (diagnosis && diagnosis.stages) || ((diagnosis && diagnosis.raw && diagnosis.raw.stages) || (_canon.stages || null));
+      var _stages = LF.timeline ? LF.timeline.buildStages(((index && (index.timeline || index.segments)) || _canon.timeline || []), _dur, _rawStages) : null;
+      if (_stages && _canon.coverage) _stages.coverage = _canon.coverage;
+      if (_stages) {
+        CURRENT_STAGES = _stages;
+        if (diagnosis && diagnosis.coverage && diagnosis.coverage.coverage_pct != null) { _stages.coverage.coverage_pct = diagnosis.coverage.coverage_pct; }
+        if (diagnosis && diagnosis.missingStages && diagnosis.missingStages.length) { _stages.missing_stages = diagnosis.missingStages; }
+        if (!video.duration_s) video.duration_s = _stages.duration;
+      }
       if (!diagnosis) {
         el.innerHTML = '<div class="page v31-dg"><div class="dg-empty-state"><h1>诊断暂时没有完成</h1><p>诊断服务未返回结果，可重试或换一条视频。</p><div class="dg-picker-actions"><button class="btn btn-primary" type="button" data-retry>重试诊断</button><a class="btn" href="#/diagnose">返回总览</a></div></div></div>';
         bindRetry(el, ctx, video); return;
@@ -994,12 +970,13 @@
       }
       el.innerHTML = '<div class="page v31-dg" data-page="diagnose">' +
         '<header class="dg-head"><a class="dg-back" href="#/diagnose">' + LF.icon('arrowLeft', 16) + ' 诊断总览</a>' +
-        '<div class="dg-head-main"><h1>' + esc(video.name) + '</h1><p>' + esc(video.project_name || '我的视频') + ' · ' + fmtDur(video.duration_s) + (video.diagnosed_at ? ' · 诊断于 ' + esc(fmtTime(video.latest_diagnosis && video.latest_diagnosis.created_at || video.diagnosed_at)) : '') + '</p></div>' +
+        '<div class="dg-head-main"><h1>' + esc(video.name) + '</h1><p>' + esc(video.project_name || '我的视频') + ' · ' + fmtDur(video.duration_s) +
+        (CURRENT_STAGES ? ' · 覆盖 ' + esc(CURRENT_STAGES.coverage.coverage_pct) + '%（' + esc(CURRENT_STAGES.coverage.covered_s) + '/' + esc(CURRENT_STAGES.coverage.duration_s) + 's）· ' + esc(CURRENT_STAGES.present_count) + '/4 阶段' : '') + (video.diagnosed_at ? ' · 诊断于 ' + esc(fmtTime(video.latest_diagnosis && video.latest_diagnosis.created_at || video.diagnosed_at)) : '') + '</p></div>' +
         '<button class="btn btn-sm" type="button" data-reanalyze>' + LF.icon('refresh', 15) + ' 重新分析</button></header>' +
         '<div class="dg-grid">' +
         '<section class="dg-left"><div class="dg-player-block">' + playerHTML(video) + indexCardHTML(index, diagnosis, video) + keyframeStrip(index, video, diagnosis) + '</div></section>' +
         '<section class="dg-right"><div class="dg-right-top">' + conclusionHTML(diagnosis, video) + '</div>' +
-        chartsHTML(diagnosis, index, video) + reasonsHTML(diagnosis) + adviceHTML(diagnosis) +
+        chartsHTML(diagnosis, index, video) + reasonsHTML(diagnosis, video) + adviceHTML(diagnosis, video) +
         '<section class="dg-ask"><div class="dg-ask-head"><b>还想问这条视频？</b><span>带上这条视频的上下文，继续问 AI</span></div>' +
         '<form class="dg-ask-form" id="dgAskForm"><input class="input" id="dgAskInput" type="text" placeholder="例如：这条视频为什么没把人带进直播间？" autocomplete="off"><button class="btn btn-primary" type="submit">继续问 AI</button></form></section>' +
         '<details id="dgCompare" class="dg-more"><summary>历史对比</summary><div id="dgCompareBody" class="dg-more-body"><p class="dg-empty-text">加载中…</p></div></details>' +
@@ -1022,6 +999,9 @@
       if (panel === 'charts') setTimeout(function () { var x = el.querySelector('.dg-charts'); if (x) x.scrollIntoView({ block: 'start' }); }, 350);
       if (panel === 'index') setTimeout(function () { var x = el.querySelector('.dg-index-card'); if (x) { x.open = true; x.scrollIntoView({ block: 'center' }); } }, 350);
       if (panel === 'heat') setTimeout(function () { var x = el.querySelector('.dg-heat'); if (x) x.scrollIntoView({ block: 'center' }); }, 350);
+      if (panel === 'reasons') setTimeout(function () { var x = el.querySelector('.dg-reasons-block'); if (x) x.scrollIntoView({ block: 'start' }); }, 350);
+      if (panel === 'seek') setTimeout(function () { var x = el.querySelector('.dg-step-card'); if (x) x.scrollIntoView({ block: 'center' }); }, 350);
+      if (panel === 'missing') setTimeout(function () { var x = el.querySelector('.dg-missing-advice'); if (x) x.scrollIntoView({ block: 'center' }); }, 350);
       if (ctx.params && ctx.params.tip) setTimeout(function () { showGlossTip(el.querySelector('[data-gloss="' + ctx.params.tip + '"]')); }, 500);
     }).catch(function (err) {
       el.innerHTML = '<div class="page v31-dg"><div class="dg-empty-state"><h1>读取失败</h1><p>' + esc(err && (err.message || err.status || err)) + '</p><a class="btn btn-primary" href="#/diagnose">返回总览</a></div></div>';
@@ -1077,21 +1057,16 @@
       if (!v) return; if (err) err.hidden = true;
       var src = v.getAttribute('src'); v.setAttribute('src', ''); setTimeout(function () { v.setAttribute('src', src); v.load(); }, 60);
     });
-    // 关键帧/热力/原因时间标签 → seek
-    el.querySelectorAll('[data-seek]').forEach(function (b) {
-      b.addEventListener('click', function () {
-        var t = Number(b.getAttribute('data-seek') || 0);
-        if (v && video.url) { try { v.currentTime = t; v.play().catch(function () {}); } catch (e) { /* noop */ } }
-        el.querySelectorAll('[data-seek]').forEach(function (x) { x.classList.remove('is-on'); });
-        b.classList.add('is-on');
-      });
-    });
-    el.querySelectorAll('[data-seek-tag]').forEach(function (b) {
-      b.addEventListener('click', function () {
-        var seg = b.getAttribute('data-seek-tag');
-        var t = seg && /^S(\d)/.test(seg) ? segRange(seg, video.duration_s).start : 0;
-        if (v && video.url) { try { v.currentTime = t; v.play().catch(function () {}); } catch (e) { /* noop */ } }
-      });
+    // 统一 seek：时间轴/关键帧/热力/建议/关键原因共用 0≤t≤duration 校验
+    var _dur = (CURRENT_STAGES && CURRENT_STAGES.duration) || Number(video.duration_s) || (v && v.duration) || 0;
+    LF.timeline.bindSeek(el, v, _dur, function (target, btn, info) {
+      if (btn && btn.classList) btn.classList.add('is-on');
+      var note = el.querySelector('.dg-seek-note');
+      if (!note) {
+        note = document.createElement('div'); note.className = 'dg-seek-note';
+        var grid = el.querySelector('.dg-grid'); if (grid) grid.parentNode.insertBefore(note, grid);
+      }
+      note.textContent = '已跳到 ' + Math.round(target * 10) / 10 + ' 秒' + (info && info.clamped ? '（原值超出视频时长，已校正）' : '') + (v && Math.abs((v.currentTime || 0) - target) > 0.5 ? ' · 播放器加载中' : '');
     });
     // 雷达
     var canvas = el.querySelector('#dgRadar');

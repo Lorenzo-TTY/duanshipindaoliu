@@ -22,3 +22,6 @@ node_modules/
 # packaged deliverables / temp
 deliverables_*.zip
 *.zip.tmp
+
+# local verification workspace
+work/
