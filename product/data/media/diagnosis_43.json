@@ -2,7 +2,7 @@
  "schema_version": "1.0.0",
  "source": "sample-43",
  "media": "43.mp4",
- "generated_at": "2026-12-04T21:19:14+08:00",
+ "generated_at": "2026-12-04T21:20:05+08:00",
  "record": {
   "diagnosis_id": "sample-43-aef6749b86b5",
   "video_id": "sample-43",
@@ -10,11 +10,11 @@
   "path": "43.mp4",
   "sha256": "aef6749b86b551d507a7e4d24a69dadb2882cc6819ded13770d337222dd0ad55",
   "version": 1,
-  "created_at": "2026-12-04T21:19:14+08:00",
+  "created_at": "2026-12-04T21:20:05+08:00",
   "duration_s": 33.7,
   "score": {
-   "value": 86.7,
-   "display": "86.7 / 100",
+   "value": 88.1,
+   "display": "88.1 / 100",
    "metric": "v1_content_score",
    "metric_label": "内容导流力（内置内容评估模型）",
    "confidence": "normal",
@@ -40,7 +40,7 @@
    "low_confidence": false
   },
   "l1": {
-   "score": 86.7,
+   "score": 88.1,
    "grade": "S",
    "grade_label": "S-标杆",
    "grade_plain": "标杆样板",
@@ -245,22 +245,22 @@
     {
      "name": "导流份额",
      "id": null,
-     "score": 83.2
+     "score": 81.7
     },
     {
      "name": "引流效率",
      "id": null,
-     "score": 71.6
+     "score": 73.3
     },
     {
      "name": "规模与承接",
      "id": null,
-     "score": 78.7
+     "score": 78.6
     },
     {
      "name": "内容流量能力",
      "id": null,
-     "score": 83.2
+     "score": 81.7
     }
    ],
    "indicators": [],
@@ -1622,47 +1622,47 @@
    "method": "raw-data-anchor",
    "version": "v3.5-raw-anchor",
    "raw_score": 90.7,
-   "calibrated_score": 86.7,
+   "calibrated_score": 88.1,
    "anchors": [
     [
      0.0,
-     38.0
+     40.0
     ],
     [
      20.0,
-     45.0
+     50.0
     ],
     [
      35.0,
-     52.0
+     58.0
     ],
     [
      45.0,
-     60.0
+     64.0
     ],
     [
      55.0,
-     68.0
+     72.0
     ],
     [
      65.0,
-     76.0
+     80.0
     ],
     [
      75.0,
-     82.0
+     84.0
     ],
     [
      85.0,
-     85.0
+     87.0
     ],
     [
      95.0,
-     88.0
+     89.0
     ],
     [
      100.0,
-     90.0
+     91.0
     ]
    ],
    "note": "展示分按 54 条原始样本的 v1/DEI 分布与 y_share 分位分段标定；不改变特征/权重/阈值。"
