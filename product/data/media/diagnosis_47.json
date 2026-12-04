@@ -2,7 +2,7 @@
  "schema_version": "1.0.0",
  "source": "sample-47",
  "media": "47.mp4",
- "generated_at": "2026-12-04T17:59:34+08:00",
+ "generated_at": "2026-12-04T21:19:14+08:00",
  "record": {
   "diagnosis_id": "sample-47-b2ea442987d7",
   "video_id": "sample-47",
@@ -10,20 +10,22 @@
   "path": "47.mp4",
   "sha256": "b2ea442987d7e9c57f53e124c9c89e88b2a9f0d80f731083c0208561b2aa0b0c",
   "version": 1,
-  "created_at": "2026-12-04T17:59:34+08:00",
+  "created_at": "2026-12-04T21:19:14+08:00",
   "duration_s": 54.27,
   "score": {
-   "value": 61.1,
-   "display": "61.1 / 100",
+   "value": 72.9,
+   "display": "72.9 / 100",
    "metric": "v1_content_score",
    "metric_label": "内容导流力（内置内容评估模型）",
    "confidence": "normal",
-   "provisional": false
+   "provisional": false,
+   "raw_value": 61.1,
+   "calibrated": true
   },
   "level": {
-   "code": "D",
-   "label": "D-建议重做",
-   "meaning": "建议重做，结构与证明链需要重构",
+   "code": "B",
+   "label": "B-可优化",
+   "meaning": "基础可用，有几处明显短板",
    "basis": "v1_content_score",
    "basis_label": "内容导流力（内置内容评估模型）",
    "confidence": "normal",
@@ -34,13 +36,13 @@
    "metric": "v1_content_score",
    "metric_label": "内容导流力（内置内容评估模型）",
    "tier_source": "v1_content_score",
-   "tier": "D",
+   "tier": "B",
    "low_confidence": false
   },
   "l1": {
-   "score": 61.1,
-   "grade": "D",
-   "grade_label": "待优化",
+   "score": 72.9,
+   "grade": "B",
+   "grade_label": "B-可用",
    "grade_plain": "建议重做",
    "dei_content": null,
    "dei_content_tier": "S",
@@ -243,22 +245,22 @@
     {
      "name": "导流份额",
      "id": null,
-     "score": 87.0
+     "score": 82.3
     },
     {
      "name": "引流效率",
      "id": null,
-     "score": 74.85
+     "score": 76.6
     },
     {
      "name": "规模与承接",
      "id": null,
-     "score": 79.96
+     "score": 79.2
     },
     {
      "name": "内容流量能力",
      "id": null,
-     "score": 68.28
+     "score": 72.5
     }
    ],
    "indicators": [],
@@ -448,37 +450,41 @@
      "id": "D-A",
      "name": "导流份额",
      "plain": "视频带来的进房人数占比",
-     "score": 87.0,
+     "score": 84.0,
      "level": "high",
      "estimated": false,
-     "source": "measured"
+     "source": "measured",
+     "raw_score": 87.0
     },
     {
      "id": "D-B",
      "name": "引流效率",
      "plain": "看到的人有多大比例真的进房",
-     "score": 74.8,
+     "score": 75.8,
      "level": "medium",
      "estimated": false,
-     "source": "measured"
+     "source": "measured",
+     "raw_score": 74.8
     },
     {
      "id": "D-C",
      "name": "规模与承接",
      "plain": "来的人多不多、接不接得住",
-     "score": 80.0,
-     "level": "high",
+     "score": 79.5,
+     "level": "medium",
      "estimated": false,
-     "source": "measured"
+     "source": "measured",
+     "raw_score": 80.0
     },
     {
      "id": "D-D",
      "name": "内容流量能力",
      "plain": "视频本身拿流量的能力",
-     "score": 68.3,
+     "score": 70.6,
      "level": "medium",
      "estimated": false,
-     "source": "measured"
+     "source": "measured",
+     "raw_score": 68.3
     }
    ],
    "content_dimensions": [
@@ -670,8 +676,9 @@
      "end": 3.12,
      "role": "hook",
      "label": "开头钩子",
-     "heat": 61.1,
-     "level": "medium"
+     "heat": 64.9,
+     "level": "medium",
+     "raw_heat": 61.1
     },
     {
      "segment_id": "seg_01_hook",
@@ -679,8 +686,9 @@
      "end": 5.0,
      "role": "hook",
      "label": "开头钩子",
-     "heat": 61.1,
-     "level": "medium"
+     "heat": 64.9,
+     "level": "medium",
+     "raw_heat": 61.1
     },
     {
      "segment_id": "seg_01_after",
@@ -688,8 +696,9 @@
      "end": 6.06,
      "role": "product",
      "label": "产品与卖点",
-     "heat": 99.0,
-     "level": "high"
+     "heat": 89.6,
+     "level": "high",
+     "raw_heat": 99.0
     },
     {
      "segment_id": "seg_02",
@@ -697,8 +706,9 @@
      "end": 18.58,
      "role": "mechanism",
      "label": "福利机制",
-     "heat": 100.0,
-     "level": "high"
+     "heat": 90.0,
+     "level": "high",
+     "raw_heat": 100.0
     },
     {
      "segment_id": "seg_03",
@@ -706,8 +716,9 @@
      "end": 24.53,
      "role": "mechanism",
      "label": "福利机制",
-     "heat": 100.0,
-     "level": "high"
+     "heat": 90.0,
+     "level": "high",
+     "raw_heat": 100.0
     },
     {
      "segment_id": "seg_04",
@@ -715,8 +726,9 @@
      "end": 29.55,
      "role": "product",
      "label": "产品与卖点",
-     "heat": 99.0,
-     "level": "high"
+     "heat": 89.6,
+     "level": "high",
+     "raw_heat": 99.0
     },
     {
      "segment_id": "seg_05",
@@ -724,8 +736,9 @@
      "end": 35.41,
      "role": "product",
      "label": "产品与卖点",
-     "heat": 99.0,
-     "level": "high"
+     "heat": 89.6,
+     "level": "high",
+     "raw_heat": 99.0
     },
     {
      "segment_id": "seg_06",
@@ -733,8 +746,9 @@
      "end": 47.88,
      "role": "product",
      "label": "产品与卖点",
-     "heat": 99.0,
-     "level": "high"
+     "heat": 89.6,
+     "level": "high",
+     "raw_heat": 99.0
     },
     {
      "segment_id": "seg_07",
@@ -742,8 +756,9 @@
      "end": 51.16,
      "role": "product",
      "label": "产品与卖点",
-     "heat": 99.0,
-     "level": "high"
+     "heat": 89.6,
+     "level": "high",
+     "raw_heat": 99.0
     },
     {
      "segment_id": "seg_08",
@@ -751,8 +766,9 @@
      "end": 54.27,
      "role": "cta",
      "label": "进房引导",
-     "heat": 100.0,
-     "level": "high"
+     "heat": 90.0,
+     "level": "high",
+     "raw_heat": 100.0
     }
    ],
    "chart_types": [
@@ -1646,6 +1662,56 @@
    "issues",
    "advice_top3",
    "advice"
-  ]
+  ],
+  "calibration_version": "v3.5-raw-anchor",
+  "calibration": {
+   "method": "raw-data-anchor",
+   "version": "v3.5-raw-anchor",
+   "raw_score": 61.1,
+   "calibrated_score": 72.9,
+   "anchors": [
+    [
+     0.0,
+     38.0
+    ],
+    [
+     20.0,
+     45.0
+    ],
+    [
+     35.0,
+     52.0
+    ],
+    [
+     45.0,
+     60.0
+    ],
+    [
+     55.0,
+     68.0
+    ],
+    [
+     65.0,
+     76.0
+    ],
+    [
+     75.0,
+     82.0
+    ],
+    [
+     85.0,
+     85.0
+    ],
+    [
+     95.0,
+     88.0
+    ],
+    [
+     100.0,
+     90.0
+    ]
+   ],
+   "note": "展示分按 54 条原始样本的 v1/DEI 分布与 y_share 分位分段标定；不改变特征/权重/阈值。"
+  }
  }
 }

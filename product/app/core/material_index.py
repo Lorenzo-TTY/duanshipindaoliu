@@ -1766,6 +1766,13 @@ def diagnosis_overview(status: Optional[str] = None, sort: Optional[str] = None)
     rows: List[Dict[str, Any]] = []
     for node in listing.get("videos") or []:
         latest = node.get("latest_diagnosis") or {}
+        try:
+            from . import score_calibration as _score_calibration
+            if latest:
+                latest = _score_calibration.apply(dict(latest))
+                node["latest_diagnosis"] = latest
+        except Exception:
+            pass
         index_status = "indexed" if node.get("kind") == "video" and _read_index(
             {"video_id": node.get("video_id"), "project_id": node.get("project_id"),
              "path": node.get("path")}) is not None else "uploaded"
@@ -3867,6 +3874,12 @@ def enrich_diagnosis(record: Dict[str, Any], analysis: Optional[Dict[str, Any]] 
                                                       "advice_top3", "advice"])
     except Exception:
         pass
+    # v3.5 原始数据校准：只调整展示分/维度分，不改变冻结特征与权重
+    try:
+        from . import score_calibration
+        record = score_calibration.apply(record)
+    except Exception:
+        traceback.print_exc()
     return record
 
 

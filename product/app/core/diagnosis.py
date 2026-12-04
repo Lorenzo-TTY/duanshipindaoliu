@@ -349,6 +349,13 @@ def _project_video_nodes(project_id: str) -> List[Dict[str, Any]]:
         sha256 = _cached_sha(video_id, normalized, size, mtime, abs_path) or ""
         versions = _versions(video_id)
         latest = versions[-1] if versions else None
+        try:
+            from . import score_calibration as _score_calibration
+            if latest:
+                latest = _score_calibration.apply(dict(latest))
+                versions = list(versions[:-1]) + [latest]
+        except Exception:
+            pass
         state_item = state.get(rel) or state.get(normalized) or {}
         duration_s = (latest or {}).get("duration_s") or _num(state_item.get("duration_s"))
         has_new_version = bool(versions) and bool(sha256) and any(
@@ -531,6 +538,11 @@ def _finalize_cached_diagnosis(record: Dict[str, Any]) -> Dict[str, Any]:
     record["sanitize_covered_fields"] = list(fixed.get("covered_fields") or
                                              ["conclusion", "summary", "issues",
                                               "advice_top3", "advice"])
+    try:
+        from . import score_calibration as _score_calibration
+        record = _score_calibration.apply(record)
+    except Exception:
+        pass
     return record
 
 
@@ -1162,6 +1174,12 @@ def _ensure_sample_diagnosis(fid: str) -> Optional[Dict[str, Any]]:
     if not versions:
         return None
     latest = versions[-1]
+    try:
+        from . import score_calibration
+        latest = score_calibration.apply(dict(latest))
+        versions = list(versions[:-1]) + [latest]
+    except Exception:
+        pass
     try:
         refreshed = _backfill_sample_record(video_id, dict(latest))
         if refreshed != latest:
