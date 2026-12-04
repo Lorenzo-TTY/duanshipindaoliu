@@ -2,7 +2,8 @@
 
 > 把一条抖音直播导流短视频，自动拆成**时间轴 + 口播 + 关键帧**，用一套冻结的量化框架给出**内容导流力诊断**，再生成**精确到时间段的改写建议**。
 >
-> **本仓库内容对应最终交付包（产品 v3.4.0 / Round11）**：产品源码、示例素材、文档、PPT、截图均取自该版本；根 README 与 `scripts/`、`AGENTS.md` 是面向 GitHub/Agent 的部署增强。
+> **本仓库内容对应最终交付包（产品 v3.4.1 / Round11）**：产品源码、示例素材、文档、PPT、截图均取自该版本；根 README 与 `scripts/`、`AGENTS.md` 是面向 GitHub/Agent 的部署增强。
+> **v3.4.1（R12）**：修复拆解/诊断过程中的画面抖动、字号跳变与重复渲染，加载改为骨架 + 阶段进度动画；运行时字体改写已移除，字号由 CSS 保底。
 >
 > 本地优先、零 CDN、零数据库、零 npm；只用 Python 标准库即可启动。无 DeepSeek Key 也能跑**离线基础评估**，有 Key 自动升级为 LLM 深度建议。
 
@@ -161,7 +162,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\stop_server.ps1
 4. 启动：Linux/macOS 运行 ./scripts/agent_deploy.sh --port 8787；Windows 运行
    powershell -ExecutionPolicy Bypass -File .\scripts\agent_deploy.ps1 -Port 8787
 5. 等待健康检查通过，确认：
-   - GET http://127.0.0.1:8787/api/health 返回 version=3.4.0、samples_total=54；
+   - GET http://127.0.0.1:8787/api/health 返回 version=3.4.1、samples_total=54；
    - GET /api/diagnosis?sample=43 返回 4 维得分、assessment、结构化建议；
    - GET /api/deepseek/models 返回 deepseek-flash/deepseek-v4-pro（无 Key 也可返回内置列表）。
 6. 输出：访问 URL、进程 PID、日志路径、健康检查与冒烟测试结果；如有失败，输出具体命令与错误，不要猜测。
@@ -370,6 +371,6 @@ A：默认全部本地处理；只有主动调用 DeepSeek 时，文本/索引�
 
 ---
 
-> **文档版本：v3.4.0（Round11 选择性建议 + 去同质化）** ｜ 更新：2026-12-02 ｜ 产品说明：[09_可视化交互产品说明.md](09_可视化交互产品说明.md)
+> **文档版本：v3.4.1（Round11 选择性建议 + R12 UX 稳定性）** ｜ 更新：2026-12-02 ｜ 产品说明：[09_可视化交互产品说明.md](09_可视化交互产品说明.md)
 
 

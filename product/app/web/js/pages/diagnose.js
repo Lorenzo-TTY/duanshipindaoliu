@@ -1054,11 +1054,39 @@
       '</div></section>';
   }
 
+  var DG_UX_STAGES = ['读取索引', '计算维度', '生成关键原因', '生成逐段建议'];
+  function dgLoadingHTML() {
+    return '<div class="page v31-dg dg-loading-page" data-page="diagnose">' +
+      '<div class="ux-progress" id="dgProgress" data-state="running">' +
+      '<div class="ux-progress-head"><b>正在准备诊断</b><span class="ux-pct">12%</span></div>' +
+      '<div class="ux-bar"><i class="ux-fill" style="width:12%"></i></div>' +
+      '<div class="ux-steps">' + DG_UX_STAGES.map(function (name, i) {
+        return '<span class="ux-step' + (i === 0 ? ' is-on' : '') + '"><i></i>' + name + '</span>';
+      }).join('') + '</div>' +
+      '<p class="ux-note" id="dgProgressNote">正在读取素材索引，准备维度与建议…</p></div>' +
+      '<div class="dg-loading-skeleton"><div class="dg-skel-card"></div><div class="dg-skel-card"></div><div class="dg-skel-card"></div></div></div>';
+  }
+  function dgSetProgress(pct, stageIdx, note) {
+    var root = document.getElementById('dgProgress');
+    if (!root) return;
+    pct = Math.max(0, Math.min(100, Math.round(Number(pct) || 0)));
+    var fill = root.querySelector('.ux-fill'); if (fill) fill.style.width = pct + '%';
+    var label = root.querySelector('.ux-pct'); if (label) label.textContent = pct + '%';
+    var steps = root.querySelectorAll('.ux-step');
+    for (var i = 0; i < steps.length; i++) {
+      steps[i].classList.toggle('is-done', i < stageIdx);
+      steps[i].classList.toggle('is-on', i === stageIdx);
+    }
+    var n = root.querySelector('.ux-note'); if (n && note) n.textContent = note;
+  }
+
   function renderDetail(ctx, video) {
     var el = ctx.el;
-    el.innerHTML = '<div class="page v31-dg" data-page="diagnose"><div class="dg-loading-page"><p>正在准备诊断：读取素材索引 → 汇总诊断结果…</p></div></div>';
-    var p = loadIndex(video);
-    Promise.all([p, loadDiagnosis(video), loadAdvice(video), loadGlossary(video)]).then(function (res) {
+    el.innerHTML = dgLoadingHTML();
+    var p = loadIndex(video).then(function (x) { dgSetProgress(30, 1, '已读取素材索引，正在计算维度…'); return x; });
+    var pDiag = loadDiagnosis(video).then(function (x) { dgSetProgress(60, 2, '已计算维度，正在生成关键原因…'); return x; });
+    var pAdv = loadAdvice(video).then(function (x) { dgSetProgress(84, 3, '已生成逐段建议，正在整理页面…'); return x; });
+    Promise.all([p, pDiag, pAdv, loadGlossary(video)]).then(function (res) {
       var index = res[0], diagnosis = res[1], adv = res[2];
       var _dur = Number(video.duration_s) || Number(index && (index.duration_s || (index.index_summary && index.index_summary.duration_s))) || 0;
       var _canon = (index && (index.index || index)) || {};
@@ -1124,7 +1152,9 @@
       }, 350);
       if (ctx.params && ctx.params.tip) setTimeout(function () { showGlossTip(el.querySelector('[data-gloss="' + ctx.params.tip + '"]')); }, 500);
     }).catch(function (err) {
-      el.innerHTML = '<div class="page v31-dg"><div class="dg-empty-state"><h1>读取失败</h1><p>' + esc(err && (err.message || err.status || err)) + '</p><a class="btn btn-primary" href="#/diagnose">返回总览</a></div></div>';
+      el.innerHTML = '<div class="page v31-dg"><div class="dg-empty-state"><h1>读取失败</h1><p>' + esc(err && (err.message || err.status || err)) + '</p><div class="dg-picker-actions"><button class="btn btn-primary" type="button" data-retry-detail>重试</button><a class="btn" href="#/diagnose">返回总览</a></div></div></div>';
+      var rb = el.querySelector('[data-retry-detail]');
+      if (rb) rb.addEventListener('click', function () { renderDetail(ctx, video); });
     });
   }
   function paintRadar(canvas, dims) {
@@ -1418,5 +1448,5 @@
   }
 
   LF.videos = { listVideos: listVideos, findLocalVideo: findLocalVideo, cache: CACHE };
-  LF.pages.diagnose = { render: render };
+  LF.pages.diagnose = { render: render, noAutoRefresh: true };
 })();

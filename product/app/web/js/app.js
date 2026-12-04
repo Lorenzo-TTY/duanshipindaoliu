@@ -287,67 +287,16 @@
     }
     return { open: q.get('open'), provider: q.get('provider') };
   }
+  /* R12：不再在运行时改字号（任何 MutationObserver/定时器都会造成二次字号跳变）。
+   * 可读字号统一由 theme-customer.css / design-tokens 的 CSS 规则保证。
+   * 保留空函数仅为兼容旧调用，不再读写任何元素样式。 */
   var _fontObserver = null;
-  function liftSmallFonts() {
-    if (isProvider()) { document.documentElement.removeAttribute('data-lf-minfont-fixed'); return; }
-    var roots = [document.getElementById('view'), document.getElementById('sidebar'), document.querySelector('.topbar'), document.querySelector('.footer')];
-    var fixed = 0, remain = 0, samples = [];
-    var SKIP = /^(SCRIPT|STYLE|CANVAS|SVG|IMG|VIDEO|PATH|RECT|CIRCLE|LINE|POLYGON|TEXT|TSPAN)$/;
-    for (var r = 0; r < roots.length; r++) {
-      var root = roots[r];
-      if (!root) continue;
-      var els = root.querySelectorAll('*');
-      for (var i = 0; i < els.length; i++) {
-        var el = els[i];
-        if (SKIP.test(el.tagName) || el.getAttribute('aria-hidden') === 'true') continue;
-        var directText = '';
-        for (var c0 = 0; c0 < el.childNodes.length; c0++) {
-          if (el.childNodes[c0].nodeType === 3 && el.childNodes[c0].nodeValue.trim()) { directText += ' ' + el.childNodes[c0].nodeValue.trim(); }
-        }
-        directText = directText.replace(/\s+/g, ' ').trim();
-        if (!directText) continue;
-        var fs = 0;
-        try { fs = parseFloat(window.getComputedStyle(el).fontSize) || 0; } catch (e) { fs = 0; }
-        if (fs > 0 && fs < 14) {
-          el.setAttribute('data-lf-font-fixed', String(fs));
-          el.style.setProperty('font-size', '14px', 'important');
-          fixed++;
-          if (samples.length < 8) samples.push((el.tagName.toLowerCase()) + (el.className ? '.' + String(el.className).split(' ')[0] : '') + ':' + fs);
-          remain++;
-        } else if (fs > 0 && fs < 17 && directText.length >= 24) {
-          // QA R8：长正文提升到 17px（短标签/注脚保持 14）
-          el.setAttribute('data-lf-font-long', String(fs));
-          el.style.setProperty('font-size', '17px', 'important');
-          fixed++;
-        }
-      }
-    }
-    document.documentElement.setAttribute('data-lf-minfont-fixed', String(fixed));
-    document.documentElement.setAttribute('data-lf-minfont-remain', String(remain));
-    document.documentElement.setAttribute('data-lf-minfont-sample', samples.join('|'));
-    try { window.__LF_FONT_AUDIT__ = { fixed: fixed, remain: remain, samples: samples }; } catch (e) { /* noop */ }
-  }
-  function installFontGuard() {
-    if (_fontObserver || !document.body) return;
-    var view = document.getElementById('view');
-    if (!view || typeof MutationObserver !== 'function') return;
-    var timer = null;
-    _fontObserver = new MutationObserver(function () {
-      if (timer) return;
-      timer = setTimeout(function () { timer = null; try { liftSmallFonts(); } catch (e) { /* noop */ } }, 180);
-    });
-    _fontObserver.observe(view, { childList: true, subtree: true });
-    setTimeout(function () { try { liftSmallFonts(); } catch (e) { /* noop */ } }, 500);
-    setTimeout(function () { try { liftSmallFonts(); } catch (e) { /* noop */ } }, 900);
-    setTimeout(function () { try { liftSmallFonts(); } catch (e) { /* noop */ } }, 1800);
-    setTimeout(function () { try { liftSmallFonts(); } catch (e) { /* noop */ } }, 3000);
-    setTimeout(function () { try { liftSmallFonts(); } catch (e) { /* noop */ } }, 5000);
-  }
+  function liftSmallFonts() { /* no-op: CSS handles typography */ }
+  function installFontGuard() { /* no-op: removed runtime font mutation */ }
 
   function applyModeShell() {
     try { if (LF.mode && LF.mode.applyShell) LF.mode.applyShell(); } catch (e) { /* noop */ }
     syncThemeFromMode();
-    try { liftSmallFonts(); } catch (e) { /* noop */ }
   }
   function pageMetaFor(name) {
     var base = PAGE_META[name] || PAGE_META.home;
@@ -1167,6 +1116,12 @@
     LF.data = state.data;
   }
 
+  function refreshAfterApi() {
+    var pg = LF.pages[state.page];
+    if (state.page === 'workspace') return;
+    if (pg && pg.noAutoRefresh) return;
+    render();
+  }
   function refreshApi(notify) {
     var btnToast = notify ? LF.toast({ type: 'info', title: '正在重连本机 API…', msg: '探测 /api/health 并重新加载数据', timeout: 2000 }) : null;
     return LF.api.health().then(function () {
@@ -1174,14 +1129,14 @@
         state.data = d;
         LF.data = d;
         updateStatusUI();
-        render();
+        refreshAfterApi();
         if (notify) LF.toast({ type: 'ok', title: 'API 已连接', msg: '已切换为后端数据源（' + d.samples.length + ' 条样本）' });
       });
     }).catch(function (err) {
       state.data = state.data || {};
       mergeFallback();
       updateStatusUI();
-      render();
+      refreshAfterApi();
       if (notify) LF.toast({ type: 'warn', title: '未连接本机 API', msg: '继续使用内置冻结数据（离线数据）。' + (err && err.next_steps && err.next_steps[0] ? ' ' + err.next_steps[0] : '') });
     });
   }
@@ -1237,7 +1192,6 @@
       try { history.replaceState(null, '', def); } catch (e) { location.hash = def; }
     }
     render();
-    try { installFontGuard(); } catch (e) { /* noop */ }
     try { if (LF.interactions) LF.interactions.initMotion(document); } catch (e) { /* noop */ }
     if (seeded.open === 'settings') setTimeout(function () { try { LF.openSettings(); } catch (e) { /* noop */ } }, 320);
     state.booting = false;
@@ -1248,12 +1202,12 @@
         LF.data = d;
         state.apiTried = true;
         updateStatusUI();
-        render();
+        refreshAfterApi();
       });
     }).catch(function () {
       state.apiTried = true;
       updateStatusUI();
-      render();
+      refreshAfterApi();
     });
     // expose ready flag for headless checks
     setTimeout(function () { window.__LF_READY__ = true; }, 400);

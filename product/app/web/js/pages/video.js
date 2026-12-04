@@ -242,21 +242,151 @@
       '<p class="vd-file-note">原始视频、文案/字幕、关键帧与索引文件都在「我的视频 / 本机数据」里；不会上传云端。</p>';
   }
 
+  var UX_STAGES = ['读取视频', '解析画面', '识别口播', '建立时间轴', '关联关键帧'];
+  function progressHTML(title, pct, stageIdx, note) {
+    pct = Math.max(0, Math.min(100, Math.round(Number(pct) || 0)));
+    stageIdx = Math.max(0, Math.min(UX_STAGES.length - 1, Number(stageIdx) || 0));
+    return '<div class="ux-progress" id="uxProgress" data-state="running">' +
+      '<div class="ux-progress-head"><b>' + esc(title || '正在拆解素材') + '</b><span class="ux-pct">' + pct + '%</span></div>' +
+      '<div class="ux-bar"><i class="ux-fill" style="width:' + pct + '%"></i></div>' +
+      '<div class="ux-steps">' + UX_STAGES.map(function (name, i) {
+        return '<span class="ux-step' + (i < stageIdx ? ' is-done' : (i === stageIdx ? ' is-on' : '')) + '"><i></i>' + esc(name) + '</span>';
+      }).join('') + '</div>' +
+      '<p class="ux-note" id="uxNote">' + esc(note || '正在读取视频与素材索引，完成后自动进入四阶段拆解…') + '</p></div>';
+  }
+  function skeletonHTML() {
+    return '<div class="page v32-video vd-skeleton" data-page="video">' +
+      '<header class="vd-head vd-skel-head"><span class="vd-skel-back"></span><div class="vd-head-main"><span class="vd-skel-title"></span><span class="vd-skel-sub"></span></div><span class="vd-skel-actions"></span></header>' +
+      '<div class="vd-grid">' +
+      '<section class="vd-left"><div class="vd-player-wrap vd-skel-player"></div>' +
+      '<div class="vd-index-card vd-skel-lines"><span></span><span></span><span></span></div></section>' +
+      '<section class="vd-right"><div id="vdProgressWrap">' + progressHTML('正在拆解素材', 8, 0) + '</div>' +
+      '<div class="vd-tabs vd-skel-tabs"><span></span><span></span><span></span><span></span></div>' +
+      '<div class="vd-tab-body vd-skel-body"><span></span><span></span><span></span><span></span></div></section>' +
+      '</div></div>';
+  }
+  function headMetaHTML(v) {
+    if (!v) return '';
+    return esc(fmtDur(v.duration_s)) + ' · ' + esc(statusLabel(v)) +
+      (ST.stages ? ' · 覆盖 ' + esc(ST.stages.coverage.coverage_pct) + '%（' + esc(ST.stages.coverage.covered_s) + '/' + esc(ST.stages.coverage.duration_s) + 's）· ' + esc(ST.stages.present_count) + '/4 阶段' : '') +
+      (v.path ? ' · ' + esc(v.path) : '');
+  }
+  function indexFromPayload(d) {
+    var data = (d && d.data) || d || {};
+    return data.index || data.material_index || data || null;
+  }
+  function isIndexingStatus(video, index) {
+    var st = (index && (index.index_status || index.status)) || (ST.material && (ST.material.index_status || (ST.material.index && ST.material.index.status))) || (video && (video.index_status || video.indexStatus)) || '';
+    if (/indexing|running|pending|queued|拆解中/i.test(st)) return true;
+    return false;
+  }
+  function buildStagesFrom(index, duration) {
+    var canonical = (index && (index.index || index)) || {};
+    var tl = (index && (index.timeline || index.segments)) || canonical.timeline || [];
+    var raw = (index && index.stages) || canonical.stages || null;
+    var built = LF.timeline ? LF.timeline.buildStages(tl, Number(duration) || Number(canonical.duration_s) || 0, raw) : null;
+    if (built && canonical.coverage) built.coverage = canonical.coverage;
+    return built;
+  }
+  function updatePagePartial(el) {
+    var head = el.querySelector('#vdHeadMeta'); if (head) head.innerHTML = headMetaHTML(ST.video);
+    var card = el.querySelector('#vdIndexCardWrap'); if (card) card.innerHTML = indexSummaryHTML(ST.video, ST.index);
+    var prog = el.querySelector('#vdProgressWrap');
+    if (prog) {
+      if (ST.indexing) prog.innerHTML = progressHTML('正在拆解素材', ST.pollPct || 35, ST.pollStage || 2, '画面/口播/时间轴生成中，本页会自动刷新，不需要刷新浏览器。');
+      else if (ST.pollDone) prog.innerHTML = '<div class="ux-progress is-done" id="uxProgress" data-state="done"><div class="ux-progress-head"><b>拆解完成 · 四阶段已就绪</b><span class="ux-pct">100%</span></div><div class="ux-bar"><i class="ux-fill" style="width:100%"></i></div><p class="ux-note">已覆盖 ' + esc(ST.stages ? ST.stages.coverage.coverage_pct : 100) + '%，可查看时间轴/关键帧/文本。</p></div>';
+      else prog.innerHTML = '';
+    }
+    if (ST.tab === 'timeline') {
+      var body = el.querySelector('#vdTabBody');
+      if (body) { body.innerHTML = stagesHTML(ST.stages); bindTab(el); }
+    } else if (ST.tab === 'keyframes') {
+      var kb = el.querySelector('#vdTabBody'); if (kb) { kb.innerHTML = keyframesHTML(ST.index, ST.video); bindTab(el); }
+    }
+  }
+  function stopIndexPoll() { if (ST.pollTimer) { clearTimeout(ST.pollTimer); ST.pollTimer = null; } }
+  function startIndexPoll(el, ctx) {
+    stopIndexPoll();
+    var started = Date.now();
+    ST.pollDone = false;
+    function tick() {
+      if (!document.body.contains(el) || !el.querySelector('#vdVideo')) { stopIndexPoll(); return; }
+      var elapsed = Date.now() - started;
+      ST.pollPct = Math.min(92, 30 + Math.round(elapsed / 1000) * 4);
+      ST.pollStage = ST.pollPct > 75 ? 4 : (ST.pollPct > 55 ? 3 : 2);
+      if (ST.indexing) updatePagePartial(el);
+      req('/api/videos/' + encodeURIComponent(ST.video.video_id) + '/index', {}, 12000).then(function (d) {
+        var idx = d ? indexFromPayload(d) : null;
+        if (idx && ((idx.timeline || idx.segments || []).length)) {
+          ST.material = ST.material || {};
+          ST.material.index = idx;
+          ST.index = idx;
+          ST.stages = buildStagesFrom(idx, ST.video.duration_s);
+          if (ST.stages) { ST.video.duration_s = ST.video.duration_s || ST.stages.duration; }
+          ST.indexing = isIndexingStatus(ST.video, idx) && !(ST.stages && ST.stages.timeline.length);
+          if (!ST.indexing) { ST.pollDone = true; ST.video.index_status = 'indexed'; stopIndexPoll(); updatePagePartial(el); return; }
+        }
+        ST.pollPct = Math.max(ST.pollPct, 55);
+        updatePagePartial(el);
+        schedule();
+      }).catch(function () {
+        if (elapsed > 120000) {
+          ST.indexing = false; ST.pollDone = false; stopIndexPoll();
+          var prog = el.querySelector('#vdProgressWrap');
+          if (prog) prog.innerHTML = '<div class="ux-progress is-error" id="uxProgress" data-state="error"><div class="ux-progress-head"><b>拆解时间较长</b><span class="ux-pct">—</span></div><p class="ux-note">可先返回我的视频，稍后再进入；或点下方重试。</p><button class="btn btn-sm" type="button" data-retry-render>重试</button></div>';
+          var rb = el.querySelector('[data-retry-render]');
+          if (rb) rb.addEventListener('click', function () { render(ctx); });
+          return;
+        }
+        ST.pollPct = Math.min(70, (ST.pollPct || 30) + 3);
+        updatePagePartial(el);
+        schedule();
+      });
+    }
+    function schedule() { stopIndexPoll(); ST.pollTimer = setTimeout(tick, 1800); }
+    schedule();
+  }
+  function loadingOrApplyMaterial(video) {
+    return loadMaterial(video).then(function (mat) {
+      if (!mat) return null;
+      ST.material = mat;
+      var canon = mat.index || mat;
+      var matVideo = mat.video || {};
+      ST.video = norm(Object.assign({}, video, matVideo, {
+        video_url: matVideo.video_url || video.url,
+        poster_url: matVideo.poster_url || video.poster_url,
+        index_status: matVideo.index_status || (canon.index_status || canon.status) || video.index_status
+      }));
+      ST.index = { timeline: mat.timeline || canon.timeline || [], index_summary: mat.index_summary || canon.summary || null, transcript: mat.transcript || null, stages: canon.stages || null };
+      ST.files = mat.files || [];
+      ST.stages = LF.timeline.buildStages(ST.index.timeline, Number(ST.video.duration_s) || Number(canon.duration_s) || 0, canon.stages || null);
+      if (ST.stages && canon.coverage) ST.stages.coverage = canon.coverage;
+      if (ST.stages && (canon.missing_stages || []).length) ST.stages.missing_stages = canon.missing_stages;
+      if (ST.stages) ST.video.duration_s = ST.video.duration_s || ST.stages.duration;
+      ST.indexing = isIndexingStatus(ST.video, ST.index) || !(ST.index.timeline && ST.index.timeline.length);
+      return mat;
+    }).catch(function () { return null; });
+  }
+  function pageMetaForHTML(v) {
+    return esc(fmtDur(v.duration_s)) + ' · ' + esc(statusLabel(v)) +
+      (ST.stages ? ' · 覆盖 ' + esc(ST.stages.coverage.coverage_pct) + '%（' + esc(ST.stages.coverage.covered_s) + '/' + esc(ST.stages.coverage.duration_s) + 's）· ' + esc(ST.stages.present_count) + '/4 阶段' : '') +
+      (v.path ? ' · ' + esc(v.path) : '');
+  }
+
   function pageHTML() {
     var v = ST.video;
     return '<div class="page v32-video" data-page="video">' +
       '<header class="vd-head"><a class="vd-back" href="#/workspace">' + LF.icon('arrowLeft', 16) + ' 我的视频</a>' +
-      '<div class="vd-head-main"><h1>' + esc(v.name) + '</h1><p>' + esc(fmtDur(v.duration_s)) + ' · ' + esc(statusLabel(v)) +
-      (ST.stages ? ' · 覆盖 ' + esc(ST.stages.coverage.coverage_pct) + '%（' + esc(ST.stages.coverage.covered_s) + '/' + esc(ST.stages.coverage.duration_s) + 's）· ' + esc(ST.stages.present_count) + '/4 阶段' : '') +
-      (v.path ? ' · ' + esc(v.path) : '') + '</p></div>' +
+      '<div class="vd-head-main"><h1>' + esc(v.name) + '</h1><p id="vdHeadMeta">' + pageMetaForHTML(v) + '</p></div>' +
       '<div class="vd-actions"><button class="btn btn-sm" type="button" data-play>' + LF.icon('play', 15) + ' 播放</button>' +
       '<a class="btn btn-sm" href="#/diagnose?video=' + encodeURIComponent(v.video_id) + '">' + LF.icon('analyze', 15) + ' 诊断</a>' +
       '<button class="btn btn-sm btn-danger" type="button" data-delete>' + LF.icon('trash', 15) + ' 删除</button></div></header>' +
       '<div class="vd-grid">' +
       '<section class="vd-left"><div class="vd-player-wrap"><video id="vdVideo" controls playsinline preload="metadata" poster="' + attr(v.poster_url || '') + '" src="' + attr(v.url) + '"></video>' +
       '<div class="vd-player-error" id="vdPlayerError" hidden><b>视频加载失败</b><span>可重试或检查文件是否被移动</span><button class="btn btn-sm" type="button" id="vdRetry">重试播放</button></div></div>' +
-      indexSummaryHTML(v, ST.index) + '</section>' +
-      '<section class="vd-right"><div class="vd-tabs" role="tablist">' +
+      '<div id="vdIndexCardWrap">' + indexSummaryHTML(v, ST.index) + '</div></section>' +
+      '<section class="vd-right"><div id="vdProgressWrap">' + (ST.indexing ? progressHTML('正在拆解素材', ST.pollPct || 30, ST.pollStage || 2) : '') + '</div>' +
+      '<div class="vd-tabs" role="tablist">' +
       [['timeline', '四阶段'], ['keyframes', '关键帧'], ['text', '文本'], ['files', '文件']].map(function (t) {
         return '<button type="button" role="tab" class="vd-tab' + (ST.tab === t[0] ? ' is-on' : '') + '" data-tab="' + t[0] + '" aria-selected="' + (ST.tab === t[0]) + '">' + t[1] + '</button>';
       }).join('') + '</div><div class="vd-tab-body" id="vdTabBody"></div></section>' +
@@ -360,6 +490,20 @@
     });
   }
 
+  function renderPageOnce(el, ctx) {
+    if (ST._rendered) return;
+    ST._rendered = true;
+    el.innerHTML = pageHTML();
+    try { var body = el.querySelector('#vdTabBody'); if (body) paintTab(el); } catch (e0) { /* noop */ }
+    try { bind(el, ctx); } catch (e1) { /* noop */ }
+  }
+  function renderErrorPage(el, ctx, msg) {
+    stopIndexPoll();
+    el.innerHTML = '<div class="page v32-video"><div class="vd-empty-page"><h1>读取失败</h1><p>' + esc(msg || '请确认本机服务已启动，或稍后重试。') + '</p>' +
+      '<div class="vd-empty-actions"><button class="btn btn-primary" type="button" data-retry-render>重试</button><a class="btn" href="#/workspace">打开我的视频</a></div></div></div>';
+    var b = el.querySelector('[data-retry-render]');
+    if (b) b.addEventListener('click', function () { render(ctx); });
+  }
   function render(ctx) {
     var params = ctx.params || {};
     var el = ctx.el;
@@ -368,49 +512,30 @@
       el.innerHTML = '<div class="page v32-video"><div class="vd-empty-page"><h1>选择一条视频查看拆解</h1><p>从「我的视频」点任意视频行进入拆解页；也可以回诊断总览。</p><div class="vd-empty-actions"><a class="btn btn-primary" href="#/workspace">打开我的视频</a><a class="btn" href="#/diagnose">诊断总览</a></div></div></div>';
       return;
     }
+    stopIndexPoll();
+    ST = { video: null, index: null, files: [], tab: 'timeline', loading: true, material: null, stages: null, indexing: false, pollPct: 0, pollStage: 0, pollTimer: null, pollDone: false, _rendered: false };
     ST.tab = params.tab && /^(timeline|keyframes|text|files)$/.test(params.tab) ? params.tab : 'timeline';
-    el.innerHTML = '<div class="page v32-video"><div class="vd-loading">正在读取视频与素材索引…</div></div>';
+    el.innerHTML = skeletonHTML();
     Promise.resolve(videoFromList(videoId)).then(function (video) {
       if (!video) {
         el.innerHTML = '<div class="page v32-video"><div class="vd-empty-page"><h1>没有找到这条视频</h1><p>链接可能过期，或视频已被删除。</p><div class="vd-empty-actions"><a class="btn btn-primary" href="#/workspace">打开我的视频</a><a class="btn" href="#/diagnose">诊断总览</a></div></div></div>';
         return;
       }
       ST.video = video;
-      loadMaterial(video).then(function (mat) {
-        if (!mat) return Promise.all([loadIndex(video), loadFiles(video)]).then(function (res) {
-          ST.index = res[0]; ST.files = res[1] || [];
-          ST.stages = LF.timeline.buildStages(((ST.index && (ST.index.timeline || ST.index.segments)) || []), Number(ST.video.duration_s) || 0, (ST.index && ST.index.stages) || null);
-          return null;
-        });
-        ST.material = mat;
-        ST.video = norm(Object.assign({}, video, mat.video || {}, { video_url: (mat.video && mat.video.video_url) || video.url, poster_url: (mat.video && mat.video.poster_url) || video.poster_url, index_status: (mat.video && mat.video.index_status) || video.index_status }));
-        ST.index = { timeline: mat.timeline || [], index_summary: mat.index_summary || null, transcript: mat.transcript || null };
-        ST.files = mat.files || [];
-        var _canon = mat.index || mat;
-        var _tl = mat.timeline || _canon.timeline || [];
-        ST.stages = LF.timeline.buildStages(_tl, Number((mat.video && mat.video.duration_s) || _canon.duration_s || ST.video.duration_s) || 0, _canon.stages || mat.stages || null);
-        if (_canon.coverage) ST.stages.coverage = _canon.coverage;
-        if ((_canon.missing_stages || []).length) ST.stages.missing_stages = _canon.missing_stages;
-        ST.video.duration_s = ST.video.duration_s || (mat.video && mat.video.duration_s) || ST.stages.duration;
-        return null;
-      }).then(function () {
-        ST.index = res[0]; ST.files = res[1] || [];
-        el.innerHTML = pageHTML();
-        try { var body = el.querySelector('#vdTabBody'); if (body) paintTab(el); } catch (e0) { /* noop */ }
-        bind(el, ctx);
-      }).then(function () {
-        el.innerHTML = pageHTML();
-        try { var body = el.querySelector('#vdTabBody'); if (body) paintTab(el); } catch (e0) { /* noop */ }
-        bind(el, ctx);
-      }).catch(function () {
-        el.innerHTML = pageHTML();
-        try { var body = el.querySelector('#vdTabBody'); if (body) paintTab(el); } catch (e0) { /* noop */ }
-        bind(el, ctx);
+      ST.indexing = isIndexingStatus(video, null);
+      return loadingOrApplyMaterial(video).then(function () {
+        if (!ST._rendered) {
+          if (!ST.stages && ST.indexing) {
+            ST.pollPct = 32; ST.pollStage = 2;
+          }
+          renderPageOnce(el, ctx);
+        }
+        if (ST.indexing) startIndexPoll(el, ctx);
       });
-    }).catch(function () {
-      el.innerHTML = '<div class="page v32-video"><div class="vd-empty-page"><h1>读取失败</h1><p>请确认本机服务已启动，或稍后重试。</p><a class="btn btn-primary" href="#/workspace">打开我的视频</a></div></div>';
+    }).catch(function (err) {
+      renderErrorPage(el, ctx, err && err.message ? err.message : '读取超时或服务暂不可用，请重试。');
     });
   }
 
-  LF.pages.video = { render: render };
+  LF.pages.video = { render: render, noAutoRefresh: true };
 })();

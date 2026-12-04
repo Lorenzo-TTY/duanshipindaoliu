@@ -1302,3 +1302,166 @@ html[data-lf-theme="light"] .dg-kept-chip b { display: block; font-size: 14px; c
 html[data-lf-theme="light"] .dg-kept-chip em { display: block; font-style: normal; font-size: 13px; color: var(--lf-rose-ink, #96505F); margin: 2px 0 4px; }
 html[data-lf-theme="light"] .dg-kept-chip span { display: block; font-size: 13px; line-height: 1.5; color: var(--lf-text-3, #7C6470); }
 html[data-lf-theme="light"] .dg-kept-chip.is-on { border-color: var(--lf-rose-ink, #96505F); box-shadow: 0 0 0 2px rgba(150,80,95,.12); }
+
+/* =============================================================================
+   R12 v3.4.1 · UX 稳定性：骨架/进度动画/防抖/减少动效
+   ========================================================================== */
+@keyframes lfPageFadeOnly { from { opacity: 0; } to { opacity: 1; } }
+@keyframes lfShimmerBar { 0% { background-position: 100% 0; } 100% { background-position: -100% 0; } }
+@keyframes lfBarSlide { 0% { transform: translateX(-60%); } 100% { transform: translateX(340%); } }
+@keyframes lfDotPulse { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
+
+/* 页面只保留透明度入场，禁止 translateY（避免每次渲染的位移动画） */
+html[data-lf-theme="light"] #view .page,
+html[data-lf-theme="light"] .m-page-enter > .page,
+html[data-lf-theme="light"] .page.m-page-leave {
+  animation: lfPageFadeOnly .18s ease-out both !important;
+  transform: none !important;
+}
+html.m-force-reduce #view .page,
+html[data-lf-theme="light"] #view .page.lf-stable { animation: none !important; }
+
+/* 进度组件 */
+html[data-lf-theme="light"] .ux-progress {
+  background: #FFFCFA;
+  border: 1px solid var(--lf-border-1, #E8E4E1);
+  border-radius: 16px;
+  padding: 16px 18px;
+  margin-bottom: 14px;
+}
+html[data-lf-theme="light"] .ux-progress-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+html[data-lf-theme="light"] .ux-progress-head b { font-size: 17px; color: var(--lf-text-1, #2E2624); letter-spacing: .1px; }
+html[data-lf-theme="light"] .ux-pct { font-size: 20px; font-weight: 700; color: var(--lf-rose-ink, #96505F); font-variant-numeric: tabular-nums; }
+html[data-lf-theme="light"] .ux-bar { position: relative; height: 8px; border-radius: 999px; background: #F1EAE4; overflow: hidden; margin: 11px 0 10px; }
+html[data-lf-theme="light"] .ux-bar .ux-fill { display: block; height: 100%; width: 12%; border-radius: 999px; background: linear-gradient(90deg, #E5A3AF, #B7657A); transition: width .4s ease; }
+html[data-lf-theme="light"] .ux-progress[data-state="running"] .ux-bar .ux-fill { position: relative; overflow: hidden; }
+html[data-lf-theme="light"] .ux-progress[data-state="running"] .ux-bar .ux-fill::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255,255,255,.55), transparent); animation: lfBarSlide 1.4s linear infinite; }
+html[data-lf-theme="light"] .ux-steps { display: flex; gap: 8px; flex-wrap: wrap; }
+html[data-lf-theme="light"] .ux-step { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: var(--lf-text-3, #7C6470); background: #F7F2ED; border-radius: 999px; padding: 3px 10px; }
+html[data-lf-theme="light"] .ux-step i { width: 6px; height: 6px; border-radius: 50%; background: #D4C6BA; display: inline-block; }
+html[data-lf-theme="light"] .ux-step.is-on { color: var(--lf-rose-ink, #96505F); background: var(--lf-rose-soft, rgba(227,155,166,.18)); }
+html[data-lf-theme="light"] .ux-step.is-on i { background: var(--lf-rose-ink, #96505F); animation: lfDotPulse 1.2s ease-in-out infinite; }
+html[data-lf-theme="light"] .ux-step.is-done { color: #3F5F4C; background: rgba(127,160,140,.14); }
+html[data-lf-theme="light"] .ux-step.is-done i { background: #6F8F7C; }
+html[data-lf-theme="light"] .ux-note { margin: 9px 0 0; font-size: 14px; color: var(--lf-text-3, #7C6470); }
+html[data-lf-theme="light"] .ux-progress.is-done { border-color: rgba(127,160,140,.4); background: #FBFDF9; }
+html[data-lf-theme="light"] .ux-progress.is-done .ux-pct { color: #3F5F4C; }
+html[data-lf-theme="light"] .ux-progress.is-error { border-color: rgba(180,70,80,.35); background: #FFF8F6; }
+html[data-lf-theme="light"] .ux-progress.is-error .ux-pct { color: #8E2F3A; }
+
+/* 视频拆解骨架（预留高度，避免加载后跳动） */
+html[data-lf-theme="light"] #view .vd-skeleton { max-width: 1400px; margin: 0 auto; padding: 32px 40px 64px; min-height: 760px; }
+html[data-lf-theme="light"] .vd-skel-head { align-items: center; }
+html[data-lf-theme="light"] .vd-skel-back, html[data-lf-theme="light"] .vd-skel-title, html[data-lf-theme="light"] .vd-skel-sub, html[data-lf-theme="light"] .vd-skel-actions,
+html[data-lf-theme="light"] .vd-skel-tabs span, html[data-lf-theme="light"] .vd-skel-body span,
+html[data-lf-theme="light"] .vd-skel-lines span, html[data-lf-theme="light"] .dg-loading-skeleton .dg-skel-card {
+  display: block; border-radius: 10px;
+  background: linear-gradient(90deg, #F1ECE6 25%, #FAF7F3 37%, #F1ECE6 63%);
+  background-size: 400% 100%;
+  animation: lfShimmerBar 1.35s ease-in-out infinite;
+}
+html[data-lf-theme="light"] .vd-skel-back { width: 74px; height: 16px; }
+html[data-lf-theme="light"] .vd-skel-title { width: 210px; height: 34px; margin-bottom: 8px; }
+html[data-lf-theme="light"] .vd-skel-sub { width: 300px; height: 14px; }
+html[data-lf-theme="light"] .vd-skel-actions { width: 190px; height: 32px; margin-left: auto; }
+html[data-lf-theme="light"] .vd-skel-player { aspect-ratio: 16 / 9; min-height: 300px; background: #EDE7E1; border-radius: 18px; animation: lfShimmerBar 1.35s ease-in-out infinite; background-image: linear-gradient(90deg,#EDE7E1 25%,#F7F2EC 37%,#EDE7E1 63%); background-size: 400% 100%; }
+html[data-lf-theme="light"] .vd-skel-lines { margin-top: 14px; padding: 16px 18px; background: #FFF; border: 1px solid var(--lf-border-1,#E8E4E1); border-radius: 16px; }
+html[data-lf-theme="light"] .vd-skel-lines span { height: 13px; margin: 9px 0; width: 70%; }
+html[data-lf-theme="light"] .vd-skel-lines span:nth-child(2) { width: 48%; }
+html[data-lf-theme="light"] .vd-skel-lines span:nth-child(3) { width: 58%; }
+html[data-lf-theme="light"] .vd-skel-tabs { display: flex; gap: 10px; margin-bottom: 14px; }
+html[data-lf-theme="light"] .vd-skel-tabs span { width: 64px; height: 30px; }
+html[data-lf-theme="light"] .vd-skel-body { min-height: 440px; padding: 16px; border: 1px solid var(--lf-border-1,#E8E4E1); border-radius: 14px; background: #FFF; }
+html[data-lf-theme="light"] .vd-skel-body span { height: 13px; margin: 14px 0; width: 82%; }
+html[data-lf-theme="light"] .vd-skel-body span:nth-child(2) { width: 66%; }
+html[data-lf-theme="light"] .vd-skel-body span:nth-child(3) { width: 74%; }
+html[data-lf-theme="light"] .vd-skel-body span:nth-child(4) { width: 54%; }
+
+/* 诊断骨架 */
+html[data-lf-theme="light"] .dg-loading-page { min-height: 780px; padding: 32px 40px; max-width: 1400px; margin: 0 auto; }
+html[data-lf-theme="light"] .dg-loading-skeleton { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 8px; }
+html[data-lf-theme="light"] .dg-loading-skeleton .dg-skel-card { min-height: 300px; border-radius: 18px; }
+html[data-lf-theme="light"] .dg-loading-skeleton .dg-skel-card:nth-child(3) { grid-column: 1 / -1; min-height: 160px; }
+
+/* 播放器固定 16:9，避免元数据到达后高度跳动 */
+html[data-lf-theme="light"] #view .vd-player-wrap { position: relative; aspect-ratio: 16 / 9; min-height: 260px; background: #0E0B0A; }
+html[data-lf-theme="light"] #view .vd-player-wrap video { width: 100%; height: 100%; aspect-ratio: 16 / 9; display: block; }
+
+/* 减少动效降级 */
+@media (prefers-reduced-motion: reduce) {
+  html[data-lf-theme="light"] #view .page { animation: none !important; }
+  html[data-lf-theme="light"] .ux-bar .ux-fill,
+  html[data-lf-theme="light"] .ux-bar .ux-fill::after,
+  html[data-lf-theme="light"] .ux-step i,
+  html[data-lf-theme="light"] .vd-skel-back, html[data-lf-theme="light"] .vd-skel-title, html[data-lf-theme="light"] .vd-skel-sub,
+  html[data-lf-theme="light"] .vd-skel-actions, html[data-lf-theme="light"] .vd-skel-tabs span, html[data-lf-theme="light"] .vd-skel-body span,
+  html[data-lf-theme="light"] .vd-skel-lines span, html[data-lf-theme="light"] .vd-skel-player,
+  html[data-lf-theme="light"] .dg-loading-skeleton .dg-skel-card { animation: none !important; }
+  html[data-lf-theme="light"] .ux-step.is-on i { animation: none !important; }
+}
+/* 旧版 JS 字体兜底占位（若浏览器缓存旧 app.js，不再二次改字号） */
+html.lf-fontguard-off [data-lf-font-fixed], html.lf-fontguard-off [data-lf-font-long] { font-size: inherit !important; }
+
+/* R12：CSS 字号保底（替代已移除的运行时字号改写，全部标注 >=14px） */
+html[data-lf-theme="light"] .page-sub { font-size: 14px !important; }
+.sv-sub { font-size: 14px !important; }
+.sc-voice { font-size: 14px !important; }
+html[data-lf-theme="light"] .kicker { font-size: 14px !important; }
+html[data-lf-theme="light"] .form-note { font-size: 14px !important; }
+html[data-lf-theme="light"] .v3-eyebrow { font-size: 14px !important; }
+html[data-lf-theme="light"] .v3-status { font-size: 14px !important; }
+html[data-lf-theme="light"] .v3-footnote { font-size: 14px !important; }
+html[data-lf-theme="light"] .dg-video-error span { font-size: 14px !important; }
+html[data-lf-theme="light"] .dg-seg { font-size: 14px !important; }
+html[data-lf-theme="light"] .dg-tier { font-size: 14px !important; }
+html[data-lf-theme="light"] .dg-caliber { font-size: 14px !important; }
+html[data-lf-theme="light"] .dg-reason-no { font-size: 14px !important; }
+html[data-lf-theme="light"] .dg-evidence summary { font-size: 14px !important; }
+html[data-lf-theme="light"] .dg-prio { font-size: 14px !important; }
+html[data-lf-theme="light"] .dg-gain { font-size: 14px !important; }
+html[data-lf-theme="light"] .dg-before span, html[data-lf-theme="light"] .dg-after span { font-size: 14px !important; }
+html[data-lf-theme="light"] .as-evidence summary { font-size: 14px !important; }
+html[data-lf-theme="light"] #view .dg-lowconf { font-size: 14px !important; }
+html[data-lf-theme="light"] #view .ov-filter em { font-size: 14px !important; }
+html[data-lf-theme="light"] #view .ov-idx { font-size: 14px !important; }
+html[data-lf-theme="light"] #view .ov-score span { font-size: 14px !important; }
+html[data-lf-theme="light"] #view .ov-level em { font-size: 14px !important; }
+html[data-lf-theme="light"] #view .ov-status { font-size: 14px !important; }
+html[data-lf-theme="light"] #view .ov-time { font-size: 14px !important; }
+html[data-lf-theme="light"] #view .dg-q { font-size: 14px !important; }
+html[data-lf-theme="light"] #view .dg-kf-head span { font-size: 14px !important; }
+html[data-lf-theme="light"] #view .dg-chart-head span { font-size: 14px !important; }
+html[data-lf-theme="light"] #view .dg-ind-table td:last-child { font-size: 14px !important; }
+html[data-lf-theme="light"] #view .dg-heat-head span { font-size: 14px !important; }
+html[data-lf-theme="light"] #view .dg-heat-seg b { font-size: 14px !important; }
+html[data-lf-theme="light"] #view .dg-time-tag { font-size: 14px !important; }
+html[data-lf-theme="light"] #view .dg-seg-time { font-size: 14px !important; }
+html[data-lf-theme="light"] #view .dg-seg-facts i { font-size: 14px !important; }
+html[data-lf-theme="light"] #view .dg-visual-fix i { font-size: 14px !important; }
+html[data-lf-theme="light"] #view .dg-kf-inline { font-size: 14px !important; }
+html[data-lf-theme="light"] #view .dg-index-card .dg-idx-meta { font-size: 14px !important; }
+html[data-lf-theme="light"] #view .dg-index-card .dg-idx-open { font-size: 14px !important; }
+html[data-lf-theme="light"] #view .dg-idx-stats span { font-size: 14px !important; }
+html[data-lf-theme="light"] #view .dg-idx-segs span { font-size: 14px !important; }
+html[data-lf-theme="light"] #view .dg-idx-segs em { font-size: 14px !important; }
+html[data-lf-theme="light"] #view .dg-idx-more { font-size: 14px !important; }
+.dg-tipcard p i { font-size: 14px !important; }
+.dg-tipcard .dg-tip-low { font-size: 14px !important; }
+html[data-lf-theme="light"] #view .vd-seg-frames { font-size: 14px !important; }
+html[data-lf-theme="light"] #view .vd-kf span { font-size: 14px !important; }
+html[data-lf-theme="light"] #view .vd-file-kind { font-size: 14px !important; }
+html[data-lf-theme="light"] #view .vd-file-row > span:nth-child(3) { font-size: 14px !important; }
+html[data-lf-theme="light"] #view .dg-heat-inner em { font-size: 14px !important; }
+html[data-lf-theme="light"] #view .dg-heat-tip i { font-size: 14px !important; }
+html[data-lf-theme="light"] #view .dg-heat-legend { font-size: 14px !important; }
+html[data-lf-theme="light"] #view .dg-heat-legend-label { font-size: 14px !important; }
+html[data-lf-theme="light"] #view .dg-heat-legend-note { font-size: 14px !important; }
+html[data-lf-theme="light"] #view .dg-heat-link-note { font-size: 14px !important; }
+html[data-lf-theme="light"] #view .dg-est { font-size: 14px !important; }
+html[data-lf-theme="light"] .vs-ok { font-size: 14px !important; }
+html[data-lf-theme="light"] .vs-gap { font-size: 14px !important; }
+html[data-lf-theme="light"] .vs-est { font-size: 14px !important; }
+html[data-lf-theme="light"] .vs-seg-kf { font-size: 14px !important; }
+html[data-lf-theme="light"] .dg-stage-chip { font-size: 14px !important; }
+html[data-lf-theme="light"] .dg-kept-chip em { font-size: 14px !important; }
+html[data-lf-theme="light"] .dg-kept-chip span { font-size: 14px !important; }

@@ -1,7 +1,7 @@
 {
   "app": {
     "name": "LIVEFLOW Quant Studio",
-    "version": "3.4.0"
+    "version": "3.4.1"
   },
   "server": {
     "host": "127.0.0.1",
@@ -85,5 +85,6 @@
     "decompose_timeout_s": 300
   },
   "model": "deepseek-flash",
-  "base_url": "https://api.deepseek.com"
+  "base_url": "https://api.deepseek.com",
+  "version": "3.4.1"
 }

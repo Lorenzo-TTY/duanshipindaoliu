@@ -2858,6 +2858,57 @@ def _safe_quote_fragment(text: Any, limit: int = 44) -> str:
     return ""
 
 
+def _adaptive_product_rewrite(own_text: str, strategy: str, subject: str) -> str:
+    """对原口播做最小必要改写：保留原句产品/卖点措辞，只补场景、动作或证据。
+
+    用户要求：不要套统一模板、不要每条都做两边脸对比；改写必须从原句生长出来。
+    """
+    core = re.sub(r"\s+", " ", str(own_text or "")).strip()
+    if not core:
+        return ""
+    core = re.split(r"(?<=[。！？!?；;])", core)[0].strip().rstrip("。！？!?；;")
+    if len(core) > 92:
+        core = core[:92].rsplit("，", 1)[0].rstrip("，,、 ")
+    if not core:
+        return ""
+    prefix, suffix = "", ""
+    if strategy == "妆前打底":
+        prefix = "被暗沉/卡粉困扰的姐妹，"
+        suffix = "我平时拿它当妆前，先薄薄拍一层再上粉底。"
+    elif strategy == "场景演示":
+        suffix = "拍一层就能出门，不用早起化妆。"
+    elif strategy == "持妆实测":
+        suffix = "我今天上脸带妆到晚上，再看鼻翼暗不暗沉。"
+    elif strategy == "上脸演示":
+        prefix = "你们把镜头拉近看，" if "拉近" not in core else ""
+        suffix = "不是那种厚重假面。"
+    elif strategy == "人群/色号适配":
+        prefix = "黄一白、自然白姐妹对号入座："
+        suffix = "选对色号上脸不假白。"
+    else:
+        suffix = "你们看镜头里的效果。"
+    if suffix:
+        text = (prefix + core.rstrip("，,、 ") + "。" + suffix).strip()
+    else:
+        text = (prefix + core).strip()
+    if not text.endswith(("。", "！", "？", "!", "?")):
+        text += "。"
+    return text
+
+
+def _char_bigrams(text: str) -> set:
+    clean = re.sub(r"[^\w\u4e00-\u9fff]", "", str(text or ""))
+    return {clean[i:i + 2] for i in range(max(0, len(clean) - 1))}
+
+
+def _adaptive_overlap(rewrite: str, original: str) -> float:
+    """改写与原句的字符二元组重合度（判断是否从原句生长，而非套模板）。"""
+    left, right = _char_bigrams(rewrite), _char_bigrams(original)
+    if not left or not right:
+        return 0.0
+    return len(left & right) / max(1, len(left))
+
+
 def _rule_step_content(facts: Dict[str, Any]) -> Dict[str, str]:
     stage = facts["stage"]
     label = facts["label"]
@@ -2945,6 +2996,9 @@ def _rule_step_content(facts: Dict[str, Any]) -> Dict[str, str]:
                       f"再接半脸上脸对比，字幕「{claim}」。")
             why = f"这段卖点「{claim}」缺少对应画面，观众听完记不住具体效果；本段（{label}）单独补上脸效果。"
         priority = "P1"
+        adaptive = _adaptive_product_rewrite(own_text, strategy, subject)
+        if adaptive:
+            rewrite = adaptive
     elif stage == "mechanism":
         issue = (f"{label} 的福利{issue_ref}停在赠品名称/活动名，"
                  f"没有把「现在买为什么划算」算给观众看。")
@@ -3246,12 +3300,14 @@ def _canonical_advice_steps(index: Dict[str, Any],
                                     and ai_rewrite.rstrip().endswith(("。", "！", "？", "!", "?"))
                                     and not ai_rewrite.startswith(("补", "加一句")))
                 if complete_rewrite and facts.get("stage") == "product":
-                    # 用户反馈：product 不能改成人人一样的套话；LLM 泛化句回退到本段规则改写。
-                    generic_markers = ("换个讲法", "前后变化", "适合想要", "日常通勤也能用")
+                    # 用户反馈：product 必须从原句做适应改写，不能套模板/两边脸对比。
+                    generic_markers = ("换个讲法", "前后变化", "适合想要", "日常通勤也能用",
+                                       "两边脸", "两边肤色", "这一段")
                     product_terms = ("粉底液", "气垫", "粉霜", "遮瑕", "隔离", "持妆", "提亮",
                                      "服帖", "清透", "水润", "控油", "暗沉", "肤色", "质地")
                     if (any(marker in ai_rewrite for marker in generic_markers)
-                            or not any(term in ai_rewrite for term in product_terms)):
+                            or not any(term in ai_rewrite for term in product_terms)
+                            or _adaptive_overlap(ai_rewrite, facts.get("text") or "") < 0.18):
                         complete_rewrite = False
                 if complete_rewrite:
                     content["rewrite"] = ai_rewrite
