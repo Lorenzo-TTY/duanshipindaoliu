@@ -254,6 +254,29 @@
       }).join('') + '</div>' +
       '<p class="ux-note" id="uxNote">' + esc(note || '正在读取视频与素材索引，完成后自动进入四阶段拆解…') + '</p></div>';
   }
+  function stopSkeletonProgress() {
+    if (ST.loadingTimer) { clearInterval(ST.loadingTimer); ST.loadingTimer = null; }
+  }
+  function startSkeletonProgress(el) {
+    stopSkeletonProgress();
+    var pct = 8, stage = 0;
+    ST.loadingTimer = setInterval(function () {
+      if (!document.body.contains(el) || !el.querySelector('#vdProgressWrap') || !el.querySelector('.vd-skeleton')) {
+        stopSkeletonProgress(); return;
+      }
+      pct = Math.min(34, pct + 1);
+      stage = pct > 24 ? 3 : (pct > 18 ? 2 : (pct > 12 ? 1 : 0));
+      var prog = el.querySelector('#uxProgress');
+      if (!prog) return;
+      var pctEl = prog.querySelector('.ux-pct'); if (pctEl) pctEl.textContent = pct + '%';
+      var fill = prog.querySelector('.ux-fill'); if (fill) fill.style.width = pct + '%';
+      var steps = prog.querySelectorAll('.ux-step');
+      for (var i = 0; i < steps.length; i++) {
+        steps[i].classList.toggle('is-done', i < stage);
+        steps[i].classList.toggle('is-on', i === stage);
+      }
+    }, 420);
+  }
   function skeletonHTML() {
     return '<div class="page v32-video vd-skeleton" data-page="video">' +
       '<header class="vd-head vd-skel-head"><span class="vd-skel-back"></span><div class="vd-head-main"><span class="vd-skel-title"></span><span class="vd-skel-sub"></span></div><span class="vd-skel-actions"></span></header>' +
@@ -493,11 +516,13 @@
   function renderPageOnce(el, ctx) {
     if (ST._rendered) return;
     ST._rendered = true;
+    stopSkeletonProgress();
     el.innerHTML = pageHTML();
     try { var body = el.querySelector('#vdTabBody'); if (body) paintTab(el); } catch (e0) { /* noop */ }
     try { bind(el, ctx); } catch (e1) { /* noop */ }
   }
   function renderErrorPage(el, ctx, msg) {
+    stopSkeletonProgress();
     stopIndexPoll();
     el.innerHTML = '<div class="page v32-video"><div class="vd-empty-page"><h1>读取失败</h1><p>' + esc(msg || '请确认本机服务已启动，或稍后重试。') + '</p>' +
       '<div class="vd-empty-actions"><button class="btn btn-primary" type="button" data-retry-render>重试</button><a class="btn" href="#/workspace">打开我的视频</a></div></div></div>';
@@ -513,9 +538,11 @@
       return;
     }
     stopIndexPoll();
-    ST = { video: null, index: null, files: [], tab: 'timeline', loading: true, material: null, stages: null, indexing: false, pollPct: 0, pollStage: 0, pollTimer: null, pollDone: false, _rendered: false };
+    stopSkeletonProgress();
+    ST = { video: null, index: null, files: [], tab: 'timeline', loading: true, material: null, stages: null, indexing: false, pollPct: 0, pollStage: 0, pollTimer: null, pollDone: false, _rendered: false, loadingTimer: null };
     ST.tab = params.tab && /^(timeline|keyframes|text|files)$/.test(params.tab) ? params.tab : 'timeline';
     el.innerHTML = skeletonHTML();
+    startSkeletonProgress(el);
     Promise.resolve(videoFromList(videoId)).then(function (video) {
       if (!video) {
         el.innerHTML = '<div class="page v32-video"><div class="vd-empty-page"><h1>没有找到这条视频</h1><p>链接可能过期，或视频已被删除。</p><div class="vd-empty-actions"><a class="btn btn-primary" href="#/workspace">打开我的视频</a><a class="btn" href="#/diagnose">诊断总览</a></div></div></div>';
